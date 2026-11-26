@@ -191,6 +191,7 @@ export class Bubble {
       for (let i = 1; i <= text.length; i++) {
         if (this.gen !== my) return;
         this.text.textContent = text.slice(0, i);
+        k?.mouth(text[i - 1]!);
         await this.seq.wait(10 + Math.random() * 10);
       }
     } finally {

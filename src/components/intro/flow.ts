@@ -172,6 +172,7 @@ async function landing(ctx: Ctx): Promise<1 | 2> {
     wrap.append(p);
     await seq.type(p, text, { min: 12, max: 22 });
     await seq.wait(180);
+    if (i === 0) ui.keeper?.pose('peek'); // "visitor detected": he peeks over the edge
   }
 
   // He cuts in.

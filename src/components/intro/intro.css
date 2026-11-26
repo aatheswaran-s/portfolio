@@ -112,6 +112,9 @@ html.intro-on body {
 }
 
 .i-keeper {
+  /* above the terminal, so the scythe can reach across the gap when he points */
+  position: relative;
+  z-index: 1;
   width: 180px;
   flex: none;
 }
@@ -567,6 +570,8 @@ html.intro-on body {
   .i-stage[data-mode='scan'] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+    /* grow with the subject file and let the overlay scroll; a screen-height stage squeezed it over the terminal */
+    flex: none;
     height: auto;
     min-height: 0;
     align-items: start;

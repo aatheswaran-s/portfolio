@@ -1,55 +1,173 @@
 ---
 /**
- * PLACEHOLDER keeper (Phase 2). Phase 3 replaces the SVG with the detailed character from DECISIONS §2.
+ * Vesper, the keeper (DECISIONS §2, §9). One inline SVG, CSS-only animation, driven by data attributes.
  *
- * Contract the intro relies on (keep it in Phase 3):
+ * Contract the intro relies on (Phase 4 reuses it):
  *   - lives in <template id="keeper-tpl">, root element `.keeper`
- *   - root attributes: data-expr = idle | sus | smirk | angry | laugh | surprised
+ *   - root attributes: data-expr  = idle | sus | smirk | angry | laugh | surprised
  *                      data-talking = "true" | absent
- *                      data-eyes = normal | dark | flash
- *                      data-pose = away | idle | block | point | peek | lean | hide   (DECISIONS §9)
- *   - poses here only use the `translate` / `scale` / `rotate` properties, so they stack with the float
+ *                      data-eyes  = normal | dark | flash
+ *                      data-pose  = away | idle | block | point | peek | duck | lean | hide
+ *                      data-mouth = x | m | c | e | a | o   (viseme, set per character while talking)
+ *                      data-mood  = calm | menacing | funny | nervous   (derived from expr + pose)
+ *   - CSS vars set by keeper.ts: --gx / --gy (pupil offset), --arm (pointing-arm angle for `point`)
+ *   - `point`: the lantern vanishes in a puff, the scythe moves to his left hand, the right hand points
  *   - eyes carry `.k-eye` and pulse with the `observe-pulse` keyframes (shared with the observing dot)
+ *
+ * Layers (back to front): scythe · wisps · robe · arms + lantern · mantle · head (hood, skull, sockets,
+ * jaw) · the panel edge he peeks/ducks/hides behind · fingers gripping that edge.
+ * Transforms are split across nested groups (pose → float → part) so they never fight.
  * Controller: ./keeper.ts
  */
 ---
 
 <template id="keeper-tpl">
-  <div class="keeper" data-expr="idle" data-eyes="normal" data-pose="idle" aria-hidden="true">
-    <svg viewBox="0 0 140 180" focusable="false">
-      <!-- scythe, behind everything -->
-      <g class="k-scythe">
-        <line x1="22" y1="22" x2="30" y2="172" stroke="#2a2f4d" stroke-width="4" stroke-linecap="round"></line>
-        <path d="M22 24 C 40 6, 72 8, 88 22 C 66 18, 44 22, 26 34 Z" fill="#a9acc4" stroke="#04040a" stroke-width="2"></path>
+  <div class="keeper" data-expr="idle" data-eyes="normal" data-pose="idle" data-mood="calm" aria-hidden="true">
+    <svg viewBox="0 -12 220 284" focusable="false">
+      <defs>
+        <pattern id="k-ht" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".8" fill="#6E1216"></circle></pattern>
+        <pattern id="k-ht2" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#04040A"></circle></pattern>
+        <clipPath id="k-clip"><path d="M-300-300H520V275H-300Z"></path></clipPath>
+        <radialGradient id="k-lg"><stop offset="0" stop-color="#7AA2FF" stop-opacity=".55"></stop><stop offset="1" stop-color="#7AA2FF" stop-opacity="0"></stop></radialGradient>
+      </defs>
+
+      <!-- nothing of him shows below the panel's bottom edge (duck / peek / hide) -->
+      <g clip-path="url(#k-clip)">
+      <g class="k-pose">
+        <g class="k-float" stroke="#04040A" stroke-linejoin="round" stroke-linecap="round">
+          <!-- scythe + the hand that grips it (rotates around the grip) -->
+          <g class="k-scythe">
+            <path d="M171 18 187 266" stroke-width="7"></path>
+            <path d="M171 18 187 266" stroke="#2A2F4D" stroke-width="4.5"></path>
+            <path d="M174 26 188 250" stroke="#7AA2FF" stroke-width="1" opacity=".6"></path>
+            <path d="M172 10C150-6 112-2 88 26c24-14 58-14 82-2Z" fill="#A9ACC4" stroke-width="2"></path>
+            <path d="M93 22c22-12 48-13 72-4" fill="none" stroke="#E6E8F5" stroke-width="1"></path>
+            <path d="M150 12c-14-1-26 1-38 6" fill="none" stroke="#7AA2FF" stroke-width="1.2"></path>
+            <path d="m172 13 18-8-14 17Z" fill="#A9ACC4" stroke-width="1.5"></path>
+            <path d="M165 19h11v8h-11z" fill="#3A4066" stroke-width="1.5"></path>
+            <path d="m173 40 7-1m-7 5 7-1m-6 5 7-1" stroke="#3A4066" stroke-width="2"></path>
+            <g class="k-bone">
+              <path class="k-ink" d="M170 146h18m-18 5h18m-18 5h18m-17 5h15M169 147l9-8"></path>
+              <path d="M170 146h18m-18 5h18m-18 5h18m-17 5h15M169 147l9-8"></path>
+            </g>
+          </g>
+
+          <path class="k-wisps" d="M56 246c-4 10 2 16-4 22m46-22c-2 10 4 16 0 24m42-22c4 10-2 14 4 22m24-30c4 10-2 16 4 22" fill="none" stroke="#2A2F4D" stroke-width="2" opacity=".7"></path>
+
+          <!-- robe -->
+          <path d="M66 112c-14 28-22 78-30 124l14-8 8 16 14-14 12 20 12-16 14 18 14-18 12 16 12-20 14 14 8-16 14 8c-8-46-16-96-30-124Z" fill="#12152C" stroke-width="2.5"></path>
+          <path d="M66 112c-14 28-22 78-30 124l14-8 8 16 14-14 12 20c-4-50-6-100 0-132Z" fill="url(#k-ht2)" stroke="none"></path>
+          <path d="M90 140c-2 40-4 70-6 108m46-108c2 40 4 70 6 108" fill="none" stroke-width="1.5" opacity=".8"></path>
+          <path d="M156 118c12 28 19 72 26 114" fill="none" stroke="#7AA2FF" stroke-width="2" opacity=".8"></path>
+
+          <!-- right sleeve (scythe arm) -->
+          <path class="k-sleeve-r" d="M150 124c10 4 20 12 28 26l-12 8c-6-8-12-14-20-18Z" fill="#171B38" stroke-width="2"></path>
+
+          <!-- pointing arm (only in `point`): drawn aiming right, rotated toward the target by --arm -->
+          <g class="k-parm">
+            <path d="M144 114c16-2 32 0 46 2l4 16-8-4-6 6-8-6c-10 2-18 4-28 6Z" fill="#171B38" stroke-width="2"></path>
+            <path d="M176 116c6 1 10 1 14 0" fill="none" stroke="#7AA2FF" stroke-width="1.2" opacity=".8"></path>
+            <g class="k-bone">
+              <path class="k-ink" d="M193 123h20m-17 3c5 0 6 4 2 5m-2 0c4 0 4 3 1 4m-4-14 6-4"></path>
+              <path d="M193 123h20m-17 3c5 0 6 4 2 5m-2 0c4 0 4 3 1 4m-4-14 6-4"></path>
+            </g>
+          </g>
+
+          <!-- left arm + lantern -->
+          <g class="k-arm">
+            <path d="M70 124c-10 4-20 12-30 26l12 8c6-8 12-14 22-18Z" fill="#171B38" stroke-width="2"></path>
+            <g class="k-lantern">
+              <circle cx="44" cy="189" r="26" fill="url(#k-lg)" stroke="none" class="k-glow"></circle>
+              <circle cx="44" cy="162" r="4" fill="none" stroke="#A9ACC4" stroke-width="1.6"></circle>
+              <path d="M44 166v6" stroke="#A9ACC4" stroke-width="1.6"></path>
+              <path d="M34 172h20l-4 6H38Z" fill="#2A2F4D" stroke-width="1.5"></path>
+              <rect x="36" y="178" width="16" height="22" rx="2" fill="#0A0C18" stroke-width="2"></rect>
+              <path class="k-flame" d="M44 182c4 5 4 11 0 14-4-3-4-9 0-14Z" fill="#7AA2FF" stroke="none"></path>
+              <path d="M44 188c2 3 2 5 0 6-2-1-2-3 0-6Z" fill="#B9CCFF" stroke="none"></path>
+              <path d="M40 178v22m4-22v22m4-22v22" stroke="#2A2F4D" stroke-width="1"></path>
+              <path d="M35 200h18l-2 4H37Z" fill="#2A2F4D" stroke-width="1.5"></path>
+              <path d="M53 180v18" stroke="#7AA2FF" stroke-width="1" opacity=".7"></path>
+            </g>
+            <!-- the puff the lantern vanishes in -->
+            <g class="k-puff" fill="none" stroke="#B9CCFF" stroke-width="1.5">
+              <circle cx="44" cy="188" r="7"></circle>
+              <path d="M44 172v-5m0 42v5M28 188h-5m42 0h5M33 177l-3-3m28 3 3-3M33 199l-3 3m28-3 3 3"></path>
+            </g>
+            <g class="k-bone k-hold">
+              <path class="k-ink" d="M37 155c-2 4 0 8 4 8m2-8c-1 5 1 8 4 8m1-9c0 5 2 7 4 7"></path>
+              <path d="M37 155c-2 4 0 8 4 8m2-8c-1 5 1 8 4 8m1-9c0 5 2 7 4 7"></path>
+            </g>
+          </g>
+
+          <!-- tattered mantle -->
+          <path d="M70 106c-12 10-18 22-20 40l10-6 6 14 12-12 10 16 12-14 10 16 10-16 12 14 10-16 12 12 6-14 10 6c-2-18-8-30-20-40Z" fill="#1B2042" stroke-width="2.5"></path>
+          <path d="M152 110c10 10 14 20 16 32" fill="none" stroke="#7AA2FF" stroke-width="1.8" opacity=".85"></path>
+
+          <!-- head: neck = pose tilt, head = expression tilt -->
+          <g class="k-neck">
+            <g class="k-head">
+              <path d="M116 4c22 18 38 46 40 80 1 16 4 28 10 40H54c6-12 9-24 10-40 2-32 22-62 52-80Z" fill="#171B38" stroke-width="2.5"></path>
+              <path d="M116 4C86 22 66 52 64 84c-1 16-4 28-10 40h20c2-14 4-28 4-48 0-24 14-46 38-72Z" fill="url(#k-ht2)" stroke="none"></path>
+              <path d="M121 9c19 18 31 43 33 75 1 16 4 28 9 38" fill="none" stroke="#7AA2FF" stroke-width="1.8" opacity=".85"></path>
+              <path d="M110 34c20 0 32 18 32 42s-14 42-32 44c-18-2-32-20-32-44s12-42 32-42Z" fill="#04040A"></path>
+
+              <path class="k-mouth" d="M98 98h24v16H98z" fill="#04040A" stroke="none"></path>
+
+              <!-- skull -->
+              <path d="M110 42c15 0 24 11 24 26 0 6-1 10 2 14-2 6-8 8-11 11l-2 7H97l-2-7c-3-3-9-5-11-11 3-4 2-8 2-14 0-15 9-26 24-26Z" fill="#C42B30" stroke-width="2"></path>
+              <path d="M104 44c-8 4-12 14-11 24 0 12 5 24 13 32h7c-9-10-13-22-12-34 0-10 4-17 11-23Z" fill="url(#k-ht)" stroke="none"></path>
+              <path d="M96 46c-7 5-10 13-10 22 0 6 1 10-2 14 2 6 8 8 11 11l2 7h7c-6-8-10-20-9-34 0-8 1-14 5-21Z" fill="#6E1216" stroke="none"></path>
+              <path d="M114 47c8 1 14 7 15 15" fill="none" stroke="#FF8F84" stroke-width="2.5"></path>
+              <path d="M131 60c2 6 2 12 3 20" fill="none" stroke="#7AA2FF" stroke-width="1.5"></path>
+              <path d="m101 44 3 7-4 4 3 5" fill="none" stroke-width="1.3"></path>
+              <path d="M86 82c6 2 10 2 13 0m35 0c-6 2-10 2-13 0" fill="none" stroke="#6E1216" stroke-width="1.6"></path>
+              <path d="M98 93h24v7H98z" fill="#FF8F84" opacity=".3" stroke="none"></path>
+              <path d="M101 93v7m4-7v7m4-7v7m4-7v7m4-7v7m4-6v5" stroke-width="1.1"></path>
+              <path d="M110 77c-2 3-4 7-3 9 1 1 3 0 3-1 0 1 2 2 3 1 1-2-1-6-3-9Z" fill="#04040A"></path>
+
+              <!-- sockets: dark hollows, red pin pupils that track -->
+              <g class="k-sock k-sock-l">
+                <path d="M91 66c3-4 10-4 15 0 1 5-2 10-7 10s-9-4-8-10Z" fill="#04040A"></path>
+                <g class="k-gaze" stroke="none">
+                  <circle class="k-eglow" cx="99" cy="69.5" r="4.5"></circle>
+                  <circle class="k-eye k-eye-l" cx="99" cy="69.5" r="1.9"></circle>
+                </g>
+              </g>
+              <g class="k-sock k-sock-r">
+                <path d="M129 66c-3-4-10-4-15 0-1 5 2 10 7 10s9-4 8-10Z" fill="#04040A"></path>
+                <g class="k-gaze" stroke="none">
+                  <circle class="k-eglow" cx="121" cy="69.5" r="4.5"></circle>
+                  <circle class="k-eye k-eye-r" cx="121" cy="69.5" r="1.9"></circle>
+                </g>
+              </g>
+              <path class="k-brow k-brow-l" d="M89 62c6-4 13-3 18 1" fill="none" stroke-width="2.6"></path>
+              <path class="k-brow k-brow-r" d="M131 62c-6-4-13-3-18 1" fill="none" stroke-width="2.6"></path>
+
+              <!-- separate jaw -->
+              <g class="k-jaw">
+                <path d="M94 100h32c2 4 0 10-6 13-6 3-14 3-20 0-6-3-8-9-6-13Z" fill="#C42B30" stroke-width="2"></path>
+                <path d="M96 102c0 5 3 9 8 11h-3c-5-2-7-6-7-11Z" fill="#6E1216" stroke="none"></path>
+                <path d="M101 100v5m4-5v6m4-6v6m4-6v6m4-6v5" stroke-width="1.1"></path>
+              </g>
+
+              <path class="k-shade" d="M80 60c4-16 16-24 30-24s26 8 30 24c-10-10-20-14-30-14s-20 4-30 14Z" fill="#04040A" stroke="none"></path>
+              <path class="k-sweat" d="M135 50c3 5 4 8 1 10-3 0-4-3-1-10Z" fill="#B9CCFF" stroke-width="1"></path>
+            </g>
+          </g>
+        </g>
       </g>
-      <!-- robe -->
-      <path
-        class="k-robe"
-        d="M70 40 C 40 46, 30 96, 26 160 L 40 150 L 50 168 L 62 152 L 74 170 L 86 152 L 98 168 L 106 150 L 116 160 C 112 96, 100 46, 70 40 Z"
-        fill="#10132a"
-        stroke="#04040a"
-        stroke-width="3"></path>
-      <!-- hood -->
-      <path d="M70 6 C 42 22, 34 54, 38 92 L 102 92 C 106 54, 98 22, 70 6 Z" fill="#161a36" stroke="#04040a" stroke-width="3"></path>
-      <path d="M86 20 C 96 36, 100 60, 99 88" fill="none" stroke="#7aa2ff" stroke-width="1.5" opacity="0.7"></path>
-      <ellipse cx="70" cy="66" rx="24" ry="28" fill="#04040a"></ellipse>
-      <!-- skull -->
-      <ellipse cx="70" cy="62" rx="17" ry="19" fill="#c42b30" stroke="#04040a" stroke-width="2"></ellipse>
-      <path d="M58 52 L 62 58" stroke="#6e1216" stroke-width="1.5"></path>
-      <path class="k-brow k-brow-l" d="M57 52 L 66 54" stroke="#04040a" stroke-width="2.5" stroke-linecap="round"></path>
-      <path class="k-brow k-brow-r" d="M74 54 L 83 52" stroke="#04040a" stroke-width="2.5" stroke-linecap="round"></path>
-      <ellipse class="k-eye k-eye-l" cx="62" cy="60" rx="4" ry="4.5"></ellipse>
-      <ellipse class="k-eye k-eye-r" cx="78" cy="60" rx="4" ry="4.5"></ellipse>
-      <path d="M70 66 L 67 71 L 73 71 Z" fill="#04040a"></path>
-      <!-- jaw -->
-      <g class="k-jaw">
-        <path d="M58 74 H 82 V 79 Q 70 86 58 79 Z" fill="#c42b30" stroke="#04040a" stroke-width="2"></path>
-        <path d="M63 74 V 78 M 68 74 V 79 M 73 74 V 79 M 78 74 V 78" stroke="#04040a" stroke-width="1.2"></path>
       </g>
-      <!-- lantern hand -->
-      <line x1="108" y1="100" x2="112" y2="118" stroke="#a9acc4" stroke-width="2"></line>
-      <rect x="104" y="118" width="16" height="20" rx="3" fill="#0a0c18" stroke="#04040a" stroke-width="2"></rect>
-      <rect class="k-flame" x="108" y="122" width="8" height="12" rx="2" fill="#7aa2ff"></rect>
+
+      <!-- the edge he peeks over, ducks behind and hides behind -->
+      <g class="k-panel">
+        <rect x="4" y="176" width="212" height="100" rx="8"></rect>
+        <path d="M5 198h210" fill="none"></path>
+        <circle cx="18" cy="187" r="3"></circle><circle cx="28" cy="187" r="3"></circle><circle cx="38" cy="187" r="3"></circle>
+      </g>
+      <g class="k-grip k-bone" stroke-linecap="round">
+        <path class="k-ink" d="M68 172v12m6-13v14m6-14v14m6-13v12m48-12v12m6-13v14m6-14v14m6-13v12"></path>
+        <path d="M68 172v12m6-13v14m6-14v14m6-13v12m48-12v12m6-13v14m6-14v14m6-13v12"></path>
+      </g>
     </svg>
   </div>
 </template>
@@ -57,116 +175,510 @@
 <style is:global>
   .keeper {
     width: 100%;
-    animation: k-float 5s ease-in-out infinite;
-    transform-origin: 50% 90%;
     transition:
-      translate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
-      scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
-      rotate 0.35s var(--ease),
+      translate 0.5s cubic-bezier(0.3, 1.3, 0.5, 1),
       opacity 0.3s;
   }
 
-  /* placeholder poses (Phase 3 replaces with real ones) */
-  .keeper[data-pose='away'] {
-    translate: -140% 0;
-    opacity: 0;
-  }
-  .keeper[data-pose='block'] {
-    translate: 28% 0;
-    scale: 1.15;
-  }
-  .keeper[data-pose='point'] {
-    rotate: -9deg;
-    translate: 10% 0;
-  }
-  .keeper[data-pose='peek'] {
-    translate: 0 38%;
-  }
-  .keeper[data-pose='lean'] {
-    rotate: 7deg;
-    translate: 8% 0;
-  }
-  .keeper[data-pose='hide'] {
-    translate: -18% 6%;
-    scale: 0.82;
-    opacity: 0.75;
-  }
-
   .keeper svg {
+    display: block;
     width: 100%;
     height: auto;
     overflow: visible;
   }
 
-  .keeper .k-eye,
-  .keeper .k-brow,
-  .keeper .k-jaw {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.18s var(--ease);
+  .keeper[data-pose='away'] {
+    translate: -140% 0;
+    opacity: 0;
   }
 
+  /* bones: an ink outline under a dashed crimson stroke, so the gaps read as finger joints */
+  .keeper .k-bone path {
+    fill: none;
+    stroke: #c42b30;
+    stroke-width: 3.2;
+    stroke-dasharray: 4.5 1.2;
+  }
+  .keeper .k-bone .k-ink {
+    stroke: #04040a;
+    stroke-width: 5.4;
+    stroke-dasharray: none;
+  }
+
+  /* every moving group: SVG coordinates, so the origins below are in viewBox units */
+  .keeper .k-pose,
+  .keeper .k-float,
+  .keeper .k-scythe,
+  .keeper .k-arm,
+  .keeper .k-lantern,
+  .keeper .k-neck,
+  .keeper .k-head,
+  .keeper .k-panel,
+  .keeper .k-grip,
+  .keeper .k-wisps {
+    transform-box: view-box;
+  }
+  .keeper .k-pose {
+    transform-origin: 110px 250px;
+    transition: transform 0.5s cubic-bezier(0.3, 1.45, 0.5, 1);
+  }
+  .keeper .k-float {
+    animation: k-float 5s ease-in-out infinite;
+  }
+  .keeper .k-scythe {
+    transform-origin: 179.6px 152px;
+    transition:
+      rotate 0.45s cubic-bezier(0.3, 1.3, 0.5, 1),
+      translate 0.4s var(--ease),
+      scale 0.4s var(--ease);
+  }
+  .keeper .k-arm {
+    transform-origin: 70px 124px;
+    transition: rotate 0.4s var(--ease);
+  }
+  .keeper .k-lantern {
+    transform-origin: 44px 162px;
+    animation: k-swing 3.2s ease-in-out infinite;
+    transition:
+      rotate 0.6s var(--ease),
+      opacity 0.35s 0.25s,
+      scale 0.35s 0.25s var(--ease);
+  }
+  .keeper .k-neck,
+  .keeper .k-head {
+    transform-origin: 110px 122px;
+    transition:
+      rotate 0.3s var(--ease),
+      translate 0.3s var(--ease);
+  }
+  .keeper .k-wisps {
+    transform-origin: 110px 246px;
+    animation: k-sway 4s ease-in-out infinite;
+  }
+  .keeper .k-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: k-flicker 1.7s ease-in-out infinite;
+  }
+  .keeper .k-glow {
+    animation: k-glow 2.6s ease-in-out infinite;
+  }
+
+  .keeper .k-sock,
+  .keeper .k-brow,
+  .keeper .k-jaw,
+  .keeper .k-eye,
+  .keeper .k-eglow,
+  .keeper .k-mouth {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      scale 0.18s var(--ease),
+      rotate 0.18s var(--ease),
+      translate 0.07s linear,
+      opacity 0.2s;
+  }
+  .keeper .k-jaw,
+  .keeper .k-mouth {
+    transform-origin: 50% 0;
+  }
+
+  /* eyes: red pins that follow the cursor (keeper.ts sets --gx/--gy) */
+  .keeper .k-gaze {
+    translate: calc(var(--gx, 0) * 1px) calc(var(--gy, 0) * 1px);
+    transition: translate 0.12s var(--ease);
+  }
   .keeper .k-eye {
     fill: var(--alert);
     animation: observe-pulse 1.4s ease-in-out infinite;
   }
-
-  .keeper .k-flame {
-    opacity: 0.85;
+  .keeper .k-eglow {
+    fill: var(--alert);
+    opacity: 0.22;
   }
 
-  /* expressions */
-  .keeper[data-expr='sus'] .k-eye-r {
-    transform: scaleY(0.45);
+  .keeper .k-shade {
+    opacity: 0.5;
+    transition:
+      opacity 0.3s,
+      translate 0.3s var(--ease);
+  }
+  .keeper .k-sweat {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  /* the panel edge + gripping fingers (peek / duck / hide) */
+  .keeper .k-panel {
+    fill: var(--panel);
+    stroke: var(--line);
+    stroke-width: 1.5;
+    opacity: 0;
+    translate: 0 30px;
+    transition:
+      opacity 0.25s,
+      translate 0.35s var(--ease);
+  }
+  .keeper .k-panel path {
+    stroke: var(--line-soft);
+  }
+  .keeper .k-panel circle {
+    fill: #2a2f4d;
+    stroke: none;
+  }
+  .keeper .k-grip {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 0.2s,
+      translate 0.3s var(--ease);
+  }
+  .keeper .k-grip path:not(.k-ink) {
+    stroke-width: 3.6;
+    stroke-dasharray: 4 1.3;
+  }
+
+  /* ---------- poses ---------- */
+  .keeper[data-pose='block'] .k-pose {
+    transform: translate(14px, 0) scale(1.08);
+  }
+  .keeper[data-pose='block'] .k-scythe {
+    rotate: 55deg;
+  }
+  .keeper[data-pose='block'] .k-neck {
+    rotate: 4deg;
+  }
+
+  /* point: the lantern vanishes, the scythe moves to his left hand, the right hand points (--arm from keeper.ts) */
+  .keeper .k-parm {
+    transform-box: view-box;
+    transform-origin: 150px 122px;
+    rotate: 75deg;
+    opacity: 0;
+    transition:
+      rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1),
+      opacity 0.15s;
+  }
+  .keeper .k-sleeve-r,
+  .keeper .k-hold,
+  .keeper .k-puff {
+    transition: opacity 0.2s;
+  }
+  .keeper .k-puff {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .keeper[data-pose='point'] .k-pose {
+    transform: rotate(3deg);
+  }
+  .keeper[data-pose='point'] .k-parm {
+    rotate: var(--arm, 0deg);
+    scale: 1.3;
+    opacity: 1;
+    transition-delay: 0.12s;
+  }
+  .keeper[data-pose='point'] :is(.k-sleeve-r, .k-hold) {
+    opacity: 0;
+  }
+  .keeper[data-pose='point'] .k-scythe {
+    translate: -136px 4px;
+    scale: -1 1;
+    transition:
+      translate 0.4s var(--ease),
+      scale 0.4s var(--ease);
+  }
+  .keeper[data-pose='point'] .k-lantern {
+    opacity: 0;
+    scale: 0.3;
+    transition:
+      opacity 0.25s,
+      scale 0.25s;
+  }
+  .keeper[data-pose='point'] .k-puff {
+    animation: k-puff 0.55s ease-out forwards;
+  }
+  .keeper[data-pose='point'] .k-neck {
+    rotate: 6deg;
+  }
+  @keyframes k-puff {
+    0% {
+      opacity: 1;
+      scale: 0.4;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+
+  .keeper[data-pose='lean'] .k-pose {
+    transform: translate(6px, 4px) rotate(7deg);
+  }
+  .keeper[data-pose='lean'] .k-neck {
+    rotate: 9deg;
+    translate: 3px 2px;
+  }
+  .keeper[data-pose='lean'] .k-lantern {
+    rotate: -7deg;
+  }
+
+  .keeper[data-pose='peek'] .k-pose {
+    transform: translate(0, 84px);
+  }
+  .keeper[data-pose='peek'] .k-neck {
+    rotate: -5deg;
+  }
+  .keeper[data-pose='duck'] .k-pose {
+    transform: translate(0, 210px);
+    transition-duration: 0.22s;
+    transition-timing-function: var(--ease);
+  }
+  .keeper[data-pose='hide'] .k-pose {
+    transform: translate(-10px, 40px) scale(0.9);
+  }
+  .keeper[data-pose='hide'] .k-neck {
+    rotate: -7deg;
+    translate: 0 4px;
+  }
+  .keeper[data-pose='hide'] .k-scythe {
+    rotate: -10deg;
+  }
+
+  .keeper:is([data-pose='peek'], [data-pose='duck'], [data-pose='hide']) .k-panel {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .keeper:is([data-pose='peek'], [data-pose='duck']) .k-grip {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0.15s;
+  }
+
+  /* ---------- expressions: brow ridges, socket size, jaw ---------- */
+  .keeper[data-expr='sus'] .k-sock-r {
+    scale: 1 0.55;
   }
   .keeper[data-expr='sus'] .k-brow-l {
-    transform: translateY(-3px) rotate(-12deg);
+    translate: 0 -3px;
+    rotate: -12deg;
   }
+  .keeper[data-expr='sus'] .k-brow-r {
+    translate: 0 2px;
+  }
+  .keeper[data-expr='sus'] .k-head {
+    rotate: 4deg;
+  }
+
   .keeper[data-expr='smirk'] .k-jaw {
-    transform: rotate(-7deg) translateX(1px);
+    rotate: -7deg;
   }
+  .keeper[data-expr='smirk'] .k-brow-r {
+    translate: 0 -2px;
+    rotate: 8deg;
+  }
+  .keeper[data-expr='smirk'] .k-sock-l {
+    scale: 1 0.8;
+  }
+  .keeper[data-expr='smirk'] .k-head {
+    rotate: -3deg;
+  }
+
   .keeper[data-expr='angry'] .k-brow-l {
-    transform: translateY(1px) rotate(18deg);
+    translate: 1px 2px;
+    rotate: 18deg;
   }
   .keeper[data-expr='angry'] .k-brow-r {
-    transform: translateY(1px) rotate(-18deg);
+    translate: -1px 2px;
+    rotate: -18deg;
   }
-  .keeper[data-expr='laugh'] .k-eye {
-    transform: scaleY(0.3);
+  .keeper[data-expr='angry'] .k-sock {
+    scale: 1 0.78;
+  }
+  .keeper[data-expr='angry'] .k-eglow {
+    scale: 1.5;
+    opacity: 0.45;
+  }
+
+  .keeper[data-expr='laugh'] .k-sock {
+    scale: 1 0.4;
+  }
+  .keeper[data-expr='laugh'] .k-brow {
+    translate: 0 -2px;
   }
   .keeper[data-expr='laugh'] .k-jaw {
-    animation: k-talk 0.16s ease-in-out infinite alternate;
+    animation: k-laugh 0.14s ease-in-out infinite alternate;
+  }
+  .keeper[data-expr='laugh'] .k-head {
+    animation: k-bob 0.28s ease-in-out infinite alternate;
+  }
+
+  .keeper[data-expr='surprised'] .k-sock {
+    scale: 1.2;
   }
   .keeper[data-expr='surprised'] .k-eye {
-    transform: scale(1.35);
+    scale: 0.7;
+  }
+  .keeper[data-expr='surprised'] .k-brow {
+    translate: 0 -4px;
   }
   .keeper[data-expr='surprised'] .k-jaw {
-    transform: translateY(4px);
+    translate: 0 8px;
   }
 
-  .keeper[data-talking='true'] .k-jaw {
-    animation: k-talk 0.14s ease-in-out infinite alternate;
+  /* ---------- talking: visemes timed to the bubble text ---------- */
+  .keeper[data-mouth='m'] .k-jaw {
+    translate: 0 -0.5px;
+  }
+  .keeper[data-mouth='c'] .k-jaw {
+    translate: 0 3px;
+  }
+  .keeper[data-mouth='e'] .k-jaw {
+    translate: 0 5px;
+  }
+  .keeper[data-mouth='a'] .k-jaw {
+    translate: 0 9px;
+  }
+  .keeper[data-mouth='o'] .k-jaw {
+    translate: 0 7px;
+  }
+  .keeper[data-mouth='o'] .k-mouth {
+    scale: 0.6 1;
+  }
+  .keeper[data-talking='true'] .k-neck {
+    animation: k-nod 0.5s ease-in-out infinite alternate;
   }
 
-  /* reflex test */
-  .keeper[data-eyes='dark'] .k-eye {
-    fill: #04040a;
+  /* ---------- moods ---------- */
+  .keeper[data-mood='menacing'] .k-shade {
+    opacity: 0.85;
+    translate: 0 3px;
+  }
+  .keeper[data-mood='menacing'] .k-eglow {
+    opacity: 0.4;
+    scale: 1.3;
+  }
+  .keeper[data-mood='menacing'] .k-glow {
+    animation-duration: 1.3s;
+  }
+  .keeper[data-mood='funny'] .k-lantern {
+    animation-duration: 1.6s;
+  }
+  .keeper[data-mood='nervous'] .k-float {
+    animation:
+      k-float 5s ease-in-out infinite,
+      k-tremble 0.11s linear infinite;
+  }
+  .keeper[data-mood='nervous'] .k-eye {
+    animation:
+      observe-pulse 1.4s ease-in-out infinite,
+      k-dart 1.6s steps(1) infinite;
+  }
+  .keeper[data-mood='nervous'] .k-eye,
+  .keeper[data-mood='nervous'] .k-eglow {
+    scale: 0.75;
+  }
+  .keeper[data-mood='nervous'] .k-sweat {
+    opacity: 1;
+    animation: k-drip 1.8s ease-in infinite;
+  }
+
+  /* ---------- reflex test ---------- */
+  .keeper[data-eyes='dark'] .k-eye,
+  .keeper[data-eyes='dark'] .k-eglow {
+    opacity: 0;
     animation: none;
   }
   .keeper[data-eyes='flash'] .k-eye {
     animation: none;
-    transform: scale(1.5);
+    scale: 2.2;
+  }
+  .keeper[data-eyes='flash'] .k-eglow {
+    opacity: 0.9;
+    scale: 2.4;
   }
 
   @keyframes k-float {
     50% {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
     }
   }
-
-  @keyframes k-talk {
+  @keyframes k-swing {
+    50% {
+      transform: rotate(5deg);
+    }
+    0%,
+    100% {
+      transform: rotate(-5deg);
+    }
+  }
+  @keyframes k-sway {
+    50% {
+      transform: skewX(6deg);
+    }
+  }
+  @keyframes k-flicker {
+    50% {
+      transform: scale(0.88, 1.1);
+      opacity: 0.8;
+    }
+  }
+  @keyframes k-glow {
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes k-laugh {
+    from {
+      translate: 0 1px;
+    }
     to {
-      transform: translateY(3px);
+      translate: 0 7px;
+    }
+  }
+  @keyframes k-bob {
+    to {
+      translate: 0 2px;
+    }
+  }
+  @keyframes k-nod {
+    to {
+      translate: 0 1.5px;
+    }
+  }
+  @keyframes k-tremble {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    25% {
+      translate: 1px 0;
+    }
+    75% {
+      translate: -1px 0;
+    }
+  }
+  @keyframes k-dart {
+    0% {
+      translate: 0 0;
+    }
+    30% {
+      translate: -2px 0;
+    }
+    55% {
+      translate: 2px 0.5px;
+    }
+    80% {
+      translate: -1px -0.5px;
+    }
+  }
+  @keyframes k-drip {
+    from {
+      translate: 0 -2px;
+    }
+    to {
+      translate: 0 6px;
+      opacity: 0;
     }
   }
 
@@ -179,9 +691,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     .keeper,
-    .keeper .k-eye,
-    .keeper .k-jaw {
+    .keeper * {
       animation: none !important;
+      transition: none !important;
     }
   }
 </style>

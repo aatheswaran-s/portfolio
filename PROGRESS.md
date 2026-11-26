@@ -7,7 +7,7 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 |---|---|---|---|
 | 1. Foundation + static homepage | **done** | Opus 5.5 | planning chat |
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
-| 3. Keeper character | not started | Opus 5.5 | new chat |
+| 3. Keeper character (Vesper) | **done, waiting for owner test** | Opus 5.5 | phase-3 chat |
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | not started | **Opus 5.5** (was Sonnet: comedy writing + behaviour got bigger) | new chat |
 | 5. Case pages, SEO, security headers, deploy | not started | Sonnet 5.5 | new chat |
 
@@ -111,10 +111,32 @@ Switch models with `/model` before sending the start prompt.
 **Start prompt (Opus 5.5):**
 > Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 3: Vesper, the keeper character from DECISIONS.md §2 and §9. Build him as a layered SVG with skeleton eyes that track, a mouth that moves properly, hands, and every pose and expression in the `Keeper.astro` contract (data-expr / data-pose / data-eyes / data-talking). Replace the Phase 2 placeholder, keep him light (one inline SVG, CSS only, ~6–10 KB gz), run the dev server, and update PROGRESS.md.
 
+**Done (2026-11-27, branch `phase-3`, not committed yet):**
+- **Branch note:** `phase-3` was created from `phase-2`, not `main`, because Phase 2 isn't merged into `main` yet. Merge `phase-2` first, then `phase-3` (or just `phase-3`, which contains both).
+- **Vesper** (`src/components/keeper/Keeper.astro`): one inline SVG in the same `<template>`, comic ink style. Pointed hood with halftone + blue rim light, tattered robe, tattered mantle, hem wisps; crimson skull (shadow, halftone, highlight, crack, cheekbones, nasal cavity, upper teeth) with a **separate jaw**; dark sockets with **red pin pupils**; brow ridges; **skeletal hands** (segmented finger joints) gripping the scythe staff and the lantern ring; original scythe (crescent blade, back spike, blue engraving, bound staff); lantern with a blue flame + glow.
+- **Eyes** (`keeper.ts`): follow the mouse, look at the caret of the name field while typing, and look at the Name row while pointing. Pulse with the `observing` dot as before. Reflex test: dark = pupils gone, flash = big glare.
+- **Mouth:** six jaw shapes (closed, pressed m/b/p, small, mid, wide a, round o/u). The bubble calls `keeper.mouth(char)` for every typed character; it changes shape at most every 70ms and closes on spaces and punctuation, so it reads as talking, not flickering.
+- **Poses** (`data-pose`): `idle` · `away` · `peek` (head + fingers over a panel edge) · `duck` (gone behind the edge, fingers stay) · `block` (scythe swung across the options) · `point` (owner's idea: the lantern vanishes in a blue puff, the scythe moves to his left hand, and his right hand points a bony finger at the Name row; the angle comes from where the row really is, so it works at every breakpoint; the lantern comes back after) · `lean` (leans in to read; lantern keeps hanging straight) · `hide` (crouched behind the edge, trembling, eyes darting, sweat drop).
+- **Expressions** (`data-expr`): idle, sus, smirk, angry, laugh, surprised via brow ridges, socket squash, pupil glow, jaw and head tilt.
+- **Moods** (`data-mood`, derived): angry/sus → menacing (hood shadow drops over the eyes, glow up, lantern flickers faster) · laugh/smirk/surprised → funny (lantern swings faster) · `hide` → nervous (always wins).
+- **Duck and pop up:** when the tab is hidden he ducks behind the edge; when the visitor comes back he pops up with an overshoot (right as "you skipped me?" plays).
+- Landing: he now peeks over the edge after "connection established", then cuts in (`block`). The only change to the intro script; the flow is otherwise untouched.
+- Under `prefers-reduced-motion`: no animations, no transitions, no eye tracking (verified: 0 running animations).
+- **Contract** additions are documented at the top of `Keeper.astro`: `duck` pose, `data-mouth`, `data-mood`, `--gx/--gy/--arm`, and `KeeperCtl.mouth()`. Phase 4 can reuse the same template for lurking + the tomb.
+- **Weight:** Vesper SVG 2.5 KB gz + CSS 1.6 KB gz = **4.1 KB gz** (target 6–10). Intro JS 15.7 KB gz (was 14.6). Intro + Vesper ≈ 20 KB gz, under the 25 KB budget.
+- **Tests:** `tests/keeper.test.ts` (visemes, moods, gaze limits, pointing-arm clamp). 163 tests pass, `astro check` 0 errors, build passes.
+- Verified in headless Chrome at 1440×900 and 390×844: landing peek → block, name screen lean, 8s nudge point, eye tracking (cursor + field), reveal talking (jaw shapes seen changing), tab hidden → duck → pop up, recruiter hide, reduced motion. No console errors.
+
+**Fixed on the way (Phase 2 bug):** on phones the stage was held to the screen height, so once the subject file filled up during the reveal it slid up over the bottom of the terminal. The stage now grows and the overlay scrolls (`intro.css`, ≤760px).
+
+**Not done / known issues:**
+- On phones (64px wide) the expressions are small; poses still read. The bubble carries the words there.
+- Owner may want to tweak colours/proportions after seeing him in a real browser; the shapes are all in one file.
+
 ## Phase 4: Live terminal, Vesper lurking + tomb chatbot, extras
 
 **Start prompt (Opus 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 4: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
+> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 4 on the `phase-4` branch (create it from `main` after `phase-3` is merged; if `main` doesn't have Phase 2 + 3 yet, branch from `phase-3` and tell me). Reuse Vesper from Phase 3 as-is (the `Keeper.astro` template + `mountKeeper`, contract at the top of `Keeper.astro`), don't redraw him. Build: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
 
 ## Phase 5: Case pages, SEO, security, deploy
 
