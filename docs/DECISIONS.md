@@ -255,3 +255,14 @@ Agreed 2026-11-26 (Phase 2 chat).
 
 ### When
 Built in the Phase 2 chat (2026-11-27). Order: hero → achievements → certifications → case files → TryHackMe → experience. Streak shown as TryHackMe's "295-day best streak" (current streak is 0, so never call it current).
+
+---
+
+## 12. Education + off-duty (hobbies) on the homepage
+
+Agreed 2026-11-27 (owner request, built on branch `homepage-education`).
+- **Education** after experience: `$ cat ./education`, same dated rows as experience (`Experience.astro` now takes `id` / `command` / `items` props). Data: `education` in `src/data/site.ts`, from the résumé (B.Tech CSE, SRMIST Ramapuram, 2023–2027, CGPA 9.32). LinkedIn needs a login, so the résumé is the source.
+- **Off-duty** at the bottom, after education, before contact: `$ cat ./off-duty`, a small band like achievements. Cricket (fast bowler, division cricket), football (defender), guitar (plays for fun). Data: `hobbies` in `site.ts`.
+- Order now: hero → achievements → certifications → case files → TryHackMe → experience → education → off-duty → contact.
+- Phase 4: Vesper's lurking needs line pools for these two sections too (e.g. a fast-bowler joke).
+- **Scroll reveal** (same branch): section labels, rows, band items, card parts and the contact footer fade + slide up (0.7s, 28px) as they scroll into view, side-by-side items staggered 70ms. Tiny IntersectionObserver script (`src/components/Reveal.astro`, bundled, not inline) + `.rv/.in` in `global.css`. Only elements the script marks are hidden, so no JS / reduced motion = everything visible. The hero never animates. (A pure-CSS `animation-timeline: view()` version was tried first: too subtle, and it left the last footer line half-faded because the page can't scroll past it.)

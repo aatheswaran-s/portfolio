@@ -1,0 +1,76 @@
+---
+/* Off the clock: a small band like the achievements row, near the bottom of the page. Plain HTML, no JS. */
+import SectionLabel from './SectionLabel.astro';
+import { hobbies } from '../data/site';
+---
+
+<section aria-labelledby="offduty-label">
+  <SectionLabel id="offduty-label" command="cat ./off-duty" />
+  <ul class="band" role="list">
+    {
+      hobbies.map((h) => (
+        <li class="item">
+          <span class="figure">{h.figure}</span>
+          <span class="label">{h.label}</span>
+          {h.detail && <span class="detail mono">{h.detail}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .band {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+    border-block: 1px solid var(--line);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-5) var(--s-4);
+    border-left: 1px solid var(--line);
+  }
+
+  .item:first-child {
+    border-left: 0;
+    padding-left: var(--s-3);
+  }
+
+  .figure {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .label {
+    color: var(--text-2);
+  }
+
+  .detail {
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .item {
+      padding-left: var(--s-3);
+      border-left: 0;
+    }
+
+    .item + .item {
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

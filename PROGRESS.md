@@ -133,10 +133,18 @@ Switch models with `/model` before sending the start prompt.
 - On phones (64px wide) the expressions are small; poses still read. The bubble carries the words there.
 - Owner may want to tweak colours/proportions after seeing him in a real browser; the shapes are all in one file.
 
+## Homepage additions: education, off-duty, scroll reveal
+
+**Done (2026-11-27, branch `homepage-education`, merged into `main`):** see DECISIONS §12.
+- **Education** after experience (`$ cat ./education`): B.Tech CSE, SRMIST Ramapuram, 2023–2027, CGPA 9.32, from the résumé (LinkedIn needs a login). `Experience.astro` now takes `id` / `command` / `items`.
+- **Off-duty** at the bottom (`$ cat ./off-duty`): cricket (fast bowler, division cricket), football (defender), guitar. `Hobbies.astro`, data in `site.ts`.
+- **Scroll reveal** (`Reveal.astro` + `.rv/.in` in `global.css`): labels, rows, band items, card parts and the footer fade + slide up as they enter, side-by-side items staggered. Nothing hidden without JS or under reduced motion. The hero never animates.
+- A pure-CSS `animation-timeline` version was tried first and dropped (too subtle, and it left the last footer line half-faded).
+
 ## Phase 4: Live terminal, Vesper lurking + tomb chatbot, extras
 
 **Start prompt (Opus 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 4 on the `phase-4` branch (create it from `main` after `phase-3` is merged; if `main` doesn't have Phase 2 + 3 yet, branch from `phase-3` and tell me). Reuse Vesper from Phase 3 as-is (the `Keeper.astro` template + `mountKeeper`, contract at the top of `Keeper.astro`), don't redraw him. Build: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
+> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're doing Phase 4 on the `phase-4` branch. `main` now has Phases 1–3 plus the homepage additions (education, off-duty/hobbies, scroll reveal; DECISIONS §12), so first merge `main` into `phase-4` (if `phase-4` doesn't exist, create it from `main`) and tell me if anything conflicts. Reuse Vesper from Phase 3 as-is (the `Keeper.astro` template + `mountKeeper`, contract at the top of `Keeper.astro`); don't redraw him. Build: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Section pointers must cover every homepage section, including the new education and off-duty ones (a fast-bowler / defender / guitar line or two), and must play nicely with the scroll reveal in `Reveal.astro` (point after a section has revealed, don't fight its `.rv/.in` classes). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
 
 ## Phase 5: Case pages, SEO, security, deploy
 

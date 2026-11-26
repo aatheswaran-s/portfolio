@@ -53,6 +53,23 @@ export const experience = [
   },
 ];
 
+/** From the résumé (same shape as `experience`, rendered by the same rows). */
+export const education = [
+  {
+    role: 'B.Tech, Computer Science and Engineering',
+    org: 'SRMIST Ramapuram',
+    period: '2023 – 2027',
+    summary: 'CGPA 9.32 / 10. Final year, graduating mid-2027.',
+  },
+];
+
+/** Off the clock. Shown near the bottom of the homepage, after education. */
+export const hobbies = [
+  { figure: 'Cricket', label: 'Fast bowler', detail: 'division cricket' },
+  { figure: 'Football', label: 'Defender', detail: '' },
+  { figure: 'Guitar', label: 'Plays for fun', detail: '' },
+];
+
 /** From the résumé. The homepage achievements row (Phase 2) renders these. */
 export const achievements = [
   { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '295-day best streak' },

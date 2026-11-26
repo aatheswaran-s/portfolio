@@ -1,13 +1,27 @@
 ---
+/* Dated rows: experience by default; the homepage reuses it for education. */
 import SectionLabel from './SectionLabel.astro';
 import { experience } from '../data/site';
+
+interface Row {
+  role: string;
+  org: string;
+  period: string;
+  summary: string;
+}
+interface Props {
+  id?: string;
+  command?: string;
+  items?: readonly Row[];
+}
+const { id = 'exp-label', command = 'cat ./experience', items = experience } = Astro.props;
 ---
 
-<section aria-labelledby="exp-label">
-  <SectionLabel id="exp-label" command="cat ./experience" />
+<section aria-labelledby={id}>
+  <SectionLabel id={id} command={command} />
   <ul class="rows" role="list">
     {
-      experience.map((e) => (
+      items.map((e) => (
         <li class="row">
           <span class="meta mono">{e.period}</span>
           <h3>

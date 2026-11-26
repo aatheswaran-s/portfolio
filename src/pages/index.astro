@@ -6,6 +6,9 @@ import Certifications from '../components/Certifications.astro';
 import TryHackMe from '../components/TryHackMe.astro';
 import CaseFiles from '../components/CaseFiles.astro';
 import Experience from '../components/Experience.astro';
+import Hobbies from '../components/Hobbies.astro';
+import Reveal from '../components/Reveal.astro';
+import { education } from '../data/site';
 import Intro from '../components/intro/Intro.astro';
 ---
 
@@ -38,6 +41,9 @@ import Intro from '../components/intro/Intro.astro';
   <CaseFiles />
   <TryHackMe />
   <Experience />
+  <Experience id="edu-label" command="cat ./education" items={education} />
+  <Hobbies />
   <!-- Writeups section renders here once src/content/writeups has a post (Phase 5). -->
   <Intro />
+  <Reveal />
 </Base>

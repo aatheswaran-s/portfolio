@@ -104,6 +104,25 @@ a {
   font-family: var(--font-mono);
 }
 
+/*
+ * Scroll reveal (src/components/Reveal.astro adds `.rv`, then `.in` when it scrolls into view).
+ * Only elements the script marked are ever hidden, so no JS / reduced motion = everything visible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .rv {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 0.7s var(--ease),
+      translate 0.7s var(--ease);
+  }
+
+  html.js .rv.in {
+    opacity: 1;
+    translate: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
