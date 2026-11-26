@@ -5,6 +5,8 @@
  * Every pause goes through the sequencer so skip / fast-forward / reduced motion work everywhere.
  */
 import { h, promptSpans } from './dom';
+import { liveTerminal } from './live';
+import type { Target } from '../../lib/vesper/answers';
 import type { UI } from './ui';
 import { Aborted, type Sequencer } from '../../lib/sequencer';
 import { firstName } from '../../lib/firstName';
@@ -101,7 +103,8 @@ export interface Ctx {
   refused: boolean;
 }
 
-export type Outcome = { kind: 'done' | 'fast'; name: string };
+/** `goto`: an answer in the live terminal that should take them somewhere once the intro closes. */
+export type Outcome = { kind: 'done' | 'fast'; name: string; goto?: Target | null };
 
 /** Resolve from DOM events; rejects with Aborted on skip and removes every listener either way. */
 function waitFor<T>(seq: Sequencer, setup: (done: (v: T) => void, signal: AbortSignal) => void): Promise<T> {
@@ -264,8 +267,8 @@ async function recruiter(ctx: Ctx): Promise<Outcome> {
   ui.term.observing(true);
   ui.keeper?.pose('idle');
   await actOne(ctx, 'act 1/1 · your machine', 1);
-  await verdict(ctx);
-  return { kind: 'done', name: '' };
+  const goto = await verdict(ctx);
+  return { kind: 'done', name: '', goto };
 }
 
 /* ---------- fast lane (brief §5.2) ---------- */
@@ -660,20 +663,22 @@ async function actThree(ctx: Ctx): Promise<void> {
   if (want) await reflexTest(ctx);
 }
 
-async function verdict(ctx: Ctx): Promise<void> {
+async function verdict(ctx: Ctx): Promise<Target | null> {
   const { ui, seq } = ctx;
   ui.term.setAct('verdict');
   ui.keeper?.pose('idle');
   await ui.term.cmd('sudo ./verdict');
   await seq.wait(200);
   ui.term.out(["i didn't track you. i just paid attention."], 'i-verdict');
+  ui.term.comment('# how? man how-did-i-know');
   await ui.bubble.say("every site sees this. most just don't tell you.", 'smirk');
   await seq.wait(300);
 
+  // The terminal goes live (DECISIONS §5): commands + "ask Vesper", until continue / exit / an answer that goes somewhere.
   const go = button('continue ↵', 'i-btn i-btn-primary');
-  ui.term.append(go);
-  go.focus({ preventScroll: true });
-  await waitFor<void>(seq, (done, signal) => go.addEventListener('click', () => done(), { signal }));
+  const { goto } = await liveTerminal(ui, seq, go);
+  seq.check();
+  return goto;
 }
 
 /* ---------- the whole thing ---------- */
@@ -685,6 +690,6 @@ export async function runFlow(ctx: Ctx): Promise<Outcome> {
   await reveal(ctx);
   await actThree(ctx);
   if (ctx.refused) await lastChanceForName(ctx);
-  await verdict(ctx);
-  return { kind: 'done', name: ctx.name };
+  const goto = await verdict(ctx);
+  return { kind: 'done', name: ctx.name, goto };
 }

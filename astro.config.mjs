@@ -7,6 +7,8 @@ export default defineConfig({
   site: 'https://aatheswaran.dev',
   trailingSlash: 'never',
   integrations: [icon()],
+  // Astro's dev-only toolbar sat at the bottom of the page over the tomb and looked like part of the site.
+  devToolbar: { enabled: false },
   build: {
     // Keep CSS in external files so the CSP can stay strict (no inline styles).
     inlineStylesheets: 'never',

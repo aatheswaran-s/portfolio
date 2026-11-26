@@ -308,6 +308,50 @@ html.intro-on body {
   color: var(--prompt);
 }
 
+/* ---- live terminal after the verdict (live.ts). Errors stay plain: red is only for his eyes. ---- */
+.i-live {
+  display: flex;
+  align-items: baseline;
+}
+
+.i-live-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  caret-color: var(--path);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.i-live:focus-within {
+  background: var(--row-hover);
+}
+
+.i-live.i-vim .i-live-input {
+  color: var(--text-2);
+}
+
+.i-live.i-vim::before {
+  content: '-- INSERT -- (good luck)';
+  margin-right: var(--s-3);
+  color: var(--muted);
+}
+
+.i-ok-line {
+  color: var(--prompt);
+}
+
+.i-alert-line {
+  color: var(--path-hover);
+}
+
+.i-live + .i-btn {
+  display: block;
+}
+
 .i-typed,
 .i-verdict {
   color: var(--text);

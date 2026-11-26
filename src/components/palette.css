@@ -1,0 +1,136 @@
+/* Ctrl+K jump bar (palette.ts). Native <dialog>, created by JS on first use. */
+.pal {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(520px, calc(100svh - 80px));
+  margin: 12vh auto auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.pal[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pal-in 0.18s var(--ease);
+}
+
+.pal::backdrop {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.pal-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.pal-prompt {
+  font: 1rem var(--font-mono);
+  color: var(--prompt);
+}
+
+.pal-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  font: 1rem var(--font-mono);
+  font-variant-ligatures: none;
+  color: var(--text);
+  caret-color: var(--path);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.pal-input::placeholder {
+  color: var(--muted);
+}
+
+.pal-kbd {
+  padding: 1px 6px;
+  font: 0.72rem var(--font-mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.pal-list {
+  flex: 1;
+  margin: 0;
+  padding: var(--s-2);
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.pal-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pal-item[aria-selected='true'] {
+  background: var(--hover-fill);
+}
+
+.pal-label {
+  font: var(--fs-small) var(--font-mono);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.pal-item[aria-selected='true'] .pal-label {
+  color: var(--path-hover);
+}
+
+.pal-hint {
+  overflow: hidden;
+  font-size: var(--fs-meta);
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-empty {
+  padding: var(--s-4);
+  font: var(--fs-small) var(--font-mono);
+  color: var(--muted);
+}
+
+.pal-empty[hidden] {
+  display: none;
+}
+
+@keyframes pal-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .pal {
+    margin-top: 8vh;
+  }
+
+  .pal-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pal[open] {
+    animation: none;
+  }
+}

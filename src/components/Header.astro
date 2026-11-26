@@ -1,67 +1,243 @@
 ---
+/*
+ * Sticky site header. Nine homepage sections, five groups (owner, Phase 4):
+ *   About = hero + achievements + off-duty · Credentials = certifications + TryHackMe · Work = case files ·
+ *   Experience = experience + education · Contact.
+ * `data-spy` lists the sections that light a link up as you scroll (src/components/nav.ts).
+ * Phones: the links fold into a <details> menu, which works without JS.
+ */
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 
 const hasWriteups = (await getCollection('writeups')).length > 0;
+const cases = (await getCollection('cases')).sort((a, b) => a.data.number.localeCompare(b.data.number));
 const onHome = Astro.url.pathname === '/';
 const base = onHome ? '' : '/';
+
+const groups = [
+  { label: 'About', id: 'about', spy: '#about, section[aria-labelledby="achievements-label"], section[aria-labelledby="offduty-label"]' },
+  { label: 'Credentials', id: 'certifications', spy: '#certifications, #tryhackme' },
+  { label: 'Work', id: 'work', spy: '#work' },
+  { label: 'Experience', id: 'experience', spy: '#experience, #education' },
+  { label: 'Contact', id: 'contact', spy: '#contact' },
+];
 ---
 
-<header class="wrap site-header">
-  <a class="brand" href="/" aria-label={`${site.name}, home`}>{site.name}</a>
-  <nav aria-label="Main">
-    <a href={`${base}#work`}>Work</a>
-    {hasWriteups && <a href="/writeups">Writeups</a>}
-    <a href={`${base}#contact`}>Contact</a>
-    <a class="resume" href={site.resume} download>
-      <Icon name="lucide:download" aria-hidden="true" />
-      Résumé
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <span class="mark mono" aria-hidden="true">{site.monogram}</span>
+      <span>{site.name}</span>
     </a>
-  </nav>
+
+    <nav class="links" aria-label="Main">
+      {
+        groups.map((g) => (
+          <a href={`${base}#${g.id}`} data-spy={onHome ? g.spy : undefined}>
+            {g.label}
+          </a>
+        ))
+      }
+      {hasWriteups && <a href="/writeups">Writeups</a>}
+    </nav>
+
+    <div class="actions">
+      <button type="button" class="jump" data-jump aria-label="Jump to a section or page (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="lucide:terminal" aria-hidden="true" />
+        <kbd>Ctrl K</kbd>
+      </button>
+      <a class="resume" href={site.resume} download>
+        <Icon name="lucide:download" aria-hidden="true" />
+        Résumé
+      </a>
+      <details class="menu">
+        <summary aria-label="Sections">
+          <Icon class="open" name="lucide:menu" aria-hidden="true" />
+          <Icon class="close" name="lucide:x" aria-hidden="true" />
+        </summary>
+        <nav class="panel" aria-label="Sections">
+          {
+            groups.map((g) => (
+              <a href={`${base}#${g.id}`} data-spy={onHome ? g.spy : undefined}>
+                {g.label}
+              </a>
+            ))
+          }
+          {hasWriteups && <a href="/writeups">Writeups</a>}
+        </nav>
+      </details>
+    </div>
+  </div>
+
+  <!-- Commands for the Ctrl+K jump bar (src/components/palette.ts). Plain data, never shown. -->
+  <ul hidden data-palette>
+    <li data-cmd="cd ~/about" data-hint="who he is, achievements, off-duty" data-keywords="home top hero intro" data-href={`${base}#about`}></li>
+    <li data-cmd="cd credentials" data-hint="Security+, Google Cloud ACE, badges" data-keywords="certs certifications comptia credly" data-href={`${base}#certifications`}></li>
+    <li data-cmd="cd work" data-hint="case files" data-keywords="projects cases portfolio" data-href={`${base}#work`}></li>
+    <li data-cmd="cd tryhackme" data-hint="top 1%, streak, badges" data-keywords="thm ctf rank" data-href={`${base}#tryhackme`}></li>
+    <li data-cmd="cd experience" data-hint="internship, club" data-keywords="jobs work history intern" data-href={`${base}#experience`}></li>
+    <li data-cmd="cd education" data-hint="B.Tech CSE, SRMIST" data-keywords="college university cgpa degree" data-href={`${base}#education`}></li>
+    <li data-cmd="cd off-duty" data-hint="cricket, football, guitar" data-keywords="hobbies fun sports" data-href={`${base}#off-duty`}></li>
+    <li data-cmd="cd contact" data-hint="email, LinkedIn, GitHub" data-keywords="hire reach mail social" data-href={`${base}#contact`}></li>
+    {
+      cases.map((c) => (
+        <li data-cmd={`open case-files/${c.id}`} data-hint={c.data.title} data-keywords={`case projects ${c.data.summary}`} data-href={`/cases/${c.id}`} />
+      ))
+    }
+    <li data-cmd="cat resume.pdf" data-hint="download the résumé" data-keywords="cv resume download" data-href={site.resume} data-download></li>
+    <li data-cmd="man how-did-i-know" data-hint="every intro line, the API, how to block it" data-keywords="privacy tracking fingerprint how" data-href="/how-did-i-know"></li>
+    {onHome && <li data-cmd="./intro --replay" data-hint="watch the intro again" data-keywords="replay intro again restart scan" data-action="replay" />}
+    <li data-cmd="ask vesper" data-hint="the keeper answers questions" data-keywords="help chat tomb v3sper keeper" data-action="vesper"></li>
+    <li data-cmd="ls ~/.secrets" data-hint="easter eggs you've found" data-keywords="secrets easter eggs achievements" data-action="secrets"></li>
+    <li data-cmd={`mail ${site.email}`} data-hint="write to him" data-keywords="email contact hire" data-href={`mailto:${site.email}`}></li>
+  </ul>
 </header>
 
 <style>
   .site-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    flex-wrap: wrap;
-    padding-block: var(--s-5);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
   }
 
-  .brand {
-    font-weight: 600;
-    text-decoration: none;
-    letter-spacing: -0.01em;
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--line-soft);
   }
 
-  nav {
+  .bar {
     display: flex;
     align-items: center;
     gap: var(--s-5);
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    font-size: 0.72rem;
+    color: var(--path-hover);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.15s;
+  }
+
+  .brand:hover .mark {
+    border-color: var(--path);
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: var(--s-1);
+    margin-left: auto;
     font-size: 0.9375rem;
   }
 
-  nav a {
+  .links a,
+  .panel a {
+    position: relative;
     color: var(--muted);
     text-decoration: none;
     transition: color 0.15s;
   }
 
-  nav a:hover {
+  .links a {
+    padding: 8px 12px;
+  }
+
+  /* the group you're reading: brighter, with a short blue rule under it */
+  .links a::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--path);
+    transform: scaleX(0);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .links a:hover,
+  .panel a:hover {
     color: var(--path-hover);
+  }
+
+  .links a[aria-current],
+  .panel a[aria-current] {
+    color: var(--text);
+  }
+
+  .links a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 10px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .jump:hover {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .jump [data-icon] {
+    width: 16px;
+    height: 16px;
+  }
+
+  .jump kbd {
+    font: 0.72rem var(--font-mono);
   }
 
   .resume {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
     color: var(--path-hover);
+    text-decoration: none;
     border: 1px solid var(--path);
     border-radius: var(--radius-sm);
-    padding: 6px 14px;
     transition: background 0.15s;
   }
 
@@ -74,9 +250,91 @@ const base = onHome ? '' : '/';
     height: 15px;
   }
 
-  @media (max-width: 480px) {
-    nav {
-      gap: var(--s-4);
+  :is(.links a, .panel a, .resume, .brand, summary, .jump):focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* ---- phone menu ---- */
+  .menu {
+    position: relative;
+    display: none;
+  }
+
+  summary {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--text-2);
+    list-style: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary [data-icon] {
+    width: 18px;
+    height: 18px;
+  }
+
+  .menu .close,
+  .menu[open] .open {
+    display: none;
+  }
+
+  .menu[open] .close {
+    display: block;
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    padding: var(--s-2);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .panel a {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .panel a[aria-current] {
+    background: var(--hover-fill);
+  }
+
+  @media (max-width: 760px) {
+    .links {
+      display: none;
+    }
+
+    .actions {
+      margin-left: auto;
+    }
+
+    .menu {
+      display: block;
+    }
+
+    .jump kbd {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .brand > span:last-child {
+      display: none;
     }
   }
 </style>

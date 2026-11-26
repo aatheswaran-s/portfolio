@@ -3,7 +3,7 @@
 Everything agreed after the original brief ([portfolio-build-prompt.md](../portfolio-build-prompt.md)).
 Where this file and the brief disagree, **this file wins**. Each phase chat should read this first.
 
-Last updated: 2026-11-26 (Phase 2 chat: owner feedback after first test, see §9).
+Last updated: 2026-11-27 (Phase 4 chat: lurking every visit, see §13).
 
 ---
 
@@ -266,3 +266,29 @@ Agreed 2026-11-27 (owner request, built on branch `homepage-education`).
 - Order now: hero → achievements → certifications → case files → TryHackMe → experience → education → off-duty → contact.
 - Phase 4: Vesper's lurking needs line pools for these two sections too (e.g. a fast-bowler joke).
 - **Scroll reveal** (same branch): section labels, rows, band items, card parts and the contact footer fade + slide up (0.7s, 28px) as they scroll into view, side-by-side items staggered 70ms. Tiny IntersectionObserver script (`src/components/Reveal.astro`, bundled, not inline) + `.rv/.in` in `global.css`. Only elements the script marks are hidden, so no JS / reduced motion = everything visible. The hero never animates. (A pure-CSS `animation-timeline: view()` version was tried first: too subtle, and it left the last footer line half-faded because the page can't scroll past it.)
+
+---
+
+## 13. Phase 4 decisions (lurking, tomb, live terminal)
+
+Agreed 2026-11-27 in the Phase 4 chat. **Where §13 disagrees with §10, §13 wins.**
+
+- **Copy approved:** the 26 jokes (`src/lib/vesper/jokes.ts`), every per-section line incl. education + off-duty (`src/lib/vesper/lines.ts`), chatbot answers (`answers.ts`) and the expression/pose for each line, as drafted in the chat.
+- **He lurks for the first 2.5 minutes of every visit** (owner: "it makes the page alive"), not just the first. A visit = a tab session: the 2.5 minutes carry across pages and stop once he's left. Leaving does **not** turn lurking off; only the tomb's switch does (remembered in localStorage). "go home, vesper" ends it for this visit only.
+- Because of that, the toggle reminder changed from "lurking's off until you turn it back on" to: "if you miss me, i'm in the tomb, bottom-right. click it or type v3sper. sick of me lurking? the switch is in there."
+- **Where he lurks:** in the side margins when they're ≥100px (about 1366px+ wide screens), mirrored in the right margin. Narrower screens: he peeks over the bottom-left screen edge and rises out of the corner while he talks. Always `pointer-events: none` while lurking.
+- **Pointing:** each section once per visit, only after its scroll-reveal item has `.in` (+0.9s), at most one line every 6s (start to start). Achievements always lead with Top 1%.
+- **Ask Vesper** answers that go somewhere ("projects", "certs"…) close the chat / intro, scroll there and he points at it. In the live terminal, anything that isn't a command is tried as a question before `command not found`.
+- "about him" is in Vesper's voice ("he works on…"), not `site.intro`'s first person.
+- The 404 has its own Vesper on the page and **no tomb** (one keeper instance per page; the 404 is a dead end anyway).
+- Under reduced motion: no lurking, no gliding; the tomb + chat still work, answers just scroll; the lurk switch is disabled with a note.
+- **Wandering, not gliding** (owner, after first look): he flies along a random spline through 1–3 waypoints with a slow wobble and leans into the turn, never a straight line or a zig-zag. He stays inside his margin unless he's crossing to the other one. A new wander every 5–9s when he has nothing to say.
+- **Header** (owner: "sections clubbed properly"): sticky, with a hairline once scrolled, a monogram brand, and five grouped links in page order of first appearance: **About** (hero, achievements, off-duty) · **Credentials** (certifications, TryHackMe) · **Work** (case files) · **Experience** (experience, education) · **Contact**. The group you're reading is underlined (`aria-current`). A clicked link stays lit until you scroll yourself. Phones: links fold into a menu next to Résumé (a `<details>`, works without JS). Page order is unchanged.
+- **Round 4 extras** (owner: "the ideas are great, implement it"), all built in Phase 4:
+  - **Secrets tracker:** 12 easter eggs (`src/lib/vesper/secrets.ts`), found ones kept in localStorage `aat_found` (known ids only), a toast per find, the list in the tomb ("secrets n/12", or ask about secrets). Found = name, hidden = a hint.
+  - **Poke Vesper:** clicking him while he lurks: "what." → "stop." → "i have a scythe." → "i'm telling him." → "that's it. i'm moving." and he flies off (a secret). Settled in a margin he sits above the content so he can be clicked; mid-flight he's behind it.
+  - **Reactions** (once per visit, events only, nothing stored): hovering a case row leans + a line; selecting a chunk of text; scrolling very fast by hand; reaching the bottom after seeing every section; the konami code.
+  - **Time-of-day + seasons** from the browser's own clock: an extra arrival line at night / early morning, a brighter lantern at night; Halloween (24 Oct–1 Nov, orange lantern), Diwali (±2 days, gold lantern, dates through 2030 in `lines.ts`), December (18 Dec–1 Jan, snow on the tomb). `?season=` previews one.
+  - **Ctrl/⌘+K jump bar** (`palette.ts`, loaded on first use): `cd work`, `open case-files/…`, `cat resume.pdf`, `man how-did-i-know`, `ask vesper`, `ls ~/.secrets`, `mail …`. Button in the header.
+  - **`/how-did-i-know`** (was a §7 proposal): every intro line, the API behind it, where it works and how to block it, plus what the site never does. Data in `src/data/disclosure.ts`; keep it in step with the probes. Linked from the footer, the verdict (`man how-did-i-know`), the chatbot and the jump bar.
+

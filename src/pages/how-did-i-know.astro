@@ -1,0 +1,193 @@
+---
+/*
+ * /how-did-i-know (DECISIONS §7 proposal, built Phase 4 at the owner's request): every line the intro can say
+ * about a visitor, the browser API behind it, and how to stop a site reading it. Plain HTML, no JS needed.
+ */
+import Base from '../layouts/Base.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import { site } from '../data/site';
+import { behaviour, machine, never, type Disclosure } from '../data/disclosure';
+
+const groups: { id: string; command: string; title: string; rows: Disclosure[] }[] = [
+  { id: 'machine', command: 'man ./your-machine', title: 'Your machine', rows: machine },
+  { id: 'behaviour', command: 'man ./how-you-behaved', title: 'How you behaved', rows: behaviour },
+];
+---
+
+<Base
+  title={`How did I know? — ${site.name}`}
+  description="Every line the intro said about you, the browser API behind it, and how to block it. Nothing is stored or sent."
+>
+  <article class="hdik">
+    <a class="back mono" href="/">cd ~</a>
+    <p class="kicker mono">man how-did-i-know</p>
+    <h1>How did I know?</h1>
+    <p class="lead">
+      The intro read your machine and your behaviour out loud. None of it is a trick: every site gets the same
+      answers from your browser. Most just don't tell you. Here's each line, the API behind it, and how to stop a
+      site from reading it.
+    </p>
+
+    {
+      groups.map((g) => (
+        <section id={g.id} aria-labelledby={`${g.id}-label`}>
+          <SectionLabel id={`${g.id}-label`} command={g.command} />
+          <h2 class="group">{g.title}</h2>
+          <ul class="rows" role="list">
+            {g.rows.map((r) => (
+              <li class="row">
+                <div class="head">
+                  <h3>{r.signal}</h3>
+                  <p class="example mono">{r.example}</p>
+                </div>
+                <div class="body">
+                  <code class="api">{r.api}</code>
+                  <p>{r.how}</p>
+                  <p class="block">
+                    <span class="mono tag">block it</span> {r.block}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section id="never" aria-labelledby="never-label">
+      <SectionLabel id="never-label" command="cat ./what-this-site-never-does" />
+      <ul class="never" role="list">
+        {never.map((n) => <li>{n}</li>)}
+      </ul>
+      <p class="sig mono">
+        <span class="sh-user">vesper@aatheswaran</span>:<span class="sh-path">~</span>$ echo "i didn't track you. i just paid
+        attention."
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .hdik {
+    padding-block: var(--s-7) var(--s-6);
+  }
+
+  .back {
+    font-size: var(--fs-small);
+    color: var(--path);
+  }
+
+  .back:hover {
+    color: var(--path-hover);
+  }
+
+  .kicker {
+    margin-top: var(--s-6);
+    font-size: var(--fs-small);
+    color: var(--prompt);
+  }
+
+  h1 {
+    margin: var(--s-2) 0 var(--s-4);
+    font: 800 clamp(2rem, 1.2rem + 3.6vw, 3.5rem) / 1.05 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    max-width: 62ch;
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .group {
+    margin: 0 0 var(--s-4);
+    font: 600 var(--fs-case) / 1.2 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+
+  .rows {
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: var(--s-3) var(--s-6);
+    padding: var(--s-5) var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  h3 {
+    font: 600 1.15rem / 1.3 var(--font-sans);
+  }
+
+  .example {
+    margin-top: var(--s-1);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .api {
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 3px 8px;
+    font: var(--fs-meta) / 1.5 var(--font-mono);
+    color: var(--path-hover);
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .block {
+    color: var(--text-2);
+  }
+
+  .tag {
+    margin-right: var(--s-1);
+    padding: 1px 6px;
+    font-size: 0.72rem;
+    color: var(--prompt);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .never {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    max-width: 70ch;
+    padding: var(--s-5) 0 0 var(--s-5);
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .never li::marker {
+    color: var(--prompt);
+  }
+
+  .sig {
+    margin-top: var(--s-7);
+    font-size: var(--fs-small);
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 0;
+    }
+  }
+</style>

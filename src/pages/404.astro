@@ -1,0 +1,149 @@
+---
+/* Themed 404 (brief §9, DECISIONS §2): a terminal line, Vesper, and two ways out. Works without JS. */
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title={`404 — ${site.name}`} description="Target not found." index={false} lurk={false}>
+  <section class="nf" aria-labelledby="nf-title">
+    <div class="term mono">
+      <p><span class="sh-user">visitor@aatheswaran</span>:<span class="sh-path">~</span>$ curl -I <span data-nf-path>this page</span></p>
+      <p class="muted">HTTP/1.1 404 Not Found</p>
+      <h1 id="nf-title">&gt; target not found. nice recon though.</h1>
+      <p class="links">
+        <a href="/">cd ~</a>
+        <a href="/#work">ls case-files</a>
+      </p>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <p class="bubble" data-nf-bubble>this page is deader than me.</p>
+      <div class="host" data-nf-keeper></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--s-7);
+    padding-block: clamp(var(--s-7), 10vw, var(--s-9));
+  }
+
+  .term {
+    padding: var(--s-5);
+    font-size: var(--fs-small);
+    line-height: 1.8;
+    color: var(--text-2);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: var(--s-4) 0;
+    font: 600 var(--fs-case) / 1.25 var(--font-sans);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .links {
+    display: flex;
+    gap: var(--s-5);
+  }
+
+  .links a {
+    color: var(--path);
+  }
+
+  .links a:hover {
+    color: var(--path-hover);
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-4);
+    width: 200px;
+  }
+
+  .bubble {
+    position: relative;
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    font: 500 1.05rem / 1.4 var(--font-sans);
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .host {
+    width: 160px;
+  }
+
+  @media (max-width: 760px) {
+    .nf {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage {
+      flex-direction: row-reverse;
+      align-items: flex-end;
+      width: auto;
+    }
+
+    .host {
+      width: 96px;
+      flex: none;
+    }
+  }
+</style>
+
+<script>
+  import { mountKeeper } from '../components/keeper/keeper';
+  import { found } from '../components/companion/found';
+
+  found('404');
+
+  const path = document.querySelector('[data-nf-path]');
+  if (path) path.textContent = location.pathname.slice(0, 80);
+
+  const host = document.querySelector<HTMLElement>('[data-nf-keeper]');
+  const bubble = document.querySelector<HTMLElement>('[data-nf-bubble]');
+  const k = host ? mountKeeper(host) : null;
+  if (k && bubble) {
+    const text = bubble.textContent ?? '';
+    let reduced = false;
+    try {
+      reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      /* fine */
+    }
+    k.setExpr('laugh');
+    if (!reduced) {
+      bubble.textContent = '';
+      k.talk(true);
+      let i = 0;
+      const step = () => {
+        i++;
+        bubble.textContent = text.slice(0, i);
+        k.mouth(text[i - 1] ?? ' ');
+        if (i < text.length) setTimeout(step, 22 + Math.random() * 18);
+        else {
+          k.talk(false);
+          setTimeout(() => k.setExpr('smirk'), 1400);
+        }
+      };
+      setTimeout(step, 500);
+    }
+  }
+</script>

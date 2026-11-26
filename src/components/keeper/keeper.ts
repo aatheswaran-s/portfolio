@@ -63,6 +63,11 @@ export interface KeeperCtl {
   mouth(ch: string): void;
   eyes(s: EyeState): void;
   pose(p: Pose): void;
+  /**
+   * Phase 4: what `point` aims at (and the eyes look at). `null` falls back to the intro's `.i-pointed` row.
+   * Calling it again re-aims, e.g. after a scroll.
+   */
+  pointAt(target: Element | null): void;
 }
 
 const reduced = () => {
@@ -77,11 +82,35 @@ const reduced = () => {
 const EYES = { x: 110 / 220, y: (70 + 12) / 284 };
 const SHOULDER = { x: 150 / 220, y: (122 + 12) / 284 };
 
+let mounts = 0;
+
+/**
+ * Every mount gets its own SVG ids (k-clip → k-clip-2 …) and `url(#…)` references to match. Two Vespers on
+ * one page (the lurking one + the intro on "replay intro") would otherwise share ids, and the intro's copy
+ * picked up the hidden one's clip path and vanished.
+ */
+export function uniqueIds(root: Element, n: number): void {
+  const map = new Map<string, string>();
+  root.querySelectorAll('[id]').forEach((e) => {
+    map.set(e.id, `${e.id}-${n}`);
+    e.id = `${e.id}-${n}`;
+  });
+  if (!map.size) return;
+  const swap = (v: string) => v.replace(/url\(#([^)]+)\)/g, (m, id: string) => (map.has(id) ? `url(#${map.get(id)})` : m));
+  for (const e of [root, ...Array.from(root.querySelectorAll('*'))]) {
+    for (const a of Array.from(e.attributes)) {
+      if (a.value.includes('url(#')) a.value = swap(a.value);
+      else if ((a.name === 'href' || a.name === 'xlink:href') && map.has(a.value.slice(1))) a.value = `#${map.get(a.value.slice(1))}`;
+    }
+  }
+}
+
 export function mountKeeper(host: HTMLElement): KeeperCtl | null {
   const tpl = document.getElementById('keeper-tpl');
   if (!(tpl instanceof HTMLTemplateElement)) return null;
   const el = (tpl.content.firstElementChild?.cloneNode(true) ?? null) as HTMLElement | null;
   if (!el) return null;
+  uniqueIds(el, ++mounts);
   host.append(el);
 
   let expr: Expr = 'idle';
@@ -90,10 +119,15 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
   let lastMouth = 0;
   const setMood = () => el.setAttribute('data-mood', moodFor(expr, pose));
 
+  // Phase 4: inside a `[data-flip]` host he's mirrored (lurking in the right margin), so screen x runs backwards.
+  const flipped = () => !!el.closest('[data-flip]');
   const at = (f: { x: number; y: number }) => {
     const r = el.getBoundingClientRect();
-    return { x: r.left + r.width * f.x, y: r.top + r.height * f.y, w: r.width };
+    const fx = flipped() ? 1 - f.x : f.x;
+    return { x: r.left + r.width * fx, y: r.top + r.height * f.y, w: r.width };
   };
+  let pointEl: Element | null = null;
+  const pointed = () => pointEl ?? document.querySelector('.i-pointed');
 
   /* ---------- gaze: cursor, the field being typed in, or the row he points at ---------- */
   const life = new AbortController();
@@ -104,7 +138,7 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
 
   const target = (): { x: number; y: number } | null => {
     if (pose === 'point') {
-      const row = document.querySelector('.i-pointed');
+      const row = pointed();
       if (row) {
         const r = row.getBoundingClientRect();
         return { x: r.left + r.width / 3, y: r.top + r.height / 2 };
@@ -128,7 +162,7 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
     let gy = 0;
     if (t) {
       const e = at(EYES);
-      [gx, gy] = gazeOffset(t.x - e.x, t.y - e.y);
+      [gx, gy] = gazeOffset((t.x - e.x) * (flipped() ? -1 : 1), t.y - e.y);
     }
     el.style.setProperty('--gx', String(gx));
     el.style.setProperty('--gy', String(gy));
@@ -187,12 +221,13 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
   const aim = () => {
     if (pose !== 'point' || !el.isConnected) return;
     try {
-      const row = document.querySelector('.i-pointed');
+      const row = pointed();
       if (!row) return;
       const r = row.getBoundingClientRect();
       const s = at(SHOULDER);
+      const dx = (r.left + r.width / 3 - s.x) * (flipped() ? -1 : 1);
       // minus the 3° the whole body leans while pointing
-      el.style.setProperty('--arm', `${armAngle(r.left + r.width / 3 - s.x, r.top + r.height / 2 - s.y) - 3}deg`);
+      el.style.setProperty('--arm', `${armAngle(dx, r.top + r.height / 2 - s.y) - 3}deg`);
     } catch {
       /* keep the default angle */
     }
@@ -261,6 +296,10 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
       setMood();
       if (p === 'point') requestAnimationFrame(() => (aim(), schedule()));
       else schedule();
+    },
+    pointAt: (t) => {
+      pointEl = t;
+      if (pose === 'point') requestAnimationFrame(() => (aim(), schedule()));
     },
   };
   return ctl;

@@ -10,6 +10,7 @@ import { trackTabAway } from '../../lib/probes/behaviour';
 import type { Store } from '../../lib/storage';
 import type { ReferrerResult } from '../../lib/probes/referrer';
 import type { VisitSnapshot } from '../../lib/probes/visits';
+import type { Target } from '../../lib/vesper/answers';
 
 const html = document.documentElement;
 const reducedMotion = () => {
@@ -36,6 +37,8 @@ function glitch(): void {
 
 export interface PlayResult {
   name: string;
+  /** Where an answer in the live terminal wants to take them (DECISIONS §9). */
+  goto: Target | null;
 }
 
 export async function play(store: Store, visit: VisitSnapshot, referrer: ReferrerResult | null): Promise<PlayResult> {
@@ -121,5 +124,5 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
     h1.setAttribute('tabindex', '-1');
     h1.focus({ preventScroll: true });
   }
-  return { name: outcome?.name ?? '' };
+  return { name: outcome?.name ?? '', goto: outcome?.goto ?? null };
 }

@@ -7,8 +7,8 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 |---|---|---|---|
 | 1. Foundation + static homepage | **done** | Opus 5.5 | planning chat |
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
-| 3. Keeper character (Vesper) | **done, waiting for owner test** | Opus 5.5 | phase-3 chat |
-| 4. Live terminal, Vesper lurking + tomb chatbot, extras | not started | **Opus 5.5** (was Sonnet: comedy writing + behaviour got bigger) | new chat |
+| 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
+| 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done, waiting for owner test** | Opus 5.5 | phase-4 chat |
 | 5. Case pages, SEO, security headers, deploy | not started | Sonnet 5.5 | new chat |
 
 Switch models with `/model` before sending the start prompt.
@@ -145,6 +145,57 @@ Switch models with `/model` before sending the start prompt.
 
 **Start prompt (Opus 5.5):**
 > Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're doing Phase 4 on the `phase-4` branch. `main` now has Phases 1–3 plus the homepage additions (education, off-duty/hobbies, scroll reveal; DECISIONS §12), so first merge `main` into `phase-4` (if `phase-4` doesn't exist, create it from `main`) and tell me if anything conflicts. Reuse Vesper from Phase 3 as-is (the `Keeper.astro` template + `mountKeeper`, contract at the top of `Keeper.astro`); don't redraw him. Build: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Section pointers must cover every homepage section, including the new education and off-duty ones (a fast-bowler / defender / guitar line or two), and must play nicely with the scroll reveal in `Reveal.astro` (point after a section has revealed, don't fight its `.rv/.in` classes). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
+
+**Done (2026-11-27, branch `phase-4`, not committed yet):**
+- **Branch:** `main` merged into `phase-4` (fast-forward to `8d70bc6`, no conflicts).
+- **Copy approved by the owner before building** (DECISIONS §13): 26 jokes, per-section lines for every homepage section incl. education + off-duty, chatbot answers, and an expression/pose for each line. Owner change during the phase: **he lurks for the first 2.5 minutes of every visit**, not just the first.
+- **Shared answer bank** (`src/lib/vesper/`, pure + tested): `jokes.ts` (deck: each joke once, then "i'm out", reshuffle), `lines.ts` (section pools, arrival, excuses, reminder), `answers.ts` (keyword matcher + chips + targets), `shell.ts` (live terminal), `geometry.ts` (margin lanes, edge spot).
+- **Live terminal** (`src/components/intro/live.ts`): after the verdict the prompt goes live, with ↑/↓ history. Every §5 command: help, ls, ls -la, cat about.txt / resume.pdf / .secrets / .keeper, ls case-files, whoami, history, nmap, sudo hire-me (opens mail), sudo su / -i, rm -rf /, vim (stuck until `:q`; Esc doesn't skip the intro while in vim), ping keeper, coffee, matrix, hack, thanos, fortune, date, uptime, clear, exit. Anything else is tried as "ask Vesper" before `command not found`. An answer that goes somewhere ("projects") closes the intro, scrolls there and Vesper points at it. Vesper reacts with the agreed expressions. The shell is a separate chunk, only downloaded when the terminal goes live.
+- **Vesper on the site** (`src/components/companion/`): the Phase 3 keeper is not redrawn. Small additions in `keeper.ts`: `pointAt(el)` and mirroring for the right margin (documented in the contract).
+  - *Lurking:* in the side margins (≥100px, ~1366px+ wide), mirrored on the right. On narrower screens he peeks over the bottom-left screen edge and rises out of the corner to talk. He drifts every ~10s, lags behind fast scrolls, points at each section once (only after its `.rv` item has `.in`, never touching those classes), one line per 6s, and says the résumé, "still scrolling?" and idle-30s lines.
+  - *Leaving:* after 2.5 minutes of visible time (paused while the tab is hidden or the intro is on) he gives an excuse, says the tomb/`v3sper` reminder, glides home and ducks into the tomb.
+  - *The tomb:* a stone button bottom-right. His face peeks out when he's home. Clicking it (or his face), or typing `v3sper` outside text fields, opens the chat; he rises behind the stone. Chips, a free-text box, the lurking switch (persists) and "go home, vesper". Esc closes it and focus returns to the tomb. Screen readers get each answer once via a live region (not letter by letter).
+- **Extras** (`extras.ts`, every page): toasts for copying the email and clicking the résumé; `⚠ session idle…` title while the tab is hidden; a console message with ASCII name, the security.txt pointer and `hireMe()`.
+- **404** (`src/pages/404.astro`): `> target not found. nice recon though.`, the requested path, `cd ~` / `ls case-files`, and a Vesper laughing "this page is deader than me." Works without JS (the text is static). No tomb there.
+- **Loading:** the extras plus a tiny loader run on every page (~2.7 KB gz incl. Vite's preload helper). The companion (7.2 KB gz) + answer bank (4.2) + jokes (1.4) load with `requestIdleCallback` after the page is idle, and after the intro if it plays. The live terminal's shell chunk (2.6 KB gz) loads only when the terminal goes live. Intro JS unchanged (15.5 KB gz).
+- **Tests:** `tests/vesper.test.ts` (jokes deck, every chip, topic matching, eggs, every terminal command incl. vim and rm, section pools, geometry). 207 tests pass, `astro check` 0 errors, `tsc` clean, build passes.
+- **Verified in headless Chrome** (desktop 1440×900, phone 390×844, reduced motion): arrival, section pointers (hero, achievements, certs, case files, off-duty, education), right-margin mirroring, phone corner, chat (chips, typed questions, joke, about, certs → scroll + point), the full 2.5-minute exit, staying home on the next page of the same visit, the switch persisting, both toasts, 404, case page, the intro's live terminal end to end. No console errors.
+
+**Round 2 (same day, owner feedback):**
+- **Header** (`Header.astro`, `nav.ts`): sticky bar, monogram brand, five grouped links (About · Credentials · Work · Experience · Contact, DECISIONS §13), active group underlined while scrolling, clicked link stays lit, phone menu (Lucide menu/x icons, closes on pick / Esc / outside click). Added anchors `#about` (hero), `#experience`, `#education`; `scroll-padding-top` clears the bar (`--header-h`).
+- **Wandering flight** (`flightPath` in `geometry.ts`, played with Web Animations in `body.ts`): curved random paths with a wobble and a lean, kept in his margin unless he's crossing over. He wanders every 5–9s. A resize mid-flight cancels the old flight.
+- 211 tests (flight path: in bounds, exact ends, not straight, deterministic per seed). Verified in headless Chrome at 1887×940 and 390×844.
+
+**Round 3 (same day, owner feedback):**
+- **Bug (Phase 4):** after "replay intro", Vesper was invisible on the landing. Two Vespers on one page (the lurking one and the intro's) shared SVG ids, so the intro's copy used the hidden one's clip path. `mountKeeper` now gives each mount its own ids (`uniqueIds` in `keeper.ts`). A first visit was never affected.
+- **Stale comments:** if you scroll the thing he's talking about out of view, he stops mid-line, and the next section gets its turn after ~1.5s instead of 6s. Flights toward a target are more direct (`flightPath(…, wander)`), and he gives up mid-flight if the target leaves the screen.
+- Astro's dev toolbar (dev only, the pill at the bottom of the page) is turned off in `astro.config.mjs`; it sat over the tomb and looked like part of the site.
+
+**Round 4 (same day): the extras the owner picked (DECISIONS §13):**
+- **Secrets tracker** (12, toast on each find, list in the tomb), **poke Vesper**, **reactions** (case hover, text selection, fast scroll, read everything, konami), **night + seasons** (`?season=halloween|diwali|december` to preview), **Ctrl/⌘+K jump bar**, **`/how-did-i-know`** page (15 signals, API, where it works, how to block it).
+- New files: `src/lib/vesper/{secrets,palette}.ts`, `src/components/companion/{found,toast}.ts`, `src/components/{nav,palette}.ts` + `palette.css`, `src/data/disclosure.ts`, `src/pages/how-did-i-know.astro`. Anchors added: `#off-duty`.
+- Eager JS on every page is now ~5 KB gz (loader, extras, secrets/toast, preload helper); the companion chunk is 9.5 KB gz + answers 2.8 KB gz after idle; the jump bar 1.6 KB gz on first use.
+- 222 tests (secrets storage incl. hand-edited values, seasons incl. Diwali dates, moods, jump-bar matching, shell secret flags, `man`). Verified in headless Chrome: Ctrl+K → "projects" → Enter scrolls to work; konami; five pokes and the flee; secrets list; Halloween/Diwali lanterns; December snow; 404 secret; the new page.
+- Bug found on the way: a few regexes written through a shell heredoc lost their `\b` (became backspace characters). Fixed; `src/` was scanned and is clean.
+
+**Round 5:** "replay intro" moved from the footer to the hero, next to the greeting the intro writes (and `./intro --replay` in the jump bar). Full regression run in headless Chrome before the commit: first visit → live terminal → continue, replay from the hero (Vesper drawn), returning greeting + visit count, jump bar, tomb, every page, phone layout. 17/17 pass, 222 unit tests pass.
+
+**What to test in a real browser:**
+1. Fresh visit (`localStorage.clear()` in DevTools): play the intro, then type commands in the live terminal (`help`, `nmap`, `vim` then `:q`, `rm -rf /`, `sudo hire-me`, `projects`).
+2. On the homepage: watch him point as sections reveal, try `v3sper`, the chips and some free text, and the lurking switch.
+3. On a phone (`npm run dev -- --host`): the bottom-left peek, the tomb and the chat.
+4. Wait 2.5 minutes for the exit. Or, to skip ahead, run `sessionStorage.setItem('aat_lurk_ms','140000')` and reload.
+
+**Not done / known issues:**
+- **Inline script (for Phase 5):** `Reveal.astro`'s script gets inlined by Astro (it's small), so `index.html` has a second inline `<script type="module">` besides the hashed no-flash one. It came from the `homepage-education` merge, not Phase 4. Fix in Phase 5 with `vite.build.assetsInlineLimit: 0` (which also fixes the inlined fonts noted in Phase 2), or hash it too.
+- `companion.css` (1.7 KB gz) ends up as a normal `<link>` in the page: Astro hoists CSS from dynamic imports. Harmless, and it means no unstyled flash when he appears.
+- The idle title was only checked in code (headless Chrome can't hide a tab); test it by switching tabs.
+- Between about 1100 and 1365px wide, the margins are too narrow, so he uses the phone-style bottom-left corner on laptops too. If the owner wants him in the margins there, he'd have to shrink below ~70px.
+- On phones the corner Vesper sits above the content (z-index) for a few seconds while talking; when peeking it's only his head.
+- The `/.well-known/security.txt` the console message points to is Phase 5.
+- Phase 5: add `/how-did-i-know` to the sitemap; the 404 has no tomb, so "ask vesper" / secrets are left out of the jump bar there.
+- Diwali dates are listed through 2030 (`lines.ts`); add more years later.
+- Dev only: `window.__vesper` exposes body/director/tomb for poking from DevTools; it's stripped from the build.
 
 ## Phase 5: Case pages, SEO, security, deploy
 

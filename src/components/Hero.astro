@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
 import type { ImageMetadata } from 'astro';
 import { site } from '../data/site';
 
@@ -9,11 +10,18 @@ const found = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{
 const portrait = Object.values(found)[0]?.default;
 ---
 
-<section class="hero" aria-labelledby="name">
+<section id="about" class="hero" aria-labelledby="name">
   <!-- The intro (Phase 2) rewrites the name inside the quotes via [data-greeting-name]. -->
-  <p class="greet mono">
-    <span aria-hidden="true">$ </span>echo "<span data-greeting-name>hi, there</span>"
-  </p>
+  <div class="greet-row">
+    <p class="greet mono">
+      <span aria-hidden="true">$ </span>echo "<span data-greeting-name>hi, there</span>"
+    </p>
+    <!-- Next to the line the intro writes. Revealed by the intro script (src/components/intro/intro.ts). -->
+    <button type="button" class="replay mono" data-replay-intro hidden>
+      <Icon name="lucide:rotate-ccw" aria-hidden="true" />
+      replay intro
+    </button>
+  </div>
   <h1 id="name">{site.name}</h1>
 
   <div class="below">
@@ -48,11 +56,54 @@ const portrait = Object.values(found)[0]?.default;
     padding-top: clamp(var(--s-7), 9vw, var(--s-9));
   }
 
+  .greet-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+
   .greet {
     font-size: 0.9375rem;
     color: var(--prompt);
-    margin-bottom: var(--s-4);
     overflow-wrap: anywhere;
+  }
+
+  .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    font-size: var(--fs-meta);
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .replay[hidden] {
+    display: none;
+  }
+
+  .replay:hover,
+  .replay:focus-visible {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .replay:focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 2px;
+  }
+
+  .replay [data-icon] {
+    width: 12px;
+    height: 12px;
   }
 
   h1 {

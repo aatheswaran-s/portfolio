@@ -1,0 +1,91 @@
+---
+/**
+ * Vesper on the site (DECISIONS §10) + the brief's §9 extras + the header's scroll behaviour (nav.ts).
+ * The extras are tiny and run right away. Vesper's companion code (body, lurking, tomb, answer bank, CSS)
+ * is a dynamic import that loads once the page is idle, and only after the intro if it plays.
+ * Pass `lurk={false}` to load only the extras (the 404 has its own Vesper).
+ */
+interface Props {
+  lurk?: boolean;
+}
+const { lurk = true } = Astro.props;
+---
+
+<div hidden data-companion={lurk ? 'on' : 'off'}></div>
+
+<style is:global>
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--s-5);
+    z-index: 60;
+    max-width: calc(100vw - 32px);
+    padding: var(--s-2) var(--s-4);
+    font: var(--fs-small) var(--font-mono);
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--path);
+    border-radius: var(--radius-sm);
+    translate: -50% 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      translate 0.25s var(--ease);
+  }
+
+  .toast.toast-on {
+    opacity: 1;
+    translate: -50% 0;
+  }
+</style>
+
+<script>
+  import { initExtras } from './extras';
+  import { initNav } from '../nav';
+
+  initExtras();
+  initNav();
+
+  const html = document.documentElement;
+  const flag = document.querySelector<HTMLElement>('[data-companion]');
+  if (flag?.dataset.companion === 'on') {
+    let goto: string | null = null;
+    const idle = (fn: () => void) => {
+      if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 2500 });
+      else setTimeout(fn, 900);
+    };
+    let loading = false;
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      idle(() => {
+        import('./companion')
+          .then((m) => m.start(goto as Parameters<typeof m.start>[0]))
+          .catch(() => {
+            /* no Vesper today; the page is fine without him */
+          });
+      });
+    };
+    const introUp = () => html.classList.contains('intro-pending') || html.classList.contains('intro-on');
+    if (introUp()) {
+      document.addEventListener(
+        'intro:done',
+        (e) => {
+          goto = (e as CustomEvent<{ goto?: string | null }>).detail?.goto ?? null;
+          load();
+        },
+        { once: true },
+      );
+      // the intro module never loaded (its 4s fallback unhid the page): come anyway
+      const mo = new MutationObserver(() => {
+        if (introUp()) return;
+        mo.disconnect();
+        setTimeout(load, 300);
+      });
+      mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+    } else {
+      load();
+    }
+  }
+</script>

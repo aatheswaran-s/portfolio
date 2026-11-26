@@ -13,11 +13,13 @@ interface Props {
   id?: string;
   command?: string;
   items?: readonly Row[];
+  /** Anchor for the nav. */
+  anchor?: string;
 }
-const { id = 'exp-label', command = 'cat ./experience', items = experience } = Astro.props;
+const { id = 'exp-label', command = 'cat ./experience', items = experience, anchor = 'experience' } = Astro.props;
 ---
 
-<section aria-labelledby={id}>
+<section id={anchor} aria-labelledby={id}>
   <SectionLabel id={id} command={command} />
   <ul class="rows" role="list">
     {

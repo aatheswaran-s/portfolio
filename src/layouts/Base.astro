@@ -7,6 +7,8 @@ import '../styles/global.css';
 import Background from '../components/Background.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Keeper from '../components/keeper/Keeper.astro';
+import Companion from '../components/companion/Companion.astro';
 import { site, socials } from '../data/site';
 
 interface Props {
@@ -14,9 +16,11 @@ interface Props {
   description?: string;
   /** Set false on pages that shouldn't be indexed (e.g. 404). */
   index?: boolean;
+  /** Vesper lurking + the tomb (DECISIONS §10). Off on the 404, which has its own Vesper. */
+  lurk?: boolean;
 }
 
-const { title = site.title, description = site.description, index = true } = Astro.props;
+const { title = site.title, description = site.description, index = true, lurk = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 const person = {
@@ -68,5 +72,7 @@ const person = {
       <slot />
     </main>
     <Footer />
+    <Keeper />
+    <Companion lurk={lurk} />
   </body>
 </html>

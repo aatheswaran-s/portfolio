@@ -1,13 +1,10 @@
 ---
 /**
  * Intro island. Nothing here renders visibly: the overlay is created by intro.ts (so JS-off visitors never
- * see a dead overlay) and the keeper sits in a <template> until it's cloned in.
+ * see a dead overlay). The keeper <template> lives in Base.astro (the companion uses it too).
  */
 import './intro.css';
-import Keeper from '../keeper/Keeper.astro';
 ---
-
-<Keeper />
 
 <script>
   import { boot } from './intro';

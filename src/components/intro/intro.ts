@@ -22,15 +22,19 @@ export function boot(): void {
   const start = async () => {
     if (running) return;
     running = true;
+    let goto: string | null = null;
     try {
       const { play } = await import('./play');
-      const { name } = await play(store, visit, referrer);
-      setGreeting(name ? `hi, ${name}` : 'hi, there');
+      const res = await play(store, visit, referrer);
+      goto = res.goto;
+      setGreeting(res.name ? `hi, ${res.name}` : 'hi, there');
     } catch (e) {
       console.error(e);
       html.classList.remove('intro-pending', 'intro-on');
     } finally {
       running = false;
+      // Vesper's companion waits for this (DECISIONS §10); `goto` = an answer that goes somewhere.
+      document.dispatchEvent(new CustomEvent('intro:done', { detail: { goto } }));
     }
   };
 

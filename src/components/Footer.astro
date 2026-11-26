@@ -35,11 +35,7 @@ import { site, socials } from '../data/site';
 
   <div class="bottom mono">
     <span>{site.signoff}</span>
-    <!-- Revealed by the intro script (Phase 2). Hidden until the intro exists. -->
-    <button type="button" class="replay" data-replay-intro hidden>
-      <Icon name="lucide:rotate-ccw" aria-hidden="true" />
-      replay intro
-    </button>
+    <a class="how" href="/how-did-i-know">how did i know?</a>
     <span>© {new Date().getFullYear()} {site.name}</span>
   </div>
 </footer>
@@ -131,23 +127,12 @@ import { site, socials } from '../data/site';
     color: var(--muted);
   }
 
-  .replay {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--path);
-    cursor: pointer;
+  .how {
+    color: var(--muted);
+    text-decoration: none;
   }
 
-  .replay:hover {
+  .how:hover {
     color: var(--path-hover);
-  }
-
-  .replay [data-icon] {
-    width: 13px;
-    height: 13px;
   }
 </style>

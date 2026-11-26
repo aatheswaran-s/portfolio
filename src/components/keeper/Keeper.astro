@@ -13,6 +13,9 @@
  *   - CSS vars set by keeper.ts: --gx / --gy (pupil offset), --arm (pointing-arm angle for `point`)
  *   - `point`: the lantern vanishes in a puff, the scythe moves to his left hand, the right hand points
  *   - eyes carry `.k-eye` and pulse with the `observe-pulse` keyframes (shared with the observing dot)
+ *   - Phase 4: `KeeperCtl.pointAt(el)` sets what `point` aims at (default: the intro's `.i-pointed` row);
+ *     inside a `[data-flip]` host he's mirrored (right margin) and keeper.ts mirrors the gaze/arm maths.
+ *     The template is now rendered by Base.astro, so every page (companion, 404) can mount him.
  *
  * Layers (back to front): scythe · wisps · robe · arms + lantern · mantle · head (hood, skull, sockets,
  * jaw) · the panel edge he peeks/ducks/hides behind · fingers gripping that edge.
@@ -623,6 +626,32 @@
       opacity: 0.8;
     }
   }
+  /* Phase 4 moods (set on <html> by extras.ts): seasonal lantern colours, a brighter lantern at night */
+  html[data-season='halloween'] .keeper .k-flame {
+    fill: #ff9f43;
+  }
+  html[data-season='halloween'] .keeper .k-flame + path {
+    fill: #ffd8a8;
+  }
+  html[data-season='halloween'] .keeper [id^='k-lg'] stop {
+    stop-color: #ff9f43;
+  }
+  html[data-season='diwali'] .keeper .k-flame {
+    fill: #ffc861;
+  }
+  html[data-season='diwali'] .keeper .k-flame + path {
+    fill: #fff1c4;
+  }
+  html[data-season='diwali'] .keeper [id^='k-lg'] stop {
+    stop-color: #ffc861;
+  }
+  html[data-night] .keeper .k-lantern {
+    filter: drop-shadow(0 0 4px #7aa2ff);
+  }
+  html[data-night] .keeper .k-glow {
+    animation-duration: 1.4s;
+  }
+
   @keyframes k-glow {
     50% {
       opacity: 0.7;

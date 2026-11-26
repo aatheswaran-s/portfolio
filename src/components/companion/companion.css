@@ -1,0 +1,476 @@
+/* Vesper on the site: lurking host, his bubble, the tomb and the chat. Created by JS only, prefixed `v-`. */
+
+/* ---------- the body ---------- */
+.v-host {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0; /* above the radar background, under the content column */
+  pointer-events: none;
+  /* flights are Web Animations along a wandering path (body.ts); only size eases here */
+  transition:
+    width 1.2s var(--ease),
+    height 0.4s var(--ease);
+}
+
+.v-host.v-instant,
+.v-host.v-instant * {
+  transition: none !important;
+}
+
+.v-host[data-place='edge'] {
+  z-index: 30;
+  overflow: hidden;
+  /* the phone corner: rising out of it is a quick straight move */
+  transition:
+    translate 0.45s var(--ease),
+    height 0.45s var(--ease);
+}
+
+/* settled in a margin (or in the phone corner) he's above the content and can be poked; his body only */
+.v-host[data-place='margin']:not([data-flying]) {
+  z-index: 2;
+}
+
+.v-host:is([data-place='margin']:not([data-flying]), [data-place='edge']) .k-float {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.v-host[data-place='home'] {
+  z-index: 40;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.v-body {
+  translate: 0 var(--lag, 0px);
+  transition: translate 0.8s var(--ease);
+}
+
+/* right margin: mirrored so he faces the content (keeper.ts mirrors his gaze + arm maths too) */
+.v-host[data-flip] .keeper {
+  scale: -1 1;
+}
+
+/* the intro's panel edge isn't needed here: the screen edge or the tombstone is in front of him */
+.v-host .k-panel {
+  display: none;
+}
+
+/* ---------- bubble ---------- */
+.v-bubble {
+  position: fixed;
+  z-index: 31;
+  pointer-events: none;
+  padding: var(--s-3) var(--s-4) var(--s-3);
+  font: 500 0.98rem / 1.4 var(--font-sans);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: v-pop 0.25s var(--ease);
+}
+
+.v-bubble[hidden] {
+  display: none;
+}
+
+.v-bubble-name {
+  position: absolute;
+  top: -0.7rem;
+  left: var(--s-3);
+  padding: 0 6px;
+  font: 0.72rem var(--font-mono);
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.v-bubble-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes v-pop {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ---------- tomb ---------- */
+.v-tomb {
+  position: fixed;
+  bottom: 0;
+  z-index: 41;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.v-stone {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v-stone-body {
+  fill: #12152c;
+  stroke: #2a2f4d;
+  stroke-width: 2;
+  transition: stroke 0.2s;
+}
+
+.v-stone-rim {
+  fill: none;
+  stroke: var(--path);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.v-stone-crack {
+  fill: none;
+  stroke: #04040a;
+  stroke-width: 1.4;
+}
+
+.v-stone-rip {
+  font: 10px var(--font-mono);
+  letter-spacing: 0.08em;
+  fill: var(--muted);
+}
+
+.v-stone-snow {
+  display: none;
+  fill: #e7e6ef;
+}
+
+html[data-season='december'] .v-stone-snow {
+  display: inline;
+}
+
+.v-stone-grass {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.v-tomb:hover .v-stone-body,
+.v-tomb:focus-visible .v-stone-body,
+.v-tomb[aria-expanded='true'] .v-stone-body {
+  stroke: var(--path);
+}
+
+.v-tomb:focus-visible {
+  outline: 2px solid var(--path);
+  outline-offset: 3px;
+  border-radius: 40px 40px 4px 4px;
+}
+
+.v-tomb-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 64px);
+  padding: 2px 8px;
+  font: var(--fs-meta) var(--font-mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.15s,
+    translate 0.15s var(--ease);
+  pointer-events: none;
+}
+
+.v-tomb:is(:hover, :focus-visible):not([aria-expanded='true']) .v-tomb-tip {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* the last lines of the page scroll clear of the tomb */
+html.has-tomb .site-footer {
+  padding-bottom: calc(var(--s-6) + 64px);
+}
+
+/* ---------- chat ---------- */
+.v-chat {
+  position: fixed;
+  right: var(--right, 16px);
+  bottom: var(--above, 150px);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 20px));
+  max-height: calc(100svh - var(--above, 150px) - 12px);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: v-pop 0.2s var(--ease);
+}
+
+.v-chat[hidden] {
+  display: none;
+}
+
+.v-chat:focus {
+  outline: none;
+}
+
+.v-chat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.v-chat-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.v-chat-name {
+  font: 600 1rem var(--font-sans);
+}
+
+.v-chat-sub {
+  font: var(--fs-meta) var(--font-mono);
+  color: var(--muted);
+}
+
+.v-switch,
+.v-x,
+.v-chip,
+.v-send,
+.v-home {
+  font: var(--fs-meta) var(--font-mono);
+  color: var(--text-2);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.v-switch {
+  padding: 3px 10px;
+}
+
+.v-switch[aria-pressed='true'] {
+  color: var(--path-hover);
+  border-color: var(--path);
+}
+
+.v-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.v-x {
+  width: 28px;
+  height: 28px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+:is(.v-switch, .v-x, .v-chip, .v-send, .v-home):hover:not(:disabled) {
+  color: var(--path-hover);
+  border-color: var(--path);
+  background: var(--hover-fill);
+}
+
+:is(.v-switch, .v-x, .v-chip, .v-send, .v-home, .v-input):focus-visible {
+  outline: 2px solid var(--path);
+  outline-offset: 2px;
+}
+
+.v-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  flex: 1;
+  min-height: 90px;
+  overflow-y: auto;
+  padding: var(--s-4);
+  overscroll-behavior: contain;
+}
+
+.v-msg {
+  max-width: 88%;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: 500 0.95rem / 1.4 var(--font-sans);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.v-him {
+  align-self: flex-start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+
+.v-me {
+  align-self: flex-end;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  border: 1px dashed var(--line);
+  border-bottom-right-radius: 4px;
+}
+
+.v-facts {
+  margin: 0 0 0 var(--s-2);
+  padding-left: var(--s-4);
+  font: var(--fs-small) / 1.5 var(--font-mono);
+  color: var(--text-2);
+}
+
+.v-secret-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  font: var(--fs-meta) / 1.45 var(--font-mono);
+  color: var(--muted);
+  list-style: none;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+
+.v-secret-list li {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.v-secret-list .v-got {
+  color: var(--text-2);
+}
+
+.v-secret-list .v-got .v-box {
+  color: var(--prompt);
+}
+
+.v-box {
+  flex: none;
+}
+
+.v-msg-link {
+  padding: 6px var(--s-3);
+}
+
+.v-link {
+  font: var(--fs-small) var(--font-mono);
+  color: var(--path);
+}
+
+.v-link:hover {
+  color: var(--path-hover);
+}
+
+.v-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: var(--s-3) var(--s-4);
+  border-top: 1px solid var(--line-soft);
+}
+
+.v-chip {
+  padding: 4px 10px;
+}
+
+.v-chips.v-nudge .v-chip {
+  animation: v-nudge 0.5s var(--ease);
+}
+
+@keyframes v-nudge {
+  40% {
+    border-color: var(--path);
+    color: var(--path-hover);
+  }
+}
+
+.v-form {
+  display: flex;
+  gap: var(--s-2);
+  padding: 0 var(--s-4) var(--s-3);
+}
+
+.v-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 12px;
+  font: var(--fs-small) var(--font-mono);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.v-input::placeholder {
+  color: var(--muted);
+}
+
+.v-send {
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+}
+
+.v-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-4) var(--s-3);
+  border-top: 1px solid var(--line-soft);
+}
+
+.v-home {
+  padding: 3px 10px;
+}
+
+.v-home[hidden] {
+  display: none;
+}
+
+.v-note {
+  font: 0.72rem var(--font-mono);
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .v-chat {
+    width: calc(100vw - 20px);
+  }
+
+  .v-msg {
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-host,
+  .v-body,
+  .v-bubble,
+  .v-chat {
+    transition: none;
+    animation: none;
+  }
+}
