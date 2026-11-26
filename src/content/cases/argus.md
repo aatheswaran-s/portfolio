@@ -3,7 +3,7 @@ number: '002'
 title: Argus
 status: active
 summary: A port scanner that maps the network and explains it in plain English.
-stack: []
+stack: [Python, FastAPI, SQLite, Scapy, Server-Sent Events, React Flow]
 ---
 
 ## Summary

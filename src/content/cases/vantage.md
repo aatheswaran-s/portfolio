@@ -3,7 +3,7 @@ number: '001'
 title: Vantage
 status: closed
 summary: A home SOC. Wazuh, Suricata and Sysmon watch a lab I attack from Kali, with VirusTotal enrichment.
-stack: [Wazuh, Suricata, Sysmon, Kali Linux, VirusTotal]
+stack: [Wazuh, Suricata, Sysmon, Kali Linux, VirusTotal API, MITRE ATT&CK]
 ---
 
 ## Summary

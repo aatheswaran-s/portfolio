@@ -3,7 +3,7 @@ number: '003'
 title: TrustVox
 status: active
 summary: A feedback platform that rewards reviewers in TVX tokens. Next.js front end, Supabase back end.
-stack: [Next.js, Supabase]
+stack: [Next.js, Supabase, PostgreSQL, Grok API]
 ---
 
 ## Summary

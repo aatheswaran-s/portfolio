@@ -33,7 +33,11 @@ Switch models with `/model` before sending the start prompt.
 
 **Not done / known issues:**
 - Contact email is set in `src/data/site.ts`. The footer sign-off is title case at the owner's request (an exception to the sentence-case rule).
-- Owner to supply: résumé PDF (`public/resume.pdf`), confirmed Credly URL, one line for the AGH internship.
+- Experience (AGH = Aptitude Guru Hem, plus CodeKrafters), Credly URL and case stacks filled from the owner's résumé.
+- Hero has an ID-card photo slot showing an "AS" monogram. Owner will add a photo later at `src/assets/portrait.jpg`; it's picked up automatically.
+- Owner to supply: `public/resume.pdf` (consider a version without the phone number, since it'll be public).
+- Open question: TrustVox homepage summary says "rewards reviewers in TVX tokens", the résumé says "flags inauthentic submissions + Postgres RLS". Owner to pick one.
+- Not on the site yet (worth adding later): TryHackMe top 1%, IEEE-indexed paper (ICRETM, Feb 2027), ShellSmash CTF 7th, Defy 2025 most-liked project, CGPA 9.32.
 - Domain in `astro.config.mjs` is a placeholder (`aatheswaran.dev`).
 - Build prints a harmless "writeups collection is empty" warning until the first writeup exists.
 - `[data-greeting-name]` and the hidden `replay intro` button are hooks for Phase 2.
