@@ -8,6 +8,7 @@ import CaseFiles from '../components/CaseFiles.astro';
 import Experience from '../components/Experience.astro';
 import Hobbies from '../components/Hobbies.astro';
 import Reveal from '../components/Reveal.astro';
+import RecruiterBrief from '../components/RecruiterBrief.astro';
 import { education } from '../data/site';
 import Intro from '../components/intro/Intro.astro';
 ---
@@ -23,10 +24,15 @@ import Intro from '../components/intro/Intro.astro';
         var d = document.documentElement;
         d.classList.add('js');
         var seen = null;
+        var mode = null;
         try {
           seen = localStorage.getItem('aat_seen');
+          mode = localStorage.getItem('aat_mode');
         } catch (e) {}
-        if (seen !== '1') {
+        // recruiter view (src/lib/mode.ts): ?r=1 turns it on, ?r=0 off; it means no intro
+        var r = /[?&]r=([01])(&|$)/.exec(location.search);
+        if (r ? r[1] === '1' : mode === 'recruiter') d.setAttribute('data-mode', 'recruiter');
+        if (seen !== '1' && d.getAttribute('data-mode') !== 'recruiter') {
           d.classList.add('intro-pending');
           setTimeout(function () {
             if (!d.classList.contains('intro-on')) d.classList.remove('intro-pending');
@@ -35,6 +41,7 @@ import Intro from '../components/intro/Intro.astro';
       })();
     </script>
   </Fragment>
+  <RecruiterBrief />
   <Hero />
   <Achievements />
   <Certifications />

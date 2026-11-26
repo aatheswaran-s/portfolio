@@ -252,9 +252,10 @@ describe('lurking lines', () => {
     expect(arrivalBeat('Sam', true).text).toMatch(/^back again, Sam\./);
   });
 
-  it('four excuses and a reminder about the tomb + v3sper', () => {
+  it('four excuses and a reminder about the tomb + the ghost switch', () => {
     expect(EXCUSES).toHaveLength(4);
-    expect(TOGGLE_BEAT.text).toMatch(/v3sper/);
+    expect(TOGGLE_BEAT.text).toMatch(/tomb/);
+    expect(TOGGLE_BEAT.text).toMatch(/ghost/);
   });
 });
 

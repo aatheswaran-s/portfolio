@@ -3,7 +3,7 @@ number: '003'
 title: TrustVox
 status: active
 summary: A feedback platform where reviewers earn TVX reward points for accepted feedback. Three roles, each walled off by Postgres row-level security.
-stack: [Next.js 15, React 19, TypeScript, Supabase, PostgreSQL, Groq, Zod]
+stack: [Next.js 15, React 19, TypeScript, Supabase, PostgreSQL, Grok API, Zod]
 ---
 
 ## Summary
@@ -21,7 +21,7 @@ Three roles with separate portals: **users** (answer forms, wallet, coupon store
 - **Data isolation:** every table has row-level security policies, so a user only ever reads their own rows. Access is decided by the session's role in Postgres, not by application code.
 - **Keys:** the browser only holds the public anon key. The service-role key stays server-side.
 - **Writes:** every write goes through a Next.js server action validated with Zod, so nobody can mint their own reward points.
-- **AI (Groq):** critiques question quality while a client writes a form, generates questions, and summarises responses.
+- **AI (Grok API):** critiques question quality while a client writes a form, generates questions, and summarises responses.
 
 [PLACEHOLDER: architecture diagram goes here.]
 

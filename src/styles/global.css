@@ -16,7 +16,7 @@ html {
   text-size-adjust: 100%;
   scroll-behavior: smooth;
   /* clears the sticky header */
-  scroll-padding-top: calc(var(--header-h) + var(--s-4));
+  scroll-padding-top: calc(var(--header-h) + 10px + var(--s-4));
 }
 
 body {
@@ -105,6 +105,38 @@ a {
   font-family: var(--font-mono);
 }
 
+/* section labels typing themselves out (src/components/flair.ts) */
+.type-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--path);
+  animation: type-blink 0.9s steps(1) infinite;
+}
+
+@keyframes type-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* every button presses in a little (owner, Phase 4: neat hover/press animations) */
+:where(button, .resume, .i-opt, .i-btn):active:not(:disabled) {
+  scale: 0.96;
+}
+
+/* rows and cells ease their hover background */
+:where(.item, .row, .cert, .stats li) {
+  transition: background-color 0.25s var(--ease);
+}
+
+/* counting figures don't jiggle the layout */
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
 /*
  * Scroll reveal (src/components/Reveal.astro adds `.rv`, then `.in` when it scrolls into view).
  * Only elements the script marked are ever hidden, so no JS / reduced motion = everything visible.
@@ -115,7 +147,8 @@ a {
     translate: 0 28px;
     transition:
       opacity 0.7s var(--ease),
-      translate 0.7s var(--ease);
+      translate 0.7s var(--ease),
+      background-color 0.25s var(--ease);
   }
 
   html.js .rv.in {

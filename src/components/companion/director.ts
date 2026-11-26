@@ -9,6 +9,7 @@ import { Body, sleep } from './body';
 import { safeStorage } from '../../lib/storage';
 import { TARGETS, type Target } from '../../lib/vesper/answers';
 import { found } from './found';
+import { MODE_EVENT, isRecruiter } from '../../lib/mode';
 import {
   CASE_HOVER,
   FAST_SCROLL_BEAT,
@@ -19,6 +20,7 @@ import {
   moodBeat,
   type Season,
   EXCUSES,
+  FREED_BEAT,
   GO_HOME_BEAT,
   IDLE_BEAT,
   RESUME_BEAT,
@@ -120,6 +122,25 @@ export class Director {
     addEventListener('resize', () => {
       if (!this.busy) this.body.relayout();
     });
+    // recruiter view on: he behaves (goes home); off: back out if he still has lurk time
+    document.addEventListener(MODE_EVENT, (e) => {
+      const on = (e as CustomEvent<{ on: boolean }>).detail?.on;
+      if (on && this.active) {
+        this.active = false;
+        this.queue = [];
+        this.job?.abort();
+        this.onChange?.();
+        void (async () => {
+          await this.body.say({ text: "oh. a recruiter. i'll behave.", expr: 'surprised', pose: 'hide' }, { hold: true }).catch(() => {});
+          if (!this.active) await this.goHome();
+        })();
+      } else if (!on && !this.active && this.canLurk && !this.suspended) {
+        this.active = true;
+        this.watch();
+        this.onChange?.();
+        this.comeOut();
+      }
+    });
   }
 
   /* ---------- storage ---------- */
@@ -150,7 +171,7 @@ export class Director {
   }
 
   get canLurk(): boolean {
-    return this.enabled && this.get(this.session, K.done) !== '1' && this.elapsed < LURK_MS;
+    return this.enabled && !isRecruiter() && this.get(this.session, K.done) !== '1' && this.elapsed < LURK_MS;
   }
 
   /* ---------- start / stop ---------- */
@@ -202,8 +223,10 @@ export class Director {
     this.set(this.session, K.elapsed, '0');
     if (this.active || this.body.reduced) return this.onChange?.();
     this.active = true;
+    this.leaving = false;
     this.watch();
     this.onChange?.();
+    this.enqueue({ key: 'freed', lurkOnly: true, run: async (signal) => void (await this.body.say(FREED_BEAT, { hold: true, signal })) });
     if (!this.suspended) this.comeOut();
   }
 

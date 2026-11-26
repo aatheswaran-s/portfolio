@@ -7,7 +7,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { Icon } from 'astro-icon/components';
 import SectionLabel from './SectionLabel.astro';
-import { thmBadges, tryhackme as t } from '../data/tryhackme';
+import { featuredOrder, thmBadges, tryhackme as t } from '../data/tryhackme';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/badges/tryhackme/*.{png,svg,webp}', { eager: true });
 const img = (name: string) => files[`../assets/badges/tryhackme/${name}`]?.default;
@@ -30,6 +30,16 @@ const jan1 = new Date(Date.UTC(year, 0, 1));
 const offset = (jan1.getUTCDay() + 6) % 7; // Monday = 0
 const levels = [...t.activity].map(Number);
 const cells = [...Array<number>(offset).fill(-1), ...levels];
+
+// Hover titles per day (cells after the snapshot date are the future: date only).
+const [sy, sm, sd] = t.snapshot.split('-').map(Number) as [number, number, number];
+const snapDay = Math.round((Date.UTC(sy, sm - 1, sd) - Date.UTC(year, 0, 1)) / 86_400_000) + 1;
+const dayTitle = (day: number) => {
+  const d = new Date(Date.UTC(year, 0, 1 + day));
+  const label = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  if (day >= snapDay) return label;
+  return `${label} · ${levels[day]! > 0 ? 'active' : 'rest day'}`;
+};
 const weeks = Math.ceil(cells.length / 7);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** One label slot per week column; the month name sits in the week its 1st falls in. */
@@ -40,7 +50,8 @@ MONTHS.forEach((name, m) => {
 });
 const activeDays = levels.filter((l) => l > 0).length;
 
-const featured = thmBadges.filter((b) => b.featured).sort((a, b) => parseFloat(a.share) - parseFloat(b.share));
+// hand-ranked: hardest to earn first (src/data/tryhackme.ts → featuredOrder)
+const featured = featuredOrder.map((n) => thmBadges.find((b) => b.name === n)).filter((b): b is (typeof thmBadges)[number] => !!b);
 const groups = [...new Set(thmBadges.map((b) => b.category))].map((category) => ({
   category,
   badges: thmBadges.filter((b) => b.category === category),
@@ -75,20 +86,30 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
     </ul>
 
     <div class="activity">
-      <p class="sub mono">{year} activity · {activeDays} active days</p>
+      <p class="sub mono">
+        {year} activity · {activeDays} active days
+      </p>
       <div class="cal-scroll">
         <div class="cal" role="img" aria-label={`TryHackMe activity in ${year}: active on ${activeDays} days.`}>
           <div class="months mono" aria-hidden="true">
             {monthRow.map((m) => <span>{m}</span>)}
           </div>
           <div class="days" aria-hidden="true">
-            {cells.map((l) => <i class={l < 0 ? 'pad' : `l${l}`} />)}
+            {
+              cells.map((l, i) =>
+                l < 0 ? (
+                  <i class="pad" />
+                ) : (
+                  <i class={`l${l}`} title={dayTitle(i - offset)} />
+                ),
+              )
+            }
           </div>
         </div>
       </div>
     </div>
 
-    <p class="sub mono">featured badges · rarest first</p>
+    <p class="sub mono">featured badges · hardest first</p>
     <ul class="badges" role="list">
       {
         featured.map((b) => {
@@ -100,6 +121,7 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
               <span class={`rarity mono ${b.rarity}`}>
                 {b.rarity} · {b.share} of users
               </span>
+              <span class="bdesc">{b.description.trim()}</span>
             </li>
           );
         })
@@ -307,7 +329,55 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
     height: 84px;
     object-fit: contain;
     margin-bottom: var(--s-1);
+    /* tilt toward the cursor (flair.ts sets --rx / --ry) */
+    transform: perspective(420px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.25s var(--ease),
+      scale 0.25s var(--ease),
+      filter 0.25s;
   }
+
+  .badges li {
+    position: relative;
+  }
+
+  .badges li:hover .bimg {
+    scale: 1.12;
+    filter: brightness(1.12);
+    transition:
+      transform 0.08s linear,
+      scale 0.25s var(--ease),
+      filter 0.25s;
+  }
+
+  /* what the badge was for, on hover */
+  .bdesc {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    z-index: 3;
+    width: max-content;
+    max-width: 210px;
+    padding: 6px 10px;
+    font-size: var(--fs-meta);
+    line-height: 1.35;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    translate: -50% 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.15s,
+      translate 0.15s var(--ease);
+  }
+
+  .badges li:hover .bdesc {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
 
   .bname {
     font-weight: 500;
@@ -413,5 +483,36 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
     .badges {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  /* hover: stat cells light up; the profile link's arrow nudges */
+  .stats li {
+    transition: background 0.2s;
+  }
+
+  .stats li > * {
+    transition:
+      transform 0.3s var(--ease),
+      color 0.2s;
+  }
+
+  .stats li:hover {
+    background: var(--row-hover);
+  }
+
+  .stats li:hover > * {
+    transform: translateY(-2px);
+  }
+
+  .stats li:hover .figure {
+    color: var(--path-hover);
+  }
+
+  .head a [data-icon] {
+    transition: transform 0.2s var(--ease);
+  }
+
+  .head a:hover [data-icon] {
+    transform: translate(2px, -2px);
   }
 </style>

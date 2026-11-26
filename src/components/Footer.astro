@@ -9,10 +9,23 @@ import { site, socials } from '../data/site';
   <div class="contact">
     {
       site.email ? (
-        <a class="email" href={`mailto:${site.email}`}>
-          <Icon name="lucide:mail" aria-hidden="true" />
-          {site.email}
-        </a>
+        <div class="mailbox">
+          <div class="mailrow">
+            <a class="email" href={`mailto:${site.email}`}>
+              <Icon name="lucide:mail" aria-hidden="true" />
+              {site.email}
+            </a>
+            <!-- shown by flair.ts where the clipboard API works -->
+            <button type="button" class="copy mono" data-copy-email hidden aria-label="Copy email address">
+              <Icon class="i-copy" name="lucide:copy" aria-hidden="true" />
+              <Icon class="i-done" name="lucide:check" aria-hidden="true" />
+              <span data-copy-label>copy</span>
+            </button>
+          </div>
+          <a class="mailcmd mono" href={`mailto:${site.email}?subject=${encodeURIComponent("Let's talk")}`}>
+            <span class="sh-user">$</span> mail -s <span class="str">"let's talk"</span> aatheswaran
+          </a>
+        </div>
       ) : (
         <p class="email muted">Email coming soon. LinkedIn works today.</p>
       )
@@ -60,6 +73,77 @@ import { site, socials } from '../data/site';
     gap: var(--s-5);
     padding-block: var(--s-6);
     border-block: 1px solid var(--line);
+  }
+
+  .mailbox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .mailrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: var(--fs-meta);
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  .copy:hover,
+  .copy:focus-visible {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .copy [data-icon] {
+    width: 14px;
+    height: 14px;
+  }
+
+  .copy .i-done,
+  .copy[data-done] .i-copy {
+    display: none;
+  }
+
+  .copy[data-done] .i-done {
+    display: block;
+    color: var(--prompt);
+  }
+
+  .mailcmd {
+    font-size: var(--fs-small);
+    color: var(--muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .mailcmd:hover {
+    color: var(--text-2);
+  }
+
+  .mailcmd .str {
+    color: var(--string);
   }
 
   .email {
@@ -134,5 +218,45 @@ import { site, socials } from '../data/site';
 
   .how:hover {
     color: var(--path-hover);
+  }
+
+  /* hover: arrows nudge out, the mail icon tips its hat */
+  .socials a [data-icon] {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .socials a:hover .ext {
+    transform: translate(3px, -3px);
+    color: var(--path-hover);
+  }
+
+  .socials a:hover [data-icon]:not(.ext) {
+    transform: scale(1.12);
+  }
+
+  .email [data-icon] {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .email:hover [data-icon] {
+    transform: rotate(-12deg) translateY(-2px);
+  }
+
+  .email {
+    transition: color 0.2s;
+  }
+
+  .email:hover {
+    color: var(--path-hover);
+  }
+
+  .mailcmd {
+    transition:
+      color 0.2s,
+      transform 0.25s var(--ease);
+  }
+
+  .mailcmd:hover {
+    transform: translateX(4px);
   }
 </style>

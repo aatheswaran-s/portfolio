@@ -1,0 +1,267 @@
+---
+/*
+ * Recruiter view's TL;DR (src/lib/mode.ts): the whole pitch on one screen. Rendered on the server, shown only
+ * when <html data-mode="recruiter"> (so it never flashes for everyone else). Facts come from site.ts and the
+ * cases collection, nothing new is claimed here.
+ */
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { site, socials, experience, achievements } from '../data/site';
+import { tryhackme } from '../data/tryhackme';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.number.localeCompare(b.data.number));
+const linkedin = socials.find((s) => s.label === 'LinkedIn');
+const cgpa = achievements.find((a) => a.label === 'CGPA')?.figure;
+const paper = achievements.find((a) => a.figure === 'IEEE');
+const facts = [
+  `${tryhackme.ranking} on TryHackMe worldwide`,
+  ...site.certifications,
+  cgpa ? `CGPA ${cgpa}` : null,
+  paper ? `IEEE paper (${paper.label.replace('Paper accepted at ', '')})` : null,
+].filter(Boolean) as string[];
+const intern = experience[0];
+---
+
+<section id="tldr" class="rbrief" aria-labelledby="tldr-label">
+  <div class="top">
+    <h2 class="cmd mono" id="tldr-label"><span class="sh-user" aria-hidden="true">$</span> cat ./tl-dr</h2>
+    <button type="button" class="exit mono" data-recruiter-exit>
+      <Icon name="lucide:x" aria-hidden="true" />
+      exit recruiter view
+    </button>
+  </div>
+
+  <p class="pitch">
+    <strong>{site.name}</strong> · {site.jobTitle}. {site.status}, {site.location}.
+  </p>
+
+  <ul class="facts mono" role="list">
+    {facts.map((f) => <li>{f}</li>)}
+  </ul>
+
+  <div class="cols">
+    <div>
+      <h3 class="k mono">experience</h3>
+      {
+        intern && (
+          <p class="line">
+            <strong>{intern.role}</strong>, {intern.org} <span class="muted mono">({intern.period})</span>. {intern.summary}
+          </p>
+        )
+      }
+    </div>
+    <div>
+      <h3 class="k mono">case files</h3>
+      <ul class="cases" role="list">
+        {
+          cases.map(({ id, data }) => (
+            <li>
+              <a href={`/cases/${id}`}>{data.title}</a> <span class="muted">{data.summary}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn primary" href={site.resume} download>
+      <Icon name="lucide:download" aria-hidden="true" /> Résumé (PDF)
+    </a>
+    <a class="btn" href={`mailto:${site.email}?subject=${encodeURIComponent('Opportunity')}`}>
+      <Icon name="lucide:mail" aria-hidden="true" /> Email
+    </a>
+    {
+      linkedin && (
+        <a class="btn" href={linkedin.href} rel="me noopener" target="_blank">
+          <Icon name={linkedin.icon} aria-hidden="true" /> LinkedIn
+        </a>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .rbrief {
+    display: none;
+    margin-top: var(--s-6);
+    padding: var(--s-5) var(--s-5) var(--s-5);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  :global(html[data-mode='recruiter']) .rbrief {
+    display: block;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    flex-wrap: wrap;
+  }
+
+  .cmd {
+    font-size: var(--fs-small);
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .exit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: var(--fs-meta);
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .exit:hover,
+  .exit:focus-visible {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .exit [data-icon] {
+    width: 13px;
+    height: 13px;
+  }
+
+  .pitch {
+    margin-top: var(--s-4);
+    font-size: var(--fs-lead);
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+
+  .pitch strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    padding: 4px 10px;
+    font-size: var(--fs-meta);
+    color: var(--path-hover);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    margin-top: var(--s-5);
+  }
+
+  .k {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-meta);
+    font-weight: 400;
+    color: var(--prompt);
+  }
+
+  .line,
+  .cases {
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .line strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .cases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cases a {
+    font-weight: 600;
+    color: var(--path-hover);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .line .mono {
+    font-size: var(--fs-meta);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 38px;
+    padding: 0 16px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.2s var(--ease);
+  }
+
+  .btn:hover,
+  .btn:focus-visible {
+    color: var(--path-hover);
+    border-color: var(--path);
+    background: var(--hover-fill);
+    transform: translateY(-2px);
+  }
+
+  .btn.primary {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .btn [data-icon] {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (max-width: 760px) {
+    .rbrief {
+      padding: var(--s-4);
+    }
+
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+  }
+</style>

@@ -287,6 +287,18 @@ html.has-tomb .site-footer {
   line-height: 1;
 }
 
+.v-chip {
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.2s var(--ease);
+}
+
+.v-chip:hover {
+  transform: translateY(-2px);
+}
+
 :is(.v-switch, .v-x, .v-chip, .v-send, .v-home):hover:not(:disabled) {
   color: var(--path-hover);
   border-color: var(--path);

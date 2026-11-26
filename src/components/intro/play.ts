@@ -39,6 +39,8 @@ export interface PlayResult {
   name: string;
   /** Where an answer in the live terminal wants to take them (DECISIONS §9). */
   goto: Target | null;
+  /** They came through the recruiter door: switch the site to recruiter view. */
+  recruiter: boolean;
 }
 
 export async function play(store: Store, visit: VisitSnapshot, referrer: ReferrerResult | null): Promise<PlayResult> {
@@ -124,5 +126,5 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
     h1.setAttribute('tabindex', '-1');
     h1.focus({ preventScroll: true });
   }
-  return { name: outcome?.name ?? '', goto: outcome?.goto ?? null };
+  return { name: outcome?.name ?? '', goto: outcome?.goto ?? null, recruiter: !!outcome?.recruiter };
 }

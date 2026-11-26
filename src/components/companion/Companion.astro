@@ -43,9 +43,13 @@ const { lurk = true } = Astro.props;
 <script>
   import { initExtras } from './extras';
   import { initNav } from '../nav';
+  import { initFlair } from '../flair';
+  import { initMode } from '../../lib/mode';
 
+  initMode();
   initExtras();
   initNav();
+  initFlair();
 
   const html = document.documentElement;
   const flag = document.querySelector<HTMLElement>('[data-companion]');

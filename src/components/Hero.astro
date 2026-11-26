@@ -221,4 +221,24 @@ const portrait = Object.values(found)[0]?.default;
       width: 140px;
     }
   }
+
+  /* hover: the replay arrow spins, the ID card lifts */
+  .replay [data-icon] {
+    transition: transform 0.5s var(--ease);
+  }
+
+  .replay:hover [data-icon] {
+    transform: rotate(-300deg);
+  }
+
+  .idcard {
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.2s;
+  }
+
+  .idcard:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    border-color: var(--path);
+  }
 </style>

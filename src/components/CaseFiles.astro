@@ -17,7 +17,10 @@ const cases = (await getCollection('cases')).sort((a, b) => a.data.number.locale
               {data.number} · {data.status}
             </span>
             <h3>{data.title}</h3>
-            <p>{data.summary}</p>
+            <div class="sum">
+              <p>{data.summary}</p>
+              {data.stack.length > 0 && <p class="stack mono">{data.stack.join(' · ')}</p>}
+            </div>
             <Icon class="arrow" name="lucide:arrow-right" aria-hidden="true" />
           </a>
         </li>
@@ -77,6 +80,35 @@ const cases = (await getCollection('cases')).sort((a, b) => a.data.number.locale
 
   p {
     color: var(--text-2);
+  }
+
+  /* the stack slides in under the summary on hover / focus (always shown on touch screens) */
+  .stack {
+    margin-top: 0;
+    font-size: var(--fs-meta);
+    color: var(--path-hover);
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      opacity 0.2s,
+      margin-top 0.25s var(--ease),
+      max-height 0.3s var(--ease);
+    max-height: 0;
+  }
+
+  .case:hover .stack,
+  .case:focus-visible .stack {
+    margin-top: var(--s-2);
+    max-height: 4em;
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .stack {
+      margin-top: var(--s-2);
+      max-height: none;
+      opacity: 1;
+    }
   }
 
   .arrow {

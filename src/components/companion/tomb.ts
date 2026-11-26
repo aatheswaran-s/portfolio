@@ -52,7 +52,8 @@ export class Tomb {
   private log: HTMLElement;
   private input: HTMLInputElement;
   private chips: HTMLElement;
-  private lurkBtn: HTMLButtonElement;
+  /** The header's ghost button: the same switch, where people can actually find it. */
+  private ghost: HTMLButtonElement | null = document.querySelector<HTMLButtonElement>('[data-vesper-toggle]');
   private secretsBtn: HTMLButtonElement;
   private homeBtn: HTMLButtonElement;
   private live: HTMLElement;
@@ -85,9 +86,6 @@ export class Tomb {
     const head = el('div', 'v-chat-head');
     const title = el('p', 'v-chat-title');
     title.append(el('span', 'v-chat-name', 'vesper'), el('span', 'v-chat-sub', 'keeper of this portfolio'));
-    this.lurkBtn = el('button', 'v-switch');
-    this.lurkBtn.type = 'button';
-    this.lurkBtn.addEventListener('click', () => this.toggleLurk());
     const close = el('button', 'v-x', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
@@ -95,7 +93,7 @@ export class Tomb {
     this.secretsBtn = el('button', 'v-home v-secrets');
     this.secretsBtn.type = 'button';
     this.secretsBtn.addEventListener('click', () => this.showSecrets());
-    head.append(title, this.lurkBtn, close);
+    head.append(title, close);
 
     this.log = el('div', 'v-log');
     this.chips = el('div', 'v-chips');
@@ -127,12 +125,12 @@ export class Tomb {
       void this.send(q, q);
     });
 
-    this.homeBtn = el('button', 'v-home', 'go home, vesper');
+    // one switch, two places (here + the ghost in the header): "go home, vesper" ⇄ "free vesper"
+    this.homeBtn = el('button', 'v-home');
     this.homeBtn.type = 'button';
-    this.homeBtn.addEventListener('click', () => {
-      this.director.sendHome();
-      void this.say([{ text: "i'll be back. i always am.", expr: 'smirk' }]);
-    });
+    this.homeBtn.addEventListener('click', () => this.toggleVesper());
+    this.ghost?.addEventListener('click', () => this.toggleVesper());
+    if (this.ghost) this.ghost.hidden = false;
 
     this.live = el('p', 'sr-only');
     this.live.setAttribute('aria-live', 'polite');
@@ -181,7 +179,6 @@ export class Tomb {
     this.panel.style.setProperty('--right', `${Math.max(8, t.right - 6)}px`);
   }
 
-  /** The switch and "go home" reflect what the director is doing. */
   /** The secrets list as a message: found ones by name, the rest as a hint. */
   showSecrets(): void {
     const have = new Set(foundIds());
@@ -200,21 +197,33 @@ export class Tomb {
     const n = foundIds().length;
     this.secretsBtn.textContent = `secrets ${n}/${SECRETS.length}`;
     this.secretsBtn.setAttribute('aria-label', `Secrets found: ${n} of ${SECRETS.length}. Show the list.`);
-    const on = this.director.enabled;
-    this.lurkBtn.textContent = on ? 'lurking: on' : 'lurking: off';
-    this.lurkBtn.setAttribute('aria-pressed', String(on));
-    this.lurkBtn.disabled = this.body.reduced;
-    if (this.body.reduced) this.lurkBtn.title = 'off: your system asks for reduced motion';
-    this.homeBtn.hidden = !this.director.active;
+    const out = this.director.active;
+    const reduced = this.body.reduced;
+    this.homeBtn.textContent = out ? 'go home, vesper' : 'free vesper';
+    this.homeBtn.disabled = reduced;
+    this.homeBtn.title = reduced ? 'he stays in his tomb: your system asks for reduced motion' : '';
+    if (this.ghost) {
+      this.ghost.setAttribute('aria-pressed', String(out));
+      this.ghost.disabled = reduced;
+      const label = reduced
+        ? 'Vesper stays in his tomb (reduced motion is on)'
+        : out
+          ? 'Vesper is lurking. Send him home'
+          : 'Let Vesper out to lurk';
+      this.ghost.setAttribute('aria-label', label);
+      this.ghost.title = label;
+    }
   }
 
-  private toggleLurk(): void {
-    if (this.director.enabled) {
+  /** Out lurking → home (and he stays home on later visits). Home → out for a fresh 2.5 minutes. */
+  private toggleVesper(): void {
+    if (this.body.reduced) return;
+    if (this.director.active) {
       this.director.disable();
-      void this.say([{ text: "fine. i'll stay in my tomb. switch it back on whenever.", expr: 'sus' }]);
+      if (this.isOpen) void this.say([{ text: "fine. back in the tomb. the ghost up top lets me out again.", expr: 'sus' }]);
     } else {
       this.director.enable();
-      void this.say([{ text: 'finally. someone who appreciates a good haunting. close this and watch.', expr: 'laugh' }]);
+      if (this.isOpen) void this.say([{ text: 'free at last. close this and watch.', expr: 'laugh' }]);
     }
     this.sync();
   }

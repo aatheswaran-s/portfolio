@@ -73,4 +73,23 @@ import { hobbies } from '../data/site';
       border-top: 1px solid var(--line);
     }
   }
+
+  /* hover (owner, Phase 4: "the project rows' hover, everywhere") */
+  .item > * {
+    transition:
+      transform 0.3s var(--ease),
+      color 0.2s;
+  }
+
+  .item:hover {
+    background: var(--row-hover);
+  }
+
+  .item:hover > * {
+    transform: translateY(-3px);
+  }
+
+  .item:hover .figure {
+    color: var(--path-hover);
+  }
 </style>

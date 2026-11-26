@@ -17,7 +17,7 @@ let dialog: HTMLDialogElement | null = null;
 function commands(): Cmd[] {
   const tomb = !!document.querySelector('.v-tomb'); // no Vesper here (404): skip his commands
   return Array.from(document.querySelectorAll<HTMLElement>('[data-palette] [data-cmd]'))
-    .filter((el) => tomb || !el.dataset.action || el.dataset.action === 'replay')
+    .filter((el) => tomb || !el.dataset.action || el.dataset.action === 'replay' || el.dataset.action === 'recruiter')
     .map((el) => ({
     label: el.dataset.cmd ?? '',
     hint: el.dataset.hint ?? '',
@@ -30,6 +30,10 @@ function commands(): Cmd[] {
 
 function run(c: Cmd): void {
   dialog?.close();
+  if (c.action === 'recruiter') {
+    document.querySelector<HTMLButtonElement>('.site-header [data-recruiter-toggle]')?.click();
+    return;
+  }
   if (c.action === 'replay') {
     document.querySelector<HTMLButtonElement>('[data-replay-intro]')?.click();
     return;

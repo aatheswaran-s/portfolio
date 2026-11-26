@@ -3,9 +3,31 @@
  * reading lit up (aria-current), and the phone menu closing on a pick, Esc or a click outside.
  * Without JS the header still works: plain links + a <details> menu.
  */
+import { MODE_EVENT, isRecruiter, setRecruiter } from '../lib/mode';
+import { toast } from './companion/toast';
+
 export function initNav(): void {
   const header = document.querySelector<HTMLElement>('.site-header');
   if (!header) return;
+
+  // ---- recruiter view switch (header briefcase, phone menu item, TL;DR's exit button) ----
+  const syncMode = () => {
+    const on = isRecruiter();
+    document.querySelectorAll<HTMLButtonElement>('[data-recruiter-toggle]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      if (b.classList.contains('panel-toggle')) b.textContent = `recruiter view: ${on ? 'on' : 'off'}`;
+      else b.setAttribute('aria-label', `Recruiter view: ${on ? 'on' : 'off'}`);
+    });
+  };
+  const toggleMode = (on = !isRecruiter()) => {
+    setRecruiter(on);
+    toast(on ? 'recruiter view on. the short version is up top. vesper will behave.' : 'recruiter view off. chaos restored.');
+    if (on && document.getElementById('tldr')) scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  document.querySelectorAll('[data-recruiter-toggle]').forEach((b) => b.addEventListener('click', () => toggleMode()));
+  document.querySelector('[data-recruiter-exit]')?.addEventListener('click', () => toggleMode(false));
+  document.addEventListener(MODE_EVENT, syncMode);
+  syncMode();
 
   const onScroll = () => header.toggleAttribute('data-scrolled', scrollY > 8);
   onScroll();

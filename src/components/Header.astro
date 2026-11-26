@@ -25,7 +25,7 @@ const groups = [
 ---
 
 <header class="site-header">
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <span class="mark mono" aria-hidden="true">{site.monogram}</span>
       <span>{site.name}</span>
@@ -43,6 +43,15 @@ const groups = [
     </nav>
 
     <div class="actions">
+      <!-- Vesper's lurk switch (wired + shown by the companion, src/components/companion/tomb.ts) -->
+      <button type="button" class="ghost" data-vesper-toggle hidden aria-pressed="false" aria-label="Let Vesper out">
+        <Icon name="lucide:ghost" aria-hidden="true" />
+        <span class="ghost-dot" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="ghost rv-toggle" data-recruiter-toggle aria-pressed="false" aria-label="Recruiter view: off" title="Recruiter view: the short version">
+        <Icon name="lucide:briefcase" aria-hidden="true" />
+        <span class="ghost-dot" aria-hidden="true"></span>
+      </button>
       <button type="button" class="jump" data-jump aria-label="Jump to a section or page (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">
         <Icon name="lucide:terminal" aria-hidden="true" />
         <kbd>Ctrl K</kbd>
@@ -65,6 +74,7 @@ const groups = [
             ))
           }
           {hasWriteups && <a href="/writeups">Writeups</a>}
+          <button type="button" class="panel-toggle mono" data-recruiter-toggle aria-pressed="false">recruiter view: off</button>
         </nav>
       </details>
     </div>
@@ -88,6 +98,7 @@ const groups = [
     <li data-cmd="cat resume.pdf" data-hint="download the résumé" data-keywords="cv resume download" data-href={site.resume} data-download></li>
     <li data-cmd="man how-did-i-know" data-hint="every intro line, the API, how to block it" data-keywords="privacy tracking fingerprint how" data-href="/how-did-i-know"></li>
     {onHome && <li data-cmd="./intro --replay" data-hint="watch the intro again" data-keywords="replay intro again restart scan" data-action="replay" />}
+    <li data-cmd="./recruiter-view" data-hint="the short version, for people hiring" data-keywords="recruiter hr hiring short tldr summary calm" data-action="recruiter"></li>
     <li data-cmd="ask vesper" data-hint="the keeper answers questions" data-keywords="help chat tomb v3sper keeper" data-action="vesper"></li>
     <li data-cmd="ls ~/.secrets" data-hint="easter eggs you've found" data-keywords="secrets easter eggs achievements" data-action="secrets"></li>
     <li data-cmd={`mail ${site.email}`} data-hint="write to him" data-keywords="email contact hire" data-href={`mailto:${site.email}`}></li>
@@ -95,26 +106,99 @@ const groups = [
 </header>
 
 <style>
+  /* a floating glass bar: see-through, blurred, a hairline edge; a touch more solid once you scroll */
   .site-header {
     position: sticky;
-    top: 0;
+    top: 10px;
     z-index: 20;
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.2s;
-  }
-
-  .site-header[data-scrolled] {
-    border-bottom-color: var(--line-soft);
+    margin-top: 10px;
+    /* the bar's 14px inner padding sits in the gutter, so its contents line up with the page text */
+    padding-inline: max(calc(var(--gutter) - 14px), 8px);
+    pointer-events: none;
   }
 
   .bar {
     display: flex;
     align-items: center;
     gap: var(--s-5);
+    max-width: calc(var(--content) + 28px);
     height: var(--header-h);
+    margin-inline: auto;
+    padding-inline: 14px;
+    background: rgb(10 12 24 / 0.38);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgb(185 204 255 / 0.08);
+    border-radius: 14px;
+    pointer-events: auto;
+    transition:
+      background 0.3s,
+      border-color 0.3s;
+  }
+
+  .site-header[data-scrolled] .bar {
+    background: rgb(10 12 24 / 0.62);
+    border-color: rgb(185 204 255 / 0.12);
+  }
+
+  /* Vesper's switch: a ghost, lit while he's out lurking */
+  .ghost {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.15s var(--ease);
+  }
+
+  .ghost[hidden] {
+    display: none;
+  }
+
+  .ghost [data-icon] {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .ghost:hover [data-icon] {
+    transform: translateY(-2px) rotate(-8deg);
+  }
+
+  .ghost[aria-pressed='true'] {
+    color: var(--path-hover);
+    border-color: var(--path);
+  }
+
+  .ghost-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--prompt);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .ghost[aria-pressed='true'] .ghost-dot {
+    opacity: 1;
+  }
+
+  .ghost:hover {
+    color: var(--path-hover);
+    border-color: var(--path);
+    background: var(--hover-fill);
   }
 
   .brand {
@@ -250,7 +334,7 @@ const groups = [
     height: 15px;
   }
 
-  :is(.links a, .panel a, .resume, .brand, summary, .jump):focus-visible {
+  :is(.links a, .panel a, .resume, .brand, summary, .jump, .ghost):focus-visible {
     outline: 2px solid var(--path);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
@@ -314,8 +398,28 @@ const groups = [
     background: var(--hover-fill);
   }
 
+  .panel-toggle {
+    margin-top: var(--s-1);
+    padding: 10px 12px;
+    font-size: var(--fs-small);
+    text-align: left;
+    color: var(--text-2);
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--line-soft);
+    cursor: pointer;
+  }
+
+  .panel-toggle[aria-pressed='true'] {
+    color: var(--path-hover);
+  }
+
   @media (max-width: 760px) {
     .links {
+      display: none;
+    }
+
+    .rv-toggle {
       display: none;
     }
 
@@ -336,5 +440,39 @@ const groups = [
     .brand > span:last-child {
       display: none;
     }
+  }
+
+  /* hover: links get a faint underline (the current group a solid one); buttons have small icon motions */
+  .links a:hover::after {
+    transform: scaleX(0.5);
+    opacity: 0.6;
+  }
+
+  .links a[aria-current]:hover::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .resume [data-icon],
+  .jump [data-icon] {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .resume:hover [data-icon] {
+    transform: translateY(2px);
+  }
+
+  .jump:hover [data-icon] {
+    transform: translateX(2px);
+  }
+
+  .brand .mark {
+    transition:
+      border-color 0.15s,
+      transform 0.3s var(--ease);
+  }
+
+  .brand:hover .mark {
+    transform: rotate(-8deg);
   }
 </style>

@@ -28,6 +28,10 @@ export function boot(): void {
       const res = await play(store, visit, referrer);
       goto = res.goto;
       setGreeting(res.name ? `hi, ${res.name}` : 'hi, there');
+      if (res.recruiter) {
+        const { setRecruiter } = await import('../../lib/mode');
+        setRecruiter(true);
+      }
     } catch (e) {
       console.error(e);
       html.classList.remove('intro-pending', 'intro-on');
@@ -44,8 +48,9 @@ export function boot(): void {
     replay.addEventListener('click', () => void start());
   }
 
-  if (store.seen()) {
-    setGreeting(returningGreeting(store.name(), visit));
+  if (store.seen() || html.dataset.mode === 'recruiter') {
+    // recruiter view skips the intro; someone new arriving that way hasn't been here before
+    setGreeting(store.seen() ? returningGreeting(store.name(), visit) : 'hi, there');
     html.classList.remove('intro-pending');
   } else {
     void start();

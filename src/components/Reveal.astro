@@ -9,9 +9,9 @@
 
 <script>
   const TARGETS = [
-    'main > section:not(.hero) > h2',
-    'main > section:not(.hero) > :is(ul, ol) > li',
-    'main > section:not(.hero) > div > *',
+    'main > section:not(.hero, .rbrief) > h2',
+    'main > section:not(.hero, .rbrief) > :is(ul, ol) > li',
+    'main > section:not(.hero, .rbrief) > div > *',
     '.site-footer > *',
   ].join(',');
 

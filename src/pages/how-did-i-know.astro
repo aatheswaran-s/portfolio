@@ -190,4 +190,26 @@ const groups: { id: string; command: string; title: string; rows: Disclosure[] }
       padding-inline: 0;
     }
   }
+
+  .row {
+    transition: background 0.2s;
+  }
+
+  .row > * {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .row:hover {
+    background: var(--row-hover);
+  }
+
+  .row:hover > * {
+    transform: translateX(6px);
+  }
+
+  @media (max-width: 760px) {
+    .row:hover > * {
+      transform: none;
+    }
+  }
 </style>

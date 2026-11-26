@@ -182,11 +182,12 @@ export const EXCUSES: readonly Beat[] = [
 
 export const TOGGLE_BEAT: Beat = {
   // Lurking comes back every visit (owner, 2026-11-27); the switch in the tomb turns it off for good.
-  text: "if you miss me, i'm in the tomb, bottom-right. click it or type v3sper. sick of me lurking? the switch is in there.",
+  text: "if you miss me: i'm in the tomb, bottom-right. the ghost up top lets me out again.",
   expr: 'smirk',
 };
 
 export const GO_HOME_BEAT: Beat = { text: "i'll be back. i always am.", expr: 'smirk' };
+export const FREED_BEAT: Beat = { text: 'free at last. miss me?', expr: 'laugh' };
 
 export function pick<T>(list: readonly T[], random: () => number = Math.random): T {
   return list[Math.floor(random() * list.length)]!;

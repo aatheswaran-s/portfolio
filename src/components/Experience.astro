@@ -8,6 +8,8 @@ interface Row {
   org: string;
   period: string;
   summary: string;
+  /** What kind of entry this is (internship, club, degree): the label on the git-log graph. */
+  tag?: string;
 }
 interface Props {
   id?: string;
@@ -17,6 +19,7 @@ interface Props {
   anchor?: string;
 }
 const { id = 'exp-label', command = 'cat ./experience', items = experience, anchor = 'experience' } = Astro.props;
+
 ---
 
 <section id={anchor} aria-labelledby={id}>
@@ -24,8 +27,14 @@ const { id = 'exp-label', command = 'cat ./experience', items = experience, anch
   <ul class="rows" role="list">
     {
       items.map((e) => (
-        <li class="row">
-          <span class="meta mono">{e.period}</span>
+        <li class:list={['row', { head: /now/i.test(e.period) }]}>
+          <span class="meta mono">
+            <span class="commit">
+              {e.tag}
+              {/now/i.test(e.period) && <span class="headref">(ongoing)</span>}
+            </span>
+            {e.period}
+          </span>
           <h3>
             {e.role} <span class="org">· {e.org}</span>
           </h3>
@@ -44,18 +53,71 @@ const { id = 'exp-label', command = 'cat ./experience', items = experience, anch
   }
 
   .row {
+    position: relative;
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr) 20px;
     gap: var(--s-5);
     align-items: baseline;
-    padding: var(--s-5) var(--s-3);
+    padding: var(--s-5) var(--s-3) var(--s-5) 44px;
     border-top: 1px solid var(--line);
   }
 
+  /* git log --graph: one branch line down the rows, a commit dot per row */
+  .row::before {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .row:first-child::before {
+    top: calc(var(--s-5) + 0.6em);
+  }
+
+  .row:last-child::before {
+    bottom: calc(100% - var(--s-5) - 0.6em);
+  }
+
+  .row:only-child::before {
+    display: none;
+  }
+
+  .row::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: calc(var(--s-5) + 0.2em);
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--path);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .row.head::after {
+    background: var(--prompt);
+    border-color: var(--prompt);
+  }
+
   .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     font-size: var(--fs-meta);
     color: var(--muted);
     white-space: nowrap;
+  }
+
+  .commit {
+    color: var(--string);
+  }
+
+  .headref {
+    margin-left: 6px;
+    color: var(--prompt);
   }
 
   h3 {
@@ -78,6 +140,39 @@ const { id = 'exp-label', command = 'cat ./experience', items = experience, anch
     .row {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-2);
+    }
+  }
+
+  /* hover: the row lights up and slides like the case files; its commit dot lights up */
+  .row > * {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .row:hover {
+    background: var(--row-hover);
+  }
+
+  .row:hover > * {
+    transform: translateX(8px);
+  }
+
+  .row::after {
+    transition:
+      background 0.2s,
+      scale 0.25s var(--ease);
+  }
+
+  .row:hover::after {
+    scale: 1.25;
+  }
+
+  .row:not(.head):hover::after {
+    background: var(--path);
+  }
+
+  @media (max-width: 760px) {
+    .row:hover > * {
+      transform: none;
     }
   }
 </style>

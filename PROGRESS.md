@@ -8,7 +8,7 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 1. Foundation + static homepage | **done** | Opus 5.5 | planning chat |
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
 | 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
-| 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done, waiting for owner test** | Opus 5.5 | phase-4 chat |
+| 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
 | 5. Case pages, SEO, security headers, deploy | not started | Sonnet 5.5 | new chat |
 
 Switch models with `/model` before sending the start prompt.
@@ -36,7 +36,7 @@ Switch models with `/model` before sending the start prompt.
 - Experience (AGH = Aptitude Guru Hem, plus CodeKrafters), Credly URL and case stacks filled from the owner's résumé.
 - Hero has an ID-card photo slot showing an "AS" monogram. Owner will add a photo later at `src/assets/portrait.jpg`; it's picked up automatically.
 - `public/resume.pdf` added by the owner. It includes the phone number; owner was told it will be public.
-- TrustVox summary, stack and setup section rewritten from its README (reward points, three roles, RLS, Groq). Note: the README says **Groq**, the résumé says "Grok API"; the site uses Groq.
+- TrustVox summary, stack and setup section rewritten from its README (reward points, three roles, RLS, Grok API). The owner confirmed it is **Grok** (xAI), as on the résumé, not Groq.
 - Achievements are stored in `src/data/site.ts` (`achievements`); the homepage row is built in Phase 2.
 - Domain in `astro.config.mjs` is a placeholder (`aatheswaran.dev`).
 - Build prints a harmless "writeups collection is empty" warning until the first writeup exists.
@@ -97,7 +97,7 @@ Switch models with `/model` before sending the start prompt.
 - Achievements row updated: "270-day streak" → "295-day best streak" (TryHackMe's number; current streak is 0, so never call it current).
 - Badge images are optimised by Astro to WebP (~89 KB total) and lazy-loaded.
 - Raw TryHackMe page saves live in `src/assets/badges/thm/`, which is **git-ignored** (logged-in pages may contain account data). Refresh: save the pages again, ask Claude to "refresh THM".
-- Featured badge picks are a default (rarest + blue team); change `featured` in `src/data/tryhackme.ts`.
+- Featured badges are hand-ranked (Phase 4, owner: "hard to get, or cool as hell"): `featuredOrder` in `src/data/tryhackme.ts`, hardest first, with a one-line reason each. Easy single-room badges stay in "all 37 badges".
 
 **Not done / known issues:**
 - `continue ↵` appears after the verdict, but the live terminal (§5 easter eggs + "ask Vesper", §9) is Phase 4.
@@ -180,11 +180,27 @@ Switch models with `/model` before sending the start prompt.
 
 **Round 5:** "replay intro" moved from the footer to the hero, next to the greeting the intro writes (and `./intro --replay` in the jump bar). Full regression run in headless Chrome before the commit: first visit → live terminal → continue, replay from the hero (Vesper drawn), returning greeting + visit count, jump bar, tomb, every page, phone layout. 17/17 pass, 222 unit tests pass.
 
+**Round 6 (UI flair, owner picked from the suggestions; photo comes later):**
+- Featured TryHackMe badges hand-ranked, hardest first (`featuredOrder`).
+- `src/components/flair.ts`: section labels type themselves out; achievements + TryHackMe figures count to their value (rankings count *down*: Top 100% → Top 1%, 100th → 7th; parsing in `src/lib/count.ts`, tested); featured badges tilt toward the cursor with a "what it was for" tooltip; a copy button next to the email. All of it waits for the scroll reveal's `.in` and is skipped under reduced motion.
+- Activity calendar: every day has a hover title (date + active / rest day). A "longest run" highlight was tried and dropped: the 2026 calendar's longest unbroken run (21 days) contradicts TryHackMe's own 295-day streak, which counts differently.
+- Experience + education read like `git log --graph`: branch line, commit dots, and a label per row saying what it is (`internship`, `club (ongoing)`, `degree`; the `tag` field in `site.ts`). Fake commit hashes were tried first and dropped: they meant nothing to visitors.
+- Case rows: the stack slides in under the summary on hover / focus (always shown on touch screens).
+- Contact: `$ mail -s "let's talk" aatheswaran` line (mailto with subject).
+- 226 tests. Checked in headless Chrome at 1600 and 390 wide (no horizontal scroll), reduced motion.
+
+**Round 7 (owner feedback):** glass header bar; ghost button = the one Vesper switch (header + chat footer, "go home" ⇄ "free vesper"); hover + press animations on every row, cell, button and link; "open to work" without "mid-2027"; TrustVox says Grok API. Schooling: the résumé has no school section, so it's waiting on the owner's details.
+
+**Round 8:** intro audited against the brief §5 (all present or changed on purpose; Android phone-model line noted as a deferred upgrade, DECISIONS §13). Fixed the 18s nudge's battery claim. Added Class 12 (Edustar International School, Feb 2023, 74%) to education.
+
+**Round 9: recruiter view** (DECISIONS §13): briefcase toggle + phone menu item + `?r=1` + the intro's recruiter door; TL;DR panel (`src/components/RecruiterBrief.astro`); Vesper behaves and goes home; flourishes off. Inline head script updated (applies the mode before paint). 16/16 browser checks (new visitor with `?r=1`, remembered on the next visit, exit, turning it on while he lurks, intro door, header fit at 1024/860/780). 227 tests.
+
 **What to test in a real browser:**
 1. Fresh visit (`localStorage.clear()` in DevTools): play the intro, then type commands in the live terminal (`help`, `nmap`, `vim` then `:q`, `rm -rf /`, `sudo hire-me`, `projects`).
 2. On the homepage: watch him point as sections reveal, try `v3sper`, the chips and some free text, and the lurking switch.
 3. On a phone (`npm run dev -- --host`): the bottom-left peek, the tomb and the chat.
 4. Wait 2.5 minutes for the exit. Or, to skip ahead, run `sessionStorage.setItem('aat_lurk_ms','140000')` and reload.
+5. Recruiter view: open `/?r=1` in a private window (no intro, TL;DR on top), then the briefcase in the header to switch it off and on.
 
 **Not done / known issues:**
 - **Inline script (for Phase 5):** `Reveal.astro`'s script gets inlined by Astro (it's small), so `index.html` has a second inline `<script type="module">` besides the hashed no-flash one. It came from the `homepage-education` merge, not Phase 4. Fix in Phase 5 with `vite.build.assetsInlineLimit: 0` (which also fixes the inlined fonts noted in Phase 2), or hash it too.

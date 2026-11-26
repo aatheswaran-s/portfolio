@@ -18,7 +18,7 @@ export const site = {
   resume: '/resume.pdf',
   /** Drop a photo at src/assets/portrait.(jpg|png|webp) and it replaces the monogram automatically. */
   monogram: 'AS',
-  status: 'open to work, mid-2027',
+  status: 'open to work',
   certifications: ['CompTIA Security+', 'Google Cloud ACE'],
   signoff: 'May The Skills Be With You',
 } as const;
@@ -40,6 +40,8 @@ export const socials: Social[] = [
 export const experience = [
   {
     role: 'Security Analyst Intern',
+    /** Shown on the git-log graph next to the dot. */
+    tag: 'internship',
     org: 'Aptitude Guru Hem',
     period: 'Apr – May 2026',
     summary:
@@ -47,6 +49,7 @@ export const experience = [
   },
   {
     role: 'Cybersecurity Member',
+    tag: 'club',
     org: 'CodeKrafters, SRM Ramapuram',
     period: 'Jul 2024 – now',
     summary: 'Runs hands-on sessions for club members and mentors juniors on security tooling, CTF workflows and fundamentals.',
@@ -57,9 +60,18 @@ export const experience = [
 export const education = [
   {
     role: 'B.Tech, Computer Science and Engineering',
+    tag: 'degree',
     org: 'SRMIST Ramapuram',
     period: '2023 – 2027',
     summary: 'CGPA 9.32 / 10. Final year, graduating mid-2027.',
+  },
+  {
+    // From the owner's LinkedIn (pasted 2026-11-27). 10th left out on purpose.
+    role: 'Class 12 (+2), Computer Science',
+    tag: 'school',
+    org: 'Edustar International School',
+    period: 'Feb 2023',
+    summary: 'Grade 74%. Cricket, football and guitar on the side.',
   },
 ];
 

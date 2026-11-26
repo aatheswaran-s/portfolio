@@ -104,7 +104,7 @@ export interface Ctx {
 }
 
 /** `goto`: an answer in the live terminal that should take them somewhere once the intro closes. */
-export type Outcome = { kind: 'done' | 'fast'; name: string; goto?: Target | null };
+export type Outcome = { kind: 'done' | 'fast'; name: string; goto?: Target | null; recruiter?: boolean };
 
 /** Resolve from DOM events; rejects with Aborted on skip and removes every listener either way. */
 function waitFor<T>(seq: Sequencer, setup: (done: (v: T) => void, signal: AbortSignal) => void): Promise<T> {
@@ -427,7 +427,7 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
       signal.addEventListener('abort', () => clearTimeout(t));
     };
     nudge(8000, "don't trust me? fill it.", 'sus');
-    nudge(18000, "still nothing? i already know your battery level. a name won't hurt.", 'smirk');
+    nudge(18000, "still nothing? it's one word. a name won't hurt.", 'smirk');
   });
 
   ui.dossier.point('Name', false);
@@ -685,8 +685,8 @@ async function verdict(ctx: Ctx): Promise<Target | null> {
 
 export async function runFlow(ctx: Ctx): Promise<Outcome> {
   const choice = await landing(ctx);
-  if (choice === 2) return recruiter(ctx);
-  if ((await nameScreen(ctx)) === 'recruiter') return recruiter(ctx);
+  if (choice === 2) return { ...(await recruiter(ctx)), recruiter: true };
+  if ((await nameScreen(ctx)) === 'recruiter') return { ...(await recruiter(ctx)), recruiter: true };
   await reveal(ctx);
   await actThree(ctx);
   if (ctx.refused) await lastChanceForName(ctx);
