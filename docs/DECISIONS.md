@@ -137,3 +137,16 @@ All output uses `textContent`. Up arrow recalls history.
 | fixes | Small bugs, copy tweaks | Sonnet 5.5, or Haiku 5.5 for one-line text edits |
 
 **Proposed, not yet confirmed by the owner:** a `/how-did-i-know` page (each reveal line, the API behind it, how to block it), `/detections` (Sigma/Wazuh rules + ATT&CK heatmap), `/colophon`, `/lab`, `/now`, an HTML `/resume` with print styles.
+
+---
+
+## 8. Homepage additions (Phase 2)
+
+**Achievements row**, between the status row and the case files. Data is in `src/data/site.ts` → `achievements` (from the résumé):
+- Top 1%: TryHackMe worldwide (270-day streak)
+- IEEE: paper accepted at ICRETM (published Feb 2027)
+- 9.32: CGPA, B.Tech CSE, SRMIST
+- 7th: ShellSmash CTF
+- Most liked: Defy 2025 hackathon (Devfolio)
+
+Style: a single horizontal band of figures, not cards. Each item has a large figure (Familjen Grotesk 600, tight tracking), a label under it in `--text-2`, and an optional detail in mono `--muted`. Thin `--line` dividers between items. It wraps to two columns on a phone. Section label: `$ cat ./achievements`. Plain HTML, no JS.

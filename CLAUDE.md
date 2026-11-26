@@ -11,6 +11,7 @@ Personal portfolio for a final-year CSE student focused on blue-team / defensive
 - One phase per chat. At the end of a phase: update PROGRESS.md (done / not done / known issues), and remind the owner which model the next phase should use.
 - Stop after each phase so the owner can test in a real browser before moving on.
 - Don't build things marked as upgrades or "proposed, not confirmed" unless asked.
+- Git: `main` holds finished phases. Each phase works on its own branch (`phase-2`, `phase-3`, …), created from `main`. Commit when the owner asks; merge into `main` only after the owner has tested the phase and says it's good.
 
 ## Stack
 - Astro 7 + TypeScript (strict), static output, deployed on Vercel.

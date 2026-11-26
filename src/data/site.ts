@@ -52,3 +52,12 @@ export const experience = [
     summary: 'Runs hands-on sessions for club members and mentors juniors on security tooling, CTF workflows and fundamentals.',
   },
 ];
+
+/** From the résumé. The homepage achievements row (Phase 2) renders these. */
+export const achievements = [
+  { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '270-day streak' },
+  { figure: 'IEEE', label: 'Paper accepted at ICRETM', detail: 'Published Feb 2027' },
+  { figure: '9.32', label: 'CGPA', detail: 'B.Tech CSE, SRMIST' },
+  { figure: '7th', label: 'ShellSmash CTF', detail: '' },
+  { figure: 'Most liked', label: 'Defy 2025 hackathon', detail: 'Devfolio community vote' },
+];

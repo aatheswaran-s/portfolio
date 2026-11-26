@@ -35,9 +35,9 @@ Switch models with `/model` before sending the start prompt.
 - Contact email is set in `src/data/site.ts`. The footer sign-off is title case at the owner's request (an exception to the sentence-case rule).
 - Experience (AGH = Aptitude Guru Hem, plus CodeKrafters), Credly URL and case stacks filled from the owner's résumé.
 - Hero has an ID-card photo slot showing an "AS" monogram. Owner will add a photo later at `src/assets/portrait.jpg`; it's picked up automatically.
-- Owner to supply: `public/resume.pdf` (consider a version without the phone number, since it'll be public).
-- Open question: TrustVox homepage summary says "rewards reviewers in TVX tokens", the résumé says "flags inauthentic submissions + Postgres RLS". Owner to pick one.
-- Not on the site yet (worth adding later): TryHackMe top 1%, IEEE-indexed paper (ICRETM, Feb 2027), ShellSmash CTF 7th, Defy 2025 most-liked project, CGPA 9.32.
+- `public/resume.pdf` added by the owner. It includes the phone number; owner was told it will be public.
+- TrustVox summary, stack and setup section rewritten from its README (reward points, three roles, RLS, Groq). Note: the README says **Groq**, the résumé says "Grok API"; the site uses Groq.
+- Achievements are stored in `src/data/site.ts` (`achievements`); the homepage row is built in Phase 2.
 - Domain in `astro.config.mjs` is a placeholder (`aatheswaran.dev`).
 - Build prints a harmless "writeups collection is empty" warning until the first writeup exists.
 - `[data-greeting-name]` and the hidden `replay intro` button are hooks for Phase 2.
@@ -47,7 +47,7 @@ Switch models with `/model` before sending the start prompt.
 ## Phase 2: Intro engine + readable reveal
 
 **Start prompt (paste into a new chat on Opus 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 2. Build the intro engine and readable reveal exactly as DECISIONS.md §3–4 describe, using a simple placeholder keeper (Phase 3 replaces it). Write unit tests for every probe. When done, run the dev server, tell me what to test, and update PROGRESS.md.
+> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 2 on the `phase-2` branch (already created). Build the intro engine and readable reveal exactly as DECISIONS.md §3–4 describe, using a simple placeholder keeper (Phase 3 replaces it). Write unit tests for every probe. Also add the homepage achievements row from DECISIONS.md §8. When done, run the dev server, tell me what to test, and update PROGRESS.md.
 
 ## Phase 3: Keeper character
 
