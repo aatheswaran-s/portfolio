@@ -6,14 +6,14 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | Phase | Status | Model | Chat |
 |---|---|---|---|
 | 1. Foundation + static homepage | **done** | Opus 5.5 | planning chat |
-| 2. Intro engine + readable reveal | not started | Opus 5.5 | new chat |
+| 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
 | 3. Keeper character | not started | Opus 5.5 | new chat |
-| 4. Live terminal, companion, extras | not started | Sonnet 5.5 | new chat |
+| 4. Live terminal, Vesper lurking + tomb chatbot, extras | not started | **Opus 5.5** (was Sonnet: comedy writing + behaviour got bigger) | new chat |
 | 5. Case pages, SEO, security headers, deploy | not started | Sonnet 5.5 | new chat |
 
 Switch models with `/model` before sending the start prompt.
 
-**Combining:** Phases 2 and 3 are heavy, so keep them in separate chats. Phases 4 and 5 are lighter and can share one Sonnet chat (run 4, test, then 5). Small fixes for a phase go in that phase's chat, not a new one.
+**Combining:** Phases 2, 3 and 4 are heavy, so keep each in its own chat. Phase 5 runs on its own in a Sonnet chat. Small fixes for a phase go in that phase's chat, not a new one.
 
 ---
 
@@ -49,15 +49,72 @@ Switch models with `/model` before sending the start prompt.
 **Start prompt (paste into a new chat on Opus 5.5):**
 > Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 2 on the `phase-2` branch (already created). Build the intro engine and readable reveal exactly as DECISIONS.md §3–4 describe, using a simple placeholder keeper (Phase 3 replaces it). Write unit tests for every probe. Also add the homepage achievements row from DECISIONS.md §8. When done, run the dev server, tell me what to test, and update PROGRESS.md.
 
+**Done (2026-11-26, branch `phase-2`, not committed yet):**
+- **Probes** (`src/lib/probes/`), pure and injectable, each returns `null` rather than guess: `os` (UA + iPad fix + Win 10/11 via client hints; plain `Windows` on Firefox/Safari), `gpu` (WebGL high-performance + WebGPU vendor/arch; hybrid `Intel Iris Xe + NVIDIA (lovelace)`; software rendering flagged; Firefox's "or similar" strings rejected), `battery` (100% + charging skipped), `hardware` (threads skipped on WebKit; memory as "at least N GB"), `browser` (Chrome only when the brand says "Google Chrome"), `time`, `referrer`, `behaviour` (pointer, decision time, hesitation, name typing incl. autofill/paste/backspace/stare, tab-away tracker), `visits`, `privacy` (GPC, webdriver), `injection`.
+- **Roasts** (`src/lib/roasts.ts`): every probe → terminal command + output, dossier rows, optional keeper line. Copy from DECISIONS §4. Wazuh alerts (100420 visitor, 31106 injection).
+- **Sequencer** (`src/lib/sequencer.ts`): all timing in one place: ×4 fast-forward on click, instant typing under reduced motion, abort on skip / Esc, tab completion.
+- **Storage** (`src/lib/storage.ts`): seen flag, cleaned name, visit count (once per tab session), last visit, owner flag. Works with storage blocked.
+- **Intro** (`src/components/intro/`): landing (keys 1/2 scoped to the screen, keeper smirks/sus on hover), fast lane (~1.9s to the button), name screen (redacted `Name ▒▒▒▒` in the subject file, easter eggs, `recruiter` → fast lane, injection alert), reveal with keeper + bubble | terminal | subject file, act 1 device, act 2 behaviour, alert, act 3 (`y`/`n`, reflex test with one retry, typing test, paste roasted), verdict, `continue ↵`, glitch into the homepage. Greeting `hi, <name>` / `welcome back, <name>` / `hi, there`; `replay intro` in the footer works.
+- **No-flash:** one static inline script in `index.astro` (head slot added to `Base.astro`) adds `js` + `intro-pending` before first paint; a 4s fallback unhides the page if the module never loads. The overlay itself is only ever created by JS.
+- **Placeholder keeper** (`src/components/keeper/`): simple SVG in a `<template>`, controlled through `data-expr` / `data-talking` / `data-eyes`. That attribute contract is documented at the top of `Keeper.astro`; Phase 3 should keep it. Eyes and the `observing` dot share the `observe-pulse` keyframes and are re-synced on mount.
+- **Achievements band** (`src/components/Achievements.astro`) between the hero and case files: 5 across, 3 at ≤980px, 2 on phones.
+- **Tests:** Vitest added (`npm test`). 146 tests, every probe covered plus firstName, storage, sequencer, roasts. `astro check` 0 errors, build passes.
+- Intro JS: 14.7 KB gzipped (target ~15 KB). Only one executable inline script in `dist/`.
+- Verified end to end in headless Chrome (desktop 1440 + phone 375): full scan, recruiter via `2`, `recruiter` as a name, `<script>` as a name, skip, return visit, JS off. No console errors.
+
+**Decisions made in this phase (small, worth knowing):**
+- `firstName` now drops whole tags first, so `<script>` → empty → `visitor` (the brief's acceptance check). Before, it came out as "Script".
+- `Asia/Calcutta` (what Chrome reports for India) counts as home, so Indian visitors don't get "hello from chennai".
+- Invented short keeper lines where DECISIONS had none: name screen prompt, act 1 opener, after the alert, reflex/typing results, early click, give up. All in `flow.ts` / `roasts.ts`, easy to edit.
+- Comments under commands are left out: the keeper says the roast (DECISIONS §3 allows this).
+- iPadOS, ChromeOS, Samsung Internet and Windows-older-than-10 print but get no roast (no copy for them yet).
+- The 8-command cap from the brief doesn't apply; the three acts replace it.
+
+**Round 2 (same day, after the owner's first test, DECISIONS §9):**
+- Keeper named **Vesper** (name tag on his bubble).
+- Much faster: name → act 3 in ~22s (was ~60s). Recruiter short version ~6s.
+- Programme announced first (`1. your machine · 2. how you behaved · 3. a little test`), act shown in the terminal bar.
+- Act 1 is one `neofetch --off` block with the whole config; Vesper voices only the 2 juiciest lines (weighted).
+- Act 2 trimmed: dropped "clicked with", normal decision time, "first login". Name typing now includes speed (WPM only for 5+ letters).
+- Typing test (`aatheswaran is hired`) removed. Act 3 is only the optional reflex test.
+- Tab switch is called out live the moment they come back ("you skipped me? mid-sentence? disrespectful."), escalating on repeats, and logged in act 2.
+- Name refusal: nudges at 8s/18s pointing at the Name row, empty Enter → "fine. keep your secrets.", last chance before the verdict ("…don't you.").
+- Entrance: Vesper cuts in front of the options ("wait. where do you think you're going?").
+- Recruiters: Vesper gets nervous, offers "play the 20-second version" or "just show me the work".
+- Returning visitors: greeting shows when they were last here (`welcome back, Sam. last here yesterday, 11:40 pm.`).
+- Lazy loading: returning visitors download 2.8 KB gz of JS; the intro (14.6 KB gz) loads only when it plays.
+- Placeholder poses via `data-pose` (away/idle/block/point/peek/lean/hide). Phase 3 draws them properly.
+- 153 tests, `astro check` clean, build passes, headless Chrome run of every path with no console errors.
+
+- `edge://gpu` check: the owner's Edge really runs on Microsoft Basic Render Driver (WebGL software only). Detection was correct.
+
+**Round 3 (2026-11-27): certifications + TryHackMe (DECISIONS §11):**
+- `src/data/credentials.ts`: all 11 Credly badges from the public Credly JSON; images in `src/assets/badges/credly/`.
+- `src/data/tryhackme.ts`: snapshot from the owner's saved TryHackMe pages: Top 1%, Diamond league, 295-day best streak, 37/139 badges, 1,524 events, 3 paths, the 2026 activity calendar, and all 37 badges with rarity. Images in `src/assets/badges/tryhackme/`.
+- Homepage order: hero → achievements → **certifications** → case files → **TryHackMe** → experience.
+- Certifications: Security+ and ACE as full rows (badge, what it proves, valid until, verify on Credly), the other 9 Credly badges as a compact strip.
+- TryHackMe card: 6 stats, activity calendar (pure CSS grid, no inline styles), 12 featured badges rarest first, "all 37 badges" in a `<details>`. No JS.
+- Achievements row updated: "270-day streak" → "295-day best streak" (TryHackMe's number; current streak is 0, so never call it current).
+- Badge images are optimised by Astro to WebP (~89 KB total) and lazy-loaded.
+- Raw TryHackMe page saves live in `src/assets/badges/thm/`, which is **git-ignored** (logged-in pages may contain account data). Refresh: save the pages again, ask Claude to "refresh THM".
+- Featured badge picks are a default (rarest + blue team); change `featured` in `src/data/tryhackme.ts`.
+
+**Not done / known issues:**
+- `continue ↵` appears after the verdict, but the live terminal (§5 easter eggs + "ask Vesper", §9) is Phase 4.
+- Fonts: Vite inlines a few small font files as `data:` URIs in the CSS (from Phase 1). Phase 5's CSP needs `font-src 'self' data:`, or set `vite.build.assetsInlineLimit: 0`.
+- CSP hash for the inline script and the CI check for other inline scripts are Phase 5.
+- Run tests from PowerShell or `E:\PORTFOLIO`. From Git Bash with a lowercase `/e/` path, Vitest loads twice and every file fails with "reading 'config'".
+- The reflex delay uses `Math.random`; that's fine, it isn't about the visitor.
+
 ## Phase 3: Keeper character
 
 **Start prompt (Opus 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 3: the keeper character from DECISIONS.md §2. Build it as a reusable component with the expressions and talking jaw, replace the Phase 2 placeholder, run the dev server, and update PROGRESS.md.
+> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 3: Vesper, the keeper character from DECISIONS.md §2 and §9. Build him as a layered SVG with skeleton eyes that track, a mouth that moves properly, hands, and every pose and expression in the `Keeper.astro` contract (data-expr / data-pose / data-eyes / data-talking). Replace the Phase 2 placeholder, keep him light (one inline SVG, CSS only, ~6–10 KB gz), run the dev server, and update PROGRESS.md.
 
-## Phase 4: Live terminal, companion, extras
+## Phase 4: Live terminal, Vesper lurking + tomb chatbot, extras
 
-**Start prompt (Sonnet 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 4: the live terminal easter eggs (§5), the homepage companion (§6), and the brief's §9 extras (toasts, console message, idle title, 404). Run the dev server and update PROGRESS.md.
+**Start prompt (Opus 5.5):**
+> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 4: the live terminal easter eggs (§5), Vesper's lurking mode and the tomb help-chatbot with `v3sper`, suggested-question chips, section pointers and the lurk toggle (§9, §10; §10 replaces §6), and the brief's §9 extras (toasts, console message, idle title, 404). Draft the 20–30 jokes and the per-section lines for my approval first, then build. Keep it lazy-loaded and light. Run the dev server and update PROGRESS.md.
 
 ## Phase 5: Case pages, SEO, security, deploy
 

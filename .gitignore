@@ -8,3 +8,6 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Raw TryHackMe page saves (may contain account/session data). Only extracted images get committed.
+src/assets/badges/thm/

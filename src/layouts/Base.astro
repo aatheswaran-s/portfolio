@@ -57,6 +57,7 @@ const person = {
     <meta name="twitter:description" content={description} />
 
     <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+    <slot name="head" />
   </head>
   <body>
     <!-- if you're reading this, you're my kind of person. -->

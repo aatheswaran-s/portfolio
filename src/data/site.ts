@@ -55,7 +55,7 @@ export const experience = [
 
 /** From the résumé. The homepage achievements row (Phase 2) renders these. */
 export const achievements = [
-  { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '270-day streak' },
+  { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '295-day best streak' },
   { figure: 'IEEE', label: 'Paper accepted at ICRETM', detail: 'Published Feb 2027' },
   { figure: '9.32', label: 'CGPA', detail: 'B.Tech CSE, SRMIST' },
   { figure: '7th', label: 'ShellSmash CTF', detail: '' },

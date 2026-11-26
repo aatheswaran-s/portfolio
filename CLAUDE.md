@@ -23,6 +23,7 @@ Personal portfolio for a final-year CSE student focused on blue-team / defensive
 - `npm run dev`: dev server at http://localhost:4321 (`npm run dev -- --host` to open it on a phone on the same Wi-Fi)
 - `npm run build` / `npm run preview`
 - `npm run check`: Astro + TypeScript type check
+- `npm test`: Vitest unit tests (`tests/`). Run from PowerShell or `E:\PORTFOLIO`; a lowercase `/e/` path in Git Bash makes Vitest load twice and fail.
 
 ## Layout
 ```

@@ -1,0 +1,49 @@
+/**
+ * Homepage boot (tiny, runs on every visit): counts the visit, sets the greeting, and decides whether the
+ * intro plays. The intro itself (`./play`) is only downloaded when it does.
+ * The inline head script has already added `intro-pending` to <html> if it will, so there's no flash.
+ */
+import { createStore, safeStorage } from '../../lib/storage';
+import { classifyReferrer } from '../../lib/probes/referrer';
+import { returningGreeting } from '../../lib/greeting';
+
+function setGreeting(text: string): void {
+  const el = document.querySelector('[data-greeting-name]');
+  if (el) el.textContent = text;
+}
+
+export function boot(): void {
+  const html = document.documentElement;
+  const store = createStore(safeStorage('local'), safeStorage('session'));
+  const visit = store.recordVisit(Date.now());
+  const referrer = classifyReferrer(document.referrer, location.hostname);
+
+  let running = false;
+  const start = async () => {
+    if (running) return;
+    running = true;
+    try {
+      const { play } = await import('./play');
+      const { name } = await play(store, visit, referrer);
+      setGreeting(name ? `hi, ${name}` : 'hi, there');
+    } catch (e) {
+      console.error(e);
+      html.classList.remove('intro-pending', 'intro-on');
+    } finally {
+      running = false;
+    }
+  };
+
+  const replay = document.querySelector<HTMLButtonElement>('[data-replay-intro]');
+  if (replay) {
+    replay.hidden = false;
+    replay.addEventListener('click', () => void start());
+  }
+
+  if (store.seen()) {
+    setGreeting(returningGreeting(store.name(), visit));
+    html.classList.remove('intro-pending');
+  } else {
+    void start();
+  }
+}

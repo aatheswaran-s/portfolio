@@ -3,7 +3,7 @@
 Everything agreed after the original brief ([portfolio-build-prompt.md](../portfolio-build-prompt.md)).
 Where this file and the brief disagree, **this file wins**. Each phase chat should read this first.
 
-Last updated: 2026-11-26 (planning chat, before Phase 1).
+Last updated: 2026-11-26 (Phase 2 chat: owner feedback after first test, see §9).
 
 ---
 
@@ -150,3 +150,108 @@ All output uses `textContent`. Up arrow recalls history.
 - Most liked: Defy 2025 hackathon (Devfolio)
 
 Style: a single horizontal band of figures, not cards. Each item has a large figure (Familjen Grotesk 600, tight tracking), a label under it in `--text-2`, and an optional detail in mono `--muted`. Thin `--line` dividers between items. It wraps to two columns on a phone. Section label: `$ cat ./achievements`. Plain HTML, no JS.
+
+---
+
+## 9. Owner feedback after testing Phase 2 (v2 of the intro)
+
+Agreed 2026-11-26 after the owner tested the first Phase 2 build. **Where §9 disagrees with §2–6, §9 wins.**
+
+### The keeper is called Vesper
+A soul trapped in this portfolio, bound to guide travellers through Aatheswaran's work. Sarcastic, a bit menacing, never mean. Layers: menacing → funny → nervous (with recruiters). Every line is tagged with a mood that drives pose + eyes.
+
+### Pacing and structure (Phase 2)
+- Much faster: typing ≈3× quicker, short gaps. Whole reveal ≈20s, not ≈60s.
+- The reveal opens by **announcing the programme**, as a numbered list: `1. your machine` · `2. how you behaved` · `3. a little test (optional)`. The current act is shown in the terminal bar.
+- **Act 1 opens with the laptop config in one go:** a `neofetch`-style block (system, graphics, CPU threads, memory, battery, browser, local time). Then Vesper comments on only the 1–2 juiciest facts. No more one command per fact.
+- **Act 2** keeps only things worth a line: came from, hesitated on "recruiter", how the name was typed (now including typing speed), tabbed away, returning visit, GPC, bot. Dropped: "clicked with", normal decision time, "first login".
+- **Typing test removed** (`aatheswaran is hired`). Typing speed comes from the name instead: time taken + backspaces, and WPM only when the name has 5+ letters (shorter is too noisy to be honest).
+- Act 3 is just the reflex test (optional).
+
+### Live reactions (Phase 2 logic, Phase 3 visuals)
+- **Tab switch:** the moment the visitor comes back, Vesper interrupts whatever he was saying: "you skipped me? mid-sentence? disrespectful." It's also logged in act 2.
+- **Name refusal still plays the game:** ~8s idle → "don't trust me? fill it." while pointing at the Name row; again at ~18s. Empty Enter → "fine. keep your secrets." and the scan continues as `visitor`. Before the verdict: "still don't want to tell me your name? …don't you." with one last chance (and a "no" button).
+- **Entrance:** after the landing lines, Vesper cuts in front of the options: "wait. where do you think you're going?" Option [1] becomes "fine. lead the way." → "follow me." → name screen.
+- **Recruiters:** Vesper gets visibly nervous: "oh. a recruiter. i'll behave." Two choices: "play the 20-second version" (act 1 + verdict) or "just show me the work" (fast lane). This replaces the brief's "no roasting in this lane".
+- **Returning visitors** are remembered with the date: homepage greeting `welcome back, Sam. last here Tuesday, 11:40 pm.` (local only).
+
+### Vesper the character (Phase 3)
+Layered SVG, CSS-animated, no animation library:
+- Skeleton eyes: dark sockets with red pin pupils that follow the cursor and look at the name field while typing.
+- A mouth that moves properly: several jaw shapes timed to the bubble text.
+- Hands: pointing (scythe at the Name row), gripping the terminal edge, peeking.
+- Poses: enter/block the path, peek over the terminal with just head + fingers, duck behind the panel and pop up with a bubble, lean in to read the typing, hide (recruiter).
+- Phase 2 drives these through a `data-pose` attribute on the placeholder; Phase 3 draws them.
+
+### Ask Vesper (Phase 4, extends §5–6)
+The live terminal and the homepage companion answer plain questions with **scripted, keyword-matched answers**. No AI API: nothing the visitor types leaves the browser (golden rule) and it stays tiny.
+- `who are you` → his backstory (a soul trapped here, guiding travellers).
+- `tell me a joke` → a curated list of genuinely funny, non-mean jokes (owner approves the list).
+- "looking for projects / certs / contact / résumé" → points to and scrolls to that section.
+- "about him" → the about text plus a few facts from `site.ts`.
+- The answer bank is lazy-loaded only when someone opens the terminal or companion.
+
+### Homepage: certifications + TryHackMe badges (when the owner provides assets)
+- **Certifications** get their own section with real weight: CompTIA Security+ and Google Cloud ACE with badge image, issuer, date and a Credly verify link.
+- **TryHackMe** section: the owner's important badges as images, self-hosted in `src/assets/badges/` (no hotlinking, CSP stays strict).
+
+### Weight budget
+- Intro JS is **only downloaded when the intro plays** (dynamic import). Returning visitors and skippers get just the tiny boot script.
+- Intro + Vesper ≤ ~25 KB gzipped. Vesper is one inline SVG (~6–10 KB). No Lottie, no images, no libraries.
+
+---
+
+## 10. Vesper on the site: lurking mode + the tomb (Phase 4, needs Phase 3's character)
+
+Agreed 2026-11-26 (Phase 2 chat, second round of feedback). Replaces the small static companion in §6.
+
+### Lurking mode (on by default for the first 2–3 minutes on the site)
+- Vesper drifts around the homepage (and every other page) **in the margins and behind content**, never over text, so reading isn't disturbed. Easy to spot against the transparent background.
+- As each section scrolls into view (IntersectionObserver), he points at something in it and says a line. **Random pick per visit**, from a pool per section, so it isn't the same every time.
+  - Achievements: **always** points at "Top 1%" at least once (that's the flex). Others: "placed 7th. still tried. respect." · "9.32. he studied. i haunted." etc.
+  - Photo / ID card: "cute, isn't he? 😏". Same for everyone (see below).
+  - Case files, experience, contact: a jab or a hype line each.
+  - "still scrolling? impressed, aren't you."
+- **Emoji are allowed in Vesper's speech only** (an exception to "no emoji icons", which is about UI icons).
+- After 2–3 minutes he leaves with a rotating sarcastic excuse (3–4 variants: "my bones are hurting. i'm 600 years old.", "union break. even the dead get one.", …). Before going he **tells the visitor about the lurk toggle**, then turns into the tomb. Lurking then stays off unless the visitor switches it back on (remembered in localStorage).
+
+### The tomb (bottom-right, always there)
+- A small tombstone. While Vesper is lurking: just the tombstone. While he's "home": his face peeks out of it.
+- Click it, or type **`v3sper`** (the 3 is deliberate) anywhere on the page, and he comes out to help.
+- It's a **help tab / static chatbot**: suggested questions as chips (projects · certs · résumé · contact · about him · tell me a joke · who are you?), plus a free-text box matched on keywords. Unknown input → a funny "i'm dead, not psychic" line and the chips again.
+- Answers scroll to and point at the right section. "about him" repeats the about text + facts from `site.ts`.
+- **Jokes:** a curated list of 20–30 genuinely funny, non-mean jokes (skeleton/ghost puns + security/dev humour). Drafted in Phase 4, **owner approves the list** before shipping.
+- More easter eggs in the same answer bank (shared with the live terminal, §5).
+- The lurk toggle lives in the tomb's menu.
+
+### Gender: not guessed (golden rule)
+Guessing gender from a name is a guess, and it misfires publicly (Sam, Alex, Kiran…). Instead:
+- Vesper's "glazing" lines about Aatheswaran ("cute, isn't he?") are the same for everyone.
+- Optional, if the owner wants it: a vibe choice in the intro (`hype him up` / `roast me`) that the visitor picks themselves. It changes Vesper's tone for them. Not built until confirmed.
+
+### Weight and comfort
+- Same inline SVG as the intro, CSS transforms only, no 3D, no libraries. Companion code + answer bank lazy-loaded after the page is idle; jokes/answers as a small JSON.
+- Pauses when the tab is hidden. Under `prefers-reduced-motion` he never lurks: tomb only.
+- Never blocks clicks (pointer-events off while lurking), never covers the résumé button or contact links. A "go home, Vesper" option always works.
+- Golden rule still applies: anything he says about the visitor must be something the browser confirmed.
+
+---
+
+## 11. Certifications + TryHackMe on the homepage
+
+Agreed 2026-11-26 (Phase 2 chat).
+
+### Certifications (data done: `src/data/credentials.ts`, images in `src/assets/badges/credly/`)
+- Fetched once from the public Credly JSON; refreshed on request. No live calls from visitors' browsers.
+- **Security+ and Google Cloud ACE** get full weight: Credly badge image + name + one plain line on what it proves + "valid until" + "verify on Credly ↗".
+  - Security+: "Vendor-neutral proof of core security skills: threats, secure architecture, incident response, governance."
+  - ACE: "Deploys and runs workloads on Google Cloud: IAM, networking, compute, monitoring."
+- The six Google Cloud skill badges: a smaller row (image + name). Course certificates: owner decides whether to include.
+
+### TryHackMe (data: `src/data/tryhackme.ts`, images: `src/assets/badges/tryhackme/`)
+- TryHackMe blocks automated fetches (bot checkpoint), so the data is a **snapshot the owner saves from their own browser**; "refresh THM" re-imports it. Never fetched from visitors' browsers (golden rule + CSP).
+- A **stats card in the site's own style** (not a pixel copy of TryHackMe's card): Top %, streak, badges, rooms, level, an activity heatmap if the data has it, then the 8–12 badges the owner picks, and "view all 37 on TryHackMe ↗".
+- Badge images self-hosted.
+
+### When
+Built in the Phase 2 chat (2026-11-27). Order: hero → achievements → certifications → case files → TryHackMe → experience. Streak shown as TryHackMe's "295-day best streak" (current streak is 0, so never call it current).
