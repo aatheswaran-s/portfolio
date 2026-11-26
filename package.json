@@ -1,0 +1,25 @@
+{
+  "name": "aatheswaran-portfolio",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@fontsource/fragment-mono": "^5.3.0",
+    "@iconify-json/lucide": "^1.2.160",
+    "@iconify-json/simple-icons": "^1.2.104",
+    "astro": "^7.4.13",
+    "astro-icon": "^1.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

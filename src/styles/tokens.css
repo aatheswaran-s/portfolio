@@ -1,0 +1,52 @@
+/* Design tokens. Values come from the brief §4; don't add colours without a reason. */
+:root {
+  color-scheme: dark;
+
+  /* colour */
+  --bg: #07080f;
+  --panel: #0a0c18;
+  --line: #1e2238;
+  --line-soft: #151933;
+  --ring: #141833;
+  --dot: #1a1e36;
+  --text: #e7e6ef;
+  --text-2: #a9acc4;
+  --muted: #7c80a0;
+  --prompt: #8be28b;
+  --path: #7aa2ff;
+  --path-hover: #b9ccff;
+  --alert: #ff6b5e; /* observing dot + keeper eyes only */
+  --hover-fill: #0f1330;
+  --row-hover: #0c0f22;
+  --string: #d9b77e; /* shell strings only */
+
+  /* type */
+  --font-mono: 'Fragment Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-display: 'Martian Mono Variable', 'Fragment Mono', ui-monospace, monospace;
+  --font-sans: 'Familjen Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-meta: 0.8125rem; /* 13 */
+  --fs-small: 0.875rem; /* 14 */
+  --fs-body: 1rem; /* 16 */
+  --fs-lead: clamp(1.1875rem, 1rem + 0.9vw, 1.4375rem); /* 19 → 23 */
+  --fs-case: clamp(1.625rem, 1.3rem + 1.2vw, 2rem); /* 26 → 32 */
+  --fs-name: clamp(2.5rem, 0.9rem + 7.4vw, 5.75rem); /* 40 → 92 */
+
+  /* space: 4px scale */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+
+  --radius: 10px;
+  --radius-sm: 8px;
+  --content: 1120px;
+  --gutter: max(5vw, 16px);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

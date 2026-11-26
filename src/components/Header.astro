@@ -1,0 +1,82 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const hasWriteups = (await getCollection('writeups')).length > 0;
+const onHome = Astro.url.pathname === '/';
+const base = onHome ? '' : '/';
+---
+
+<header class="wrap site-header">
+  <a class="brand" href="/" aria-label={`${site.name}, home`}>{site.name}</a>
+  <nav aria-label="Main">
+    <a href={`${base}#work`}>Work</a>
+    {hasWriteups && <a href="/writeups">Writeups</a>}
+    <a href={`${base}#contact`}>Contact</a>
+    <a class="resume" href={site.resume} download>
+      <Icon name="lucide:download" aria-hidden="true" />
+      Résumé
+    </a>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    flex-wrap: wrap;
+    padding-block: var(--s-5);
+  }
+
+  .brand {
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    font-size: 0.9375rem;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  nav a:hover {
+    color: var(--path-hover);
+  }
+
+  .resume {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--path-hover);
+    border: 1px solid var(--path);
+    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    transition: background 0.15s;
+  }
+
+  .resume:hover {
+    background: var(--hover-fill);
+  }
+
+  .resume [data-icon] {
+    width: 15px;
+    height: 15px;
+  }
+
+  @media (max-width: 480px) {
+    nav {
+      gap: var(--s-4);
+    }
+  }
+</style>

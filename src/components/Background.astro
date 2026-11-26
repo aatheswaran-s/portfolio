@@ -1,0 +1,83 @@
+---
+/* Decorative backdrop shared by the intro and the site: drifting dot grid, radar sweep, three rings. */
+---
+
+<div class="bg" aria-hidden="true">
+  <div class="dots"></div>
+  <div class="radar"></div>
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+</div>
+
+<style>
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .dots {
+    position: absolute;
+    inset: -56px;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size: 28px 28px;
+    animation: drift 8s linear infinite;
+  }
+
+  .radar,
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
+  .radar {
+    width: 1400px;
+    height: 1400px;
+    background: conic-gradient(from 0deg, rgb(122 162 255 / 0.16), transparent 18%);
+    animation: sweep 7s linear infinite;
+  }
+
+  .ring {
+    border: 1px solid var(--ring);
+  }
+
+  .r1 {
+    width: 1400px;
+    height: 1400px;
+  }
+
+  .r2 {
+    width: 700px;
+    height: 700px;
+  }
+
+  .r3 {
+    width: 300px;
+    height: 300px;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(28px, 28px);
+    }
+  }
+
+  @keyframes sweep {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dots,
+    .radar {
+      animation: none;
+    }
+  }
+</style>

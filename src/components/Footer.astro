@@ -1,0 +1,153 @@
+---
+import { Icon } from 'astro-icon/components';
+import { site, socials } from '../data/site';
+---
+
+<footer id="contact" class="wrap site-footer">
+  <p class="label mono"><span class="sh-user">$</span> ./contact</p>
+
+  <div class="contact">
+    {
+      site.email ? (
+        <a class="email" href={`mailto:${site.email}`}>
+          <Icon name="lucide:mail" aria-hidden="true" />
+          {site.email}
+        </a>
+      ) : (
+        <p class="email muted">Email coming soon. LinkedIn works today.</p>
+      )
+    }
+
+    <ul class="socials" role="list">
+      {
+        socials.map((s) => (
+          <li>
+            <a href={s.href} rel="me noopener" target="_blank">
+              <Icon name={s.icon} aria-hidden="true" />
+              <span>{s.label}</span>
+              <Icon class="ext" name="lucide:arrow-up-right" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="bottom mono">
+    <span>{site.signoff}</span>
+    <!-- Revealed by the intro script (Phase 2). Hidden until the intro exists. -->
+    <button type="button" class="replay" data-replay-intro hidden>
+      <Icon name="lucide:rotate-ccw" aria-hidden="true" />
+      replay intro
+    </button>
+    <span>© {new Date().getFullYear()} {site.name}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--s-9);
+    padding-bottom: var(--s-6);
+  }
+
+  .label {
+    font-size: var(--fs-small);
+    color: var(--muted);
+    margin-bottom: var(--s-4);
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-block: var(--s-6);
+    border-block: 1px solid var(--line);
+  }
+
+  .email {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: var(--fs-case);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .email.muted {
+    font-size: var(--fs-lead);
+    font-weight: 400;
+    color: var(--text-2);
+  }
+
+  .email [data-icon] {
+    width: 0.8em;
+    height: 0.8em;
+    color: var(--path);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .socials a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .socials a:hover {
+    color: var(--path-hover);
+  }
+
+  .socials [data-icon] {
+    width: 17px;
+    height: 17px;
+  }
+
+  .socials .ext {
+    width: 13px;
+    height: 13px;
+    color: var(--muted);
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    margin-top: var(--s-5);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .replay {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--path);
+    cursor: pointer;
+  }
+
+  .replay:hover {
+    color: var(--path-hover);
+  }
+
+  .replay [data-icon] {
+    width: 13px;
+    height: 13px;
+  }
+</style>

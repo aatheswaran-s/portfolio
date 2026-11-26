@@ -1,0 +1,19 @@
+---
+/* The `$ command` label above each homepage section. */
+interface Props {
+  command: string;
+  id?: string;
+}
+const { command, id } = Astro.props;
+---
+
+<h2 class="label mono" id={id}><span class="sh-user" aria-hidden="true">$</span> {command}</h2>
+
+<style>
+  .label {
+    margin: var(--s-9) 0 var(--s-2);
+    font-size: var(--fs-small);
+    font-weight: 400;
+    color: var(--muted);
+  }
+</style>

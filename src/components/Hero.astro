@@ -1,0 +1,72 @@
+---
+import { site } from '../data/site';
+---
+
+<section class="hero" aria-labelledby="name">
+  <!-- The intro (Phase 2) rewrites the name inside the quotes via [data-greeting-name]. -->
+  <p class="greet mono">
+    <span aria-hidden="true">$ </span>echo "<span data-greeting-name>hi, there</span>"
+  </p>
+  <h1 id="name">{site.name}</h1>
+  <p class="lead">{site.intro}</p>
+  <ul class="status mono" role="list">
+    <li class="open">{site.status}</li>
+    {site.certifications.map((c) => <li>{c}</li>)}
+  </ul>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(var(--s-7), 9vw, var(--s-9));
+  }
+
+  .greet {
+    font-size: 0.9375rem;
+    color: var(--prompt);
+    margin-bottom: var(--s-4);
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--fs-name);
+    font-stretch: 112.5%;
+    font-variation-settings: 'wdth' 112.5;
+    line-height: 1;
+    letter-spacing: clamp(-5px, -0.055em, -2px);
+  }
+
+  .lead {
+    max-width: 640px;
+    margin-top: var(--s-6);
+    font-size: var(--fs-lead);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-5);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .open::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--prompt);
+  }
+</style>

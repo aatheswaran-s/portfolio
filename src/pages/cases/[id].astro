@@ -1,0 +1,132 @@
+---
+/* Minimal case study page so homepage links work. Full design is Phase 5. */
+import { Icon } from 'astro-icon/components';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases');
+  return cases.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+---
+
+<Base title={`${data.title} — ${site.name}`} description={data.summary}>
+  <article class="case">
+    <a class="back mono" href="/#work"><Icon name="lucide:arrow-left" aria-hidden="true" /> cd ..</a>
+    <p class:list={['meta', 'mono', { active: data.status === 'active' }]}>
+      case {data.number} · {data.status}
+    </p>
+    <h1>{data.title}</h1>
+    <p class="summary">{data.summary}</p>
+    {
+      data.stack.length > 0 && (
+        <ul class="stack mono" role="list">
+          {data.stack.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case {
+    max-width: 760px;
+    padding-top: var(--s-7);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-small);
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--path-hover);
+  }
+
+  .back [data-icon] {
+    width: 14px;
+    height: 14px;
+  }
+
+  .meta {
+    margin-top: var(--s-7);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .meta.active {
+    color: var(--prompt);
+  }
+
+  h1 {
+    margin-top: var(--s-2);
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .summary {
+    margin-top: var(--s-4);
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-meta);
+  }
+
+  .stack li {
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-2);
+  }
+
+  .prose {
+    margin-top: var(--s-7);
+    color: var(--text-2);
+  }
+
+  .prose :global(h2) {
+    margin: var(--s-7) 0 var(--s-3);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .prose :global(p) {
+    margin-bottom: var(--s-4);
+  }
+
+  .prose :global(pre) {
+    margin: var(--s-4) 0;
+    padding: var(--s-4) var(--s-5);
+    overflow-x: auto;
+    background: var(--panel) !important;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: var(--fs-small) / 1.7 var(--font-mono);
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import SectionLabel from './SectionLabel.astro';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.number.localeCompare(b.data.number));
+---
+
+<section id="work" aria-labelledby="work-label">
+  <SectionLabel id="work-label" command="ls ./case-files" />
+  <ol class="cases" role="list">
+    {
+      cases.map(({ id, data }) => (
+        <li>
+          <a class="case" href={`/cases/${id}`} data-case={id}>
+            <span class:list={['meta', 'mono', { active: data.status === 'active' }]}>
+              {data.number} · {data.status}
+            </span>
+            <h3>{data.title}</h3>
+            <p>{data.summary}</p>
+            <Icon class="arrow" name="lucide:arrow-right" aria-hidden="true" />
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .cases {
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .case {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr) 20px;
+    gap: var(--s-5);
+    align-items: baseline;
+    padding: var(--s-5) var(--s-3);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .case > * {
+    transition: transform 0.25s var(--ease);
+  }
+
+  .case:hover,
+  .case:focus-visible {
+    background: var(--row-hover);
+  }
+
+  .case:hover > *,
+  .case:focus-visible > * {
+    transform: translateX(12px);
+  }
+
+  .meta {
+    font-size: var(--fs-meta);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .meta.active {
+    color: var(--prompt);
+  }
+
+  h3 {
+    font-size: var(--fs-case);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  p {
+    color: var(--text-2);
+  }
+
+  .arrow {
+    width: 18px;
+    height: 18px;
+    align-self: center;
+    color: var(--muted);
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      transform 0.25s var(--ease);
+  }
+
+  .case:hover .arrow,
+  .case:focus-visible .arrow {
+    opacity: 1;
+    color: var(--path);
+  }
+
+  @media (max-width: 760px) {
+    .case {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+
+    .arrow {
+      display: none;
+    }
+
+    .case:hover > *,
+    .case:focus-visible > * {
+      transform: none;
+    }
+  }
+</style>
