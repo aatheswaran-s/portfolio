@@ -32,7 +32,8 @@ Switch models with `/model` before sending the start prompt.
 - `astro check`: 0 errors. `npm run build`: passes, no inline scripts or styles in output.
 
 **Not done / known issues:**
-- Owner to supply: email, résumé PDF (`public/resume.pdf`), confirmed Credly URL, one line for the AGH internship.
+- Contact email is set in `src/data/site.ts`. The footer sign-off is title case at the owner's request (an exception to the sentence-case rule).
+- Owner to supply: résumé PDF (`public/resume.pdf`), confirmed Credly URL, one line for the AGH internship.
 - Domain in `astro.config.mjs` is a placeholder (`aatheswaran.dev`).
 - Build prints a harmless "writeups collection is empty" warning until the first writeup exists.
 - `[data-greeting-name]` and the hidden `replay intro` button are hooks for Phase 2.

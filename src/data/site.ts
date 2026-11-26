@@ -14,12 +14,11 @@ export const site = {
   jobTitle: 'Security Analyst (blue team, cloud)',
   location: 'Chennai, India',
   university: 'SRM Institute of Science and Technology, Ramapuram',
-  // TODO: owner to supply. Kept empty so no fake address ever ships.
-  email: '',
+  email: 'aatheswaransanjayan07@gmail.com',
   resume: '/resume.pdf',
   status: 'open to work, mid-2027',
   certifications: ['CompTIA Security+', 'Google Cloud ACE'],
-  signoff: 'may the skills be with you',
+  signoff: 'May The Skills Be With You',
 } as const;
 
 export type Social = {
