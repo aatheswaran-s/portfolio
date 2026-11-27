@@ -78,6 +78,17 @@ createServer((req, res) => {
   res.writeHead(status, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
   if (req.method === 'HEAD') return res.end();
   createReadStream(file).pipe(res);
-}).listen(PORT, HOST, () => {
-  console.log(`dist/ with vercel.json headers → http://localhost:${PORT}`);
-});
+})
+  .on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `Port ${PORT} is already in use: probably this preview is already running (it always serves the latest dist/, ` +
+          `so just open http://localhost:${PORT}). Or close the other one, or pick another port: $env:PORT=4323; npm run preview:headers`,
+      );
+      process.exit(1);
+    }
+    throw err;
+  })
+  .listen(PORT, HOST, () => {
+    console.log(`dist/ with vercel.json headers → http://localhost:${PORT}`);
+  });

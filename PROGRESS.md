@@ -9,7 +9,7 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
 | 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
-| 5. Case pages, SEO, security headers, deploy | **part 1 done** (SEO, CSP + headers, security.txt; branch `phase-5`, waiting for the owner's test + merge). **Part 2 on hold until Phase 6 is done** | Opus 5.5 | phase-5 chat |
+| 5. Case pages, SEO, security headers, deploy | **HALF DONE, not finished.** Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
 | 6. Skills section, section entrances, Vesper upgrades, background, type | planned, not started: see [docs/PHASE-6.md](docs/PHASE-6.md) | Opus | new chat |
 
 Switch models with `/model` before sending the start prompt.
@@ -246,6 +246,8 @@ Switch models with `/model` before sending the start prompt.
 - `scripts/check-dist.mjs` reads the writeups flag from `site.ts` with a regex: keep `writeups: true|false` as a plain literal.
 
 ### Phase 5 part 2: ON HOLD until Phase 6 is done
+
+**Phase 5 is only half done.** Part 1 was tested by the owner and merged into `main` on 2026-11-27. Everything in the list below is still open; Phase 5 is finished only when it's all ticked.
 
 The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.md)) runs next, then possibly the light mode + Vesper-in-the-tomb phase, then part 2, so the deploy and final checks cover the finished site.
 
