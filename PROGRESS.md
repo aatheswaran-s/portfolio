@@ -9,7 +9,8 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
 | 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
-| 5. Case pages, SEO, security headers, deploy | not started | Sonnet 5.5 | new chat |
+| 5. Case pages, SEO, security headers, deploy | **HALF DONE, not finished.** Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
+| 6. Skills section, section entrances, Vesper upgrades, background, type | planned, not started: see [docs/PHASE-6.md](docs/PHASE-6.md) | Opus | new chat |
 
 Switch models with `/model` before sending the start prompt.
 
@@ -39,7 +40,7 @@ Switch models with `/model` before sending the start prompt.
 - TrustVox summary, stack and setup section rewritten from its README (reward points, three roles, RLS, Grok API). The owner confirmed it is **Grok** (xAI), as on the résumé, not Groq.
 - Achievements are stored in `src/data/site.ts` (`achievements`); the homepage row is built in Phase 2.
 - Domain in `astro.config.mjs` is a placeholder (`aatheswaran.dev`).
-- Build prints a harmless "writeups collection is empty" warning until the first writeup exists.
+- ~~Build prints a harmless "writeups collection is empty" warning until the first writeup exists.~~ Fixed in Phase 5 part 1.
 - `[data-greeting-name]` and the hidden `replay intro` button are hooks for Phase 2.
 
 ---
@@ -203,17 +204,71 @@ Switch models with `/model` before sending the start prompt.
 5. Recruiter view: open `/?r=1` in a private window (no intro, TL;DR on top), then the briefcase in the header to switch it off and on.
 
 **Not done / known issues:**
-- **Inline script (for Phase 5):** `Reveal.astro`'s script gets inlined by Astro (it's small), so `index.html` has a second inline `<script type="module">` besides the hashed no-flash one. It came from the `homepage-education` merge, not Phase 4. Fix in Phase 5 with `vite.build.assetsInlineLimit: 0` (which also fixes the inlined fonts noted in Phase 2), or hash it too.
+- **Fixed in Phase 5 part 1.** ~~**Inline script (for Phase 5):** `Reveal.astro`'s script gets inlined by Astro (it's small), so `index.html` has a second inline `<script type="module">` besides the hashed no-flash one. It came from the `homepage-education` merge, not Phase 4. Fix in Phase 5 with `vite.build.assetsInlineLimit: 0` (which also fixes the inlined fonts noted in Phase 2), or hash it too.~~
 - `companion.css` (1.7 KB gz) ends up as a normal `<link>` in the page: Astro hoists CSS from dynamic imports. Harmless, and it means no unstyled flash when he appears.
 - The idle title was only checked in code (headless Chrome can't hide a tab); test it by switching tabs.
 - Between about 1100 and 1365px wide, the margins are too narrow, so he uses the phone-style bottom-left corner on laptops too. If the owner wants him in the margins there, he'd have to shrink below ~70px.
 - On phones the corner Vesper sits above the content (z-index) for a few seconds while talking; when peeking it's only his head.
-- The `/.well-known/security.txt` the console message points to is Phase 5.
-- Phase 5: add `/how-did-i-know` to the sitemap; the 404 has no tomb, so "ask vesper" / secrets are left out of the jump bar there.
+- ~~The `/.well-known/security.txt` the console message points to is Phase 5.~~ Done in Phase 5 part 1.
+- ~~Phase 5: add `/how-did-i-know` to the sitemap~~ (done); the 404 has no tomb, so "ask vesper" / secrets are left out of the jump bar there.
 - Diwali dates are listed through 2030 (`lines.ts`); add more years later.
 - Dev only: `window.__vesper` exposes body/director/tomb for poking from DevTools; it's stripped from the build.
 
 ## Phase 5: Case pages, SEO, security, deploy
 
-**Start prompt (Sonnet 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md and PROGRESS.md. We're starting Phase 5: case study pages, writeups auto-enable, SEO, CSP and security headers (including the hashed no-flash inline script), security.txt, and Vercel deploy, per the brief §7, §8, §10–12. Update PROGRESS.md.
+**Start prompt (part 1, as used):** SEO, security headers, security.txt, writeups held back. Case pages and deploy left for part 2.
+
+**Done, part 1 (2026-11-27, branch `phase-5`, not committed yet):** details and reasons in DECISIONS §14.
+- **Writeups held back:** `features.writeups = false` (`src/data/site.ts`). No nav link, homepage section, route, sitemap entry or Ctrl+K entry, and nothing in the HTML. The auto-enable logic is kept and gated: `src/lib/writeups.ts`, `src/components/Writeups.astro`, `src/pages/writeups/[...path].astro`. Both "writeups collection is empty" warnings are gone (quiet loader in `content.config.ts`).
+- **SEO:** new homepage title and description; full Person + WebSite JSON-LD; OG/Twitter image generated at build (`/og.png`, `src/pages/og.png.ts`); `@astrojs/sitemap` (home, three cases, `/how-did-i-know`; never 404 or writeups); `robots.txt` with the sitemap; canonical on every page (no query strings); per-page titles/descriptions for `/how-did-i-know` and the cases (`metaTitle` / `metaDescription` frontmatter); Search Console slot `seo.googleSiteVerification`. Domain is one line: `const SITE` in `astro.config.mjs`.
+- **Security headers** in `vercel.json`: strict CSP (no `unsafe-inline` for scripts or styles, the no-flash script allowed by `sha256-hi6letAvbl8noH6t4AQSuaDpyClWTat5iaaf673ohzQ=`), HSTS, nosniff, Referrer-Policy, X-Frame-Options, COOP, Permissions-Policy (battery, client hints and clipboard left alone).
+- `Reveal.astro` no longer inlined and fonts no longer `data:` URIs (`assetsInlineLimit: 0`). Markdown code uses Prism (Shiki's inline `style=""` would be blocked).
+- **Build guard:** `npm run build` now runs `scripts/check-dist.mjs` (fails on any other inline script, stale hash, inline handlers/styles, writeups leaking, expired security.txt). `npm run check:dist` prints hashes. `tests/csp.test.ts` (4 tests) checks vercel.json against `index.astro`.
+- `.gitattributes` forces LF: Git had checked files out as CRLF here, which would have made the hash differ on Vercel.
+- `/.well-known/security.txt` (RFC 9116): mailto contact, Expires 2027-11-27, Preferred-Languages en, Canonical.
+- `npm run preview:headers`: serves `dist/` on :4322 with vercel.json's headers, for testing the CSP locally.
+- **Verified:** 231 unit tests, `astro check` 0 errors, build + dist check clean, negative test (planted inline script / onclick / style → build fails). 48/48 browser checks in Chrome against `preview:headers`: full intro + live terminal, scroll reveal, Vesper + tomb chat, Ctrl+K, copy-email toast, returning visit, `?r=1`, every page + 404, phone. Zero CSP violations from the site, no console errors. Battery and high-entropy client hints still readable under the Permissions-Policy.
+
+**What to test in a real browser (part 1):**
+1. `npm run build`, then `npm run preview:headers` → http://localhost:4322 (headers applied). Fresh visit (`localStorage.clear()`): intro, live terminal, homepage, tomb, Ctrl+K, copy email. DevTools console: no red CSP errors **from the site** (see the Kaspersky note below).
+2. `/?r=1` in a private window, `/how-did-i-know`, the three cases, a bad URL (404).
+3. `/og.png`, `/robots.txt`, `/sitemap-index.xml`, `/.well-known/security.txt`. View source on the homepage: no "writeup" anywhere.
+4. `npm run dev` still works as before (no CSP in dev).
+
+**Not done / known issues:**
+- **Kaspersky on this PC** intercepts local pages, rewrites the CSP and injects its own script, which then logs "Applying inline style violates…" errors. Those are Kaspersky's, not the site's (the source file is `gc.kis.v2.scr.kaspersky-labs.com/…/main.js`). To see a clean console, pause Kaspersky's web protection or test in a browser it doesn't hook.
+- Headers can only be checked for real after deploy: securityheaders.com (target A+), and `curl -I https://<domain>/`. Vercel's own `*.vercel.app` domain already sends HSTS.
+- ~~`npm audit`: 2 moderate (fflate, inside satori).~~ Fixed: `overrides: { fflate: 0.7.5 }` in package.json (the patched release, same API). `npm audit` = 0; og.png came out byte-identical.
+- OG image uses static Martian Mono at normal width (satori can't do the `wdth` axis).
+- HSTS has no `preload` yet; add it (and submit to hstspreload.org) only once the real domain is final.
+- JSON-LD `image` is the OG card; switch it to the portrait once `src/assets/portrait.jpg` exists.
+- Writeups: adding the first post in dev needs a dev-server restart (the quiet loader doesn't watch an empty folder).
+- `scripts/check-dist.mjs` reads the writeups flag from `site.ts` with a regex: keep `writeups: true|false` as a plain literal.
+
+### Phase 5 part 2: ON HOLD until Phase 6 is done
+
+**Phase 5 is only half done.** Part 1 was tested by the owner and merged into `main` on 2026-11-27. Everything in the list below is still open; Phase 5 is finished only when it's all ticked.
+
+The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.md)) runs next, then possibly the light mode + Vesper-in-the-tomb phase, then part 2, so the deploy and final checks cover the finished site.
+
+**Phase 5 leftovers (do these at the end, in part 2). Owner asked to be reminded:**
+- [ ] **Case study pages:** fill Vantage, Argus, TrustVox (brief §7) with the owner's content: problem, setup, architecture diagram, the incident/log, what broke, lessons. Code blocks are Prism (classes only, CSP-safe).
+- [ ] **Domain decision:** start free on `<name>.vercel.app`, or a student domain (GitHub Student Developer Pack, free first year; check current offer and renewal price), or buy `.in`/`.dev`. Whatever it is: change `const SITE` in `astro.config.mjs` (one line), rebuild.
+- [ ] **Deploy to Vercel** (static, zero config beyond `vercel.json`). `npm run build` must pass `check-dist`.
+- [ ] **Check the live headers:** securityheaders.com (target A+), `curl -I https://<domain>/`, DevTools console clean. Then consider HSTS `preload` once the domain is final.
+- [ ] **Google Search Console:** add property (URL prefix) → HTML tag → paste the token into `seo.googleSiteVerification` in `src/data/site.ts` → redeploy → Verify → Sitemaps: submit `sitemap-index.xml` → URL inspection: Request indexing on the homepage.
+- [ ] **Backlinks (owner):** put the site URL on LinkedIn (Contact info + Featured), GitHub (profile website + README), TryHackMe, Credly.
+- [ ] **Share preview:** paste the live URL into LinkedIn's Post Inspector to check the OG card (og.png approved by the owner 2026-11-27).
+- [ ] **Lighthouse** (brief §12): Performance ≥ 95, Accessibility 100, Best Practices 100, SEO 100.
+- [ ] Portrait: once `src/assets/portrait.jpg` exists, use it as JSON-LD `image` instead of the OG card.
+- [ ] Brief §14 acceptance checklist, last pass.
+
+**Notes for Phase 6 (so the strict CSP + `check-dist` keep passing):**
+- No inline `<script>`, `style=""` in markup, `<style>` tags or `on*=` handlers. JS-set styles via `el.style` / `style.setProperty('--x', …)` are fine (CSSOM).
+- **Film grain / background:** `img-src 'self'`, so no `data:` or `blob:` images (e.g. a canvas `toDataURL()` set as a CSS background is blocked). Draw on the canvas itself, or ship a small PNG/SVG file in `public/`.
+- **View Transitions (`<ClientRouter />`):** check `dist/` and the console under `npm run preview:headers`. The router swaps pages with JS: the no-flash inline script must still behave (it only runs on full loads), persisted Vesper/radar must not double-init, and any inline script or style the router adds would be caught by `check-dist` / the CSP.
+- New skills section: add it to the sitemap only if it becomes its own page (it's a homepage section, so nothing to do).
+- Test the finished pages with `npm run build && npm run preview:headers` (Kaspersky's script injection on the owner's PC adds harmless console noise; exclude `localhost` or ignore lines from `kaspersky-labs.com`).
+
+**Part 2 start prompt (when it's time, Sonnet 5.5):**
+> Read CLAUDE.md, docs/DECISIONS.md (§14 especially) and PROGRESS.md. We're continuing Phase 5, part 2, on the `phase-5` branch: fill the case study pages (brief §7) with the content I provide, deploy to Vercel, check the headers on the live URL (securityheaders.com A+), submit the sitemap in Search Console, and run Lighthouse (targets in brief §12). Keep the CSP strict: `npm run build` must pass `check-dist`. Update PROGRESS.md.

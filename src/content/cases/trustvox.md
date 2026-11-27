@@ -4,6 +4,8 @@ title: TrustVox
 status: active
 summary: A feedback platform where reviewers earn TVX reward points for accepted feedback. Three roles, each walled off by Postgres row-level security.
 stack: [Next.js 15, React 19, TypeScript, Supabase, PostgreSQL, Grok API, Zod]
+metaTitle: 'TrustVox: feedback rewards walled off by Postgres RLS — Aatheswaran S.'
+metaDescription: 'Case study: a feedback platform where reviewers earn TVX points. Next.js, Supabase and row-level security keep users, clients and admins apart.'
 ---
 
 ## Summary

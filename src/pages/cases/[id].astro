@@ -1,5 +1,5 @@
 ---
-/* Minimal case study page so homepage links work. Full design is Phase 5. */
+/* Case study page. Title/description come from frontmatter (metaTitle / metaDescription). Full design: Phase 5 part 2. */
 import { Icon } from 'astro-icon/components';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -15,7 +15,11 @@ const { Content } = await render(entry);
 const { data } = entry;
 ---
 
-<Base title={`${data.title} — ${site.name}`} description={data.summary}>
+<Base
+  title={data.metaTitle ?? `${data.title} case study — ${site.name}`}
+  description={data.metaDescription ?? data.summary}
+  type="article"
+>
   <article class="case">
     <a class="back mono" href="/#work"><Icon name="lucide:arrow-left" aria-hidden="true" /> cd ..</a>
     <p class:list={['meta', 'mono', { active: data.status === 'active' }]}>

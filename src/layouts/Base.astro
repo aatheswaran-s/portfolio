@@ -9,7 +9,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Keeper from '../components/keeper/Keeper.astro';
 import Companion from '../components/companion/Companion.astro';
-import { site, socials } from '../data/site';
+import { site, socials, seo } from '../data/site';
+import { credentials } from '../data/credentials';
 
 interface Props {
   title?: string;
@@ -18,23 +19,72 @@ interface Props {
   index?: boolean;
   /** Vesper lurking + the tomb (DECISIONS §10). Off on the 404, which has its own Vesper. */
   lurk?: boolean;
+  /** Open Graph type: the homepage is a profile, case studies and writeups are articles. */
+  type?: 'website' | 'profile' | 'article';
 }
 
 const { title = site.title, description = site.description, index = true, lurk = true } = Astro.props;
+const isHome = Astro.url.pathname === '/';
+const type = Astro.props.type ?? (isHome ? 'profile' : 'website');
+// Canonical: always the configured domain (astro.config.mjs `site`), never ?r=1 or other query strings.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL('/', Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+const ogAlt = `${site.name}: blue-team & cloud security. CompTIA Security+, Google Cloud ACE, TryHackMe top 1%.`;
 
-const person = {
+// The names Google should match: the two certifications that carry weight (DECISIONS §11).
+const certNames: Record<string, string> = {
+  CompTIA: 'CompTIA Security+',
+  'Google Cloud': 'Google Cloud Associate Cloud Engineer (ACE)',
+};
+const hasCredential = credentials
+  .filter((c) => c.kind === 'certification')
+  .map((c) => ({
+    '@type': 'EducationalOccupationalCredential',
+    name: certNames[c.issuer] ?? c.name,
+    credentialCategory: 'certification',
+    recognizedBy: { '@type': 'Organization', name: c.issuer },
+    dateCreated: c.issued,
+    ...(c.expires ? { expires: c.expires } : {}),
+    url: c.verify,
+  }));
+
+const personId = `${home}#person`;
+const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  alternateName: 'Aatheswaran',
-  jobTitle: site.jobTitle,
-  url: Astro.site?.href,
-  address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressCountry: 'IN' },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: site.university },
-  knowsAbout: ['Security operations', 'Threat detection', 'Cloud security', 'Wazuh', 'Google Cloud'],
-  hasCredential: site.certifications.map((name) => ({ '@type': 'EducationalOccupationalCredential', name })),
-  sameAs: socials.map((s) => s.href),
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': personId,
+      name: site.name,
+      alternateName: seo.alternateNames,
+      jobTitle: 'Cybersecurity student (blue team, cloud security)',
+      description: site.description,
+      url: home,
+      image: ogImage,
+      email: `mailto:${site.email}`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: site.university,
+        alternateName: 'SRMIST',
+        url: 'https://www.srmist.edu.in/',
+      },
+      knowsAbout: seo.knowsAbout,
+      hasCredential,
+      award: 'TryHackMe top 1% worldwide',
+      sameAs: socials.map((s) => s.href),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      url: home,
+      name: site.name,
+      alternateName: seo.alternateNames,
+      inLanguage: 'en',
+      publisher: { '@id': personId },
+    },
+  ],
 };
 ---
 
@@ -51,16 +101,29 @@ const person = {
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
-    <meta property="og:type" content="website" />
+    {seo.googleSiteVerification && <meta name="google-site-verification" content={seo.googleSiteVerification} />}
+
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    {type === 'profile' && <meta property="profile:first_name" content="Aatheswaran" />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+    <!-- Structured data (not executable, so the CSP doesn't apply to it). Escape "<" so no string can close the tag. -->
+    {index && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <slot name="head" />
   </head>
   <body>
