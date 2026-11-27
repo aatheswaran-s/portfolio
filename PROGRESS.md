@@ -570,3 +570,11 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 **Owner's own Lighthouse run (Brave DevTools, 2026-11-27):** Best Practices 74 = the HTTPS checks only (local http; gone on Vercel). Layout shift 0.814 on the big background ring: reproduced in Brave on localhost (timing-dependent; 0.011 on the LAN address). Fix: the rings and sweep keep their layout box at the top-left of `.bg` and are centred by a transform only (`translate: calc(50cqw - 50%) calc(50cqh - 50%)`, `.bg` is a size container), which browsers never count as a layout shift. Brave, localhost, two runs: CLS 0.011, Performance 99. Rings still centred.
 - `preview:headers -- --host` (phone testing over Wi-Fi): the local server drops `upgrade-insecure-requests` and HSTS for requests to the LAN address, else the browser fetches CSS/JS over https and the page shows unstyled. Deployed headers unchanged.
 
+### Part 5: go live (started 2026-11-27)
+- [x] Part 3 committed (56fd8d8); phase-8 merged into `main` (1307c87) after the owner tested it.
+- [x] Secret scan before the first push: no keys/tokens/`.env` in tracked files or history; photo originals and THM page saves not tracked.
+- [x] Public repo created and `main` pushed: https://github.com/aatheswaran-s/portfolio (19 older commits carry the old handle FANATICAL-SCOUT as author name; same public email; left as is).
+- [ ] Vercel: import the repo, project name `aatheswaran`, build command `npm run build`, deploy.
+- [ ] Resend key → Vercel env var `RESEND_API_KEY`, redeploy, test a message.
+- [ ] Live checks: headers (securityheaders.com), Lighthouse / PageSpeed, security pass, Search Console, LinkedIn preview, backlinks.
+
