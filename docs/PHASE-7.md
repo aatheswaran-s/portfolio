@@ -5,7 +5,7 @@
 **Branch:** `phase-7`, created from `main`.
 **Order:** Phase 7 runs before Phase 5 part 2 (deploy), so the deploy covers the finished site.
 
-Already on `main`, uncommitted: the poke line "i'm telling him." became "i'm reporting you to the admin." (owner; DECISIONS §13 updated). Commit it with this phase.
+Already done on `main` (commit cb36810): the poke line "i'm telling him." became "i'm reporting you to the admin." (owner; DECISIONS §13 updated).
 
 When this phase starts, move confirmed decisions into DECISIONS.md and log the phase in PROGRESS.md as usual.
 
