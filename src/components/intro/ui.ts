@@ -154,6 +154,7 @@ export class Bubble {
   private text: HTMLElement;
   private gen = 0;
   private holdUntil = 0;
+  private holdActs = 0;
 
   constructor(
     private seq: Sequencer,
@@ -164,16 +165,26 @@ export class Bubble {
     this.el = h('div', { class: 'i-bubble', hidden: true }, h('span', { class: 'i-bubble-name', text: 'vesper' }), this.text);
   }
 
+  /**
+   * Type a line, then keep it up long enough to read: the next line waits for that, unless the visitor has
+   * answered something since (then the reply comes straight away). Clicking to fast-forward shortens it too.
+   */
   async say(text: string, expr: Expr = 'idle'): Promise<void> {
     const wait = this.holdUntil - performance.now();
-    if (wait > 0) await this.seq.sleep(wait);
+    if (wait > 0 && this.holdActs === this.seq.acts) await this.seq.sleep(wait / this.seq.speed);
     await this.speak(text, expr);
+    this.hold(this.seq.readTime(text));
   }
 
   /** Cut in right now, whatever is being said, and keep the bubble for a beat. */
   interject(text: string, expr: Expr): void {
-    this.holdUntil = performance.now() + this.seq.readTime(text) + text.length * 14;
+    this.hold(this.seq.readTime(text) + text.length * 14);
     void this.speak(text, expr).catch(() => {});
+  }
+
+  private hold(ms: number): void {
+    this.holdUntil = Math.max(this.holdUntil, performance.now() + ms);
+    this.holdActs = this.seq.acts;
   }
 
   private async speak(text: string, expr: Expr): Promise<void> {
@@ -192,7 +203,7 @@ export class Bubble {
         if (this.gen !== my) return;
         this.text.textContent = text.slice(0, i);
         k?.mouth(text[i - 1]!);
-        await this.seq.wait(10 + Math.random() * 10);
+        await this.seq.wait(18 + Math.random() * 12);
       }
     } finally {
       if (this.gen === my) k?.talk(false);

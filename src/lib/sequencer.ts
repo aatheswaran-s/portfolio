@@ -26,6 +26,8 @@ export interface TextTarget {
 
 export class Sequencer {
   speed = 1;
+  /** Bumped whenever the visitor answers something, so a line's reading pause never makes them wait. */
+  acts = 0;
   readonly reduced: boolean;
   private ac = new AbortController();
   private random: () => number;
@@ -45,6 +47,11 @@ export class Sequencer {
 
   abort(): void {
     this.ac.abort();
+  }
+
+  /** The visitor clicked, picked or typed something. */
+  userActed(): void {
+    this.acts++;
   }
 
   fastForward(): void {
@@ -98,8 +105,11 @@ export class Sequencer {
     }
   }
 
-  /** How long to leave a keeper line up so it can be read. */
+  /**
+   * How long to leave a keeper line up so it can be read (owner, Phase 8: the intro felt too fast to follow).
+   * ~40ms a character on top of a short beat, capped so a long line never stalls the scene.
+   */
   readTime(text: string): number {
-    return Math.min(2000, 450 + text.length * 20);
+    return Math.min(3500, 700 + text.length * 40);
   }
 }

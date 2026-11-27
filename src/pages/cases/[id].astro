@@ -1,6 +1,7 @@
 ---
+import { Icon } from 'astro-icon/components';
 import BackLink from '../../components/BackLink.astro';
-/* Case study page. Title/description come from frontmatter (metaTitle / metaDescription). Full design: Phase 5 part 2. */
+/* Case study page (Phase 8 part 1). Title/description come from frontmatter (metaTitle / metaDescription). */
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
@@ -39,6 +40,17 @@ const { data } = entry;
     <div class="prose">
       <Content />
     </div>
+    {
+      data.github && (
+        <p class="links">
+          <a class="link mono" href={data.github} rel="noopener">
+            <Icon name="simple-icons:github" aria-hidden="true" />
+            <span>view the code on GitHub</span>
+            <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+          </a>
+        </p>
+      )
+    }
   </article>
 </Base>
 
@@ -52,9 +64,6 @@ const { data } = entry;
     max-width: 760px;
     padding-top: var(--s-7);
   }
-
-
-
 
   .meta {
     margin-top: var(--s-7);
@@ -112,6 +121,73 @@ const { data } = entry;
 
   .prose :global(p) {
     margin-bottom: var(--s-4);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 var(--s-4);
+    padding-left: 1.4em;
+  }
+
+  .prose :global(li) {
+    margin-bottom: var(--s-2);
+  }
+
+  .prose :global(li::marker) {
+    color: var(--muted);
+  }
+
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .links {
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 40px;
+    padding: 0 14px;
+    font-size: var(--fs-small);
+    color: var(--path-hover);
+    text-decoration: none;
+    background: var(--box);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: border-color 0.15s;
+  }
+
+  .link:hover,
+  .link:focus-visible {
+    border-color: var(--path-hover);
+  }
+
+  .link :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link {
+      transition: none;
+    }
   }
 
   .prose :global(pre) {

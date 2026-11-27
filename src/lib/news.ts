@@ -1,9 +1,9 @@
 /**
  * Vesper's newspaper (Phase 7 round 2, owner): day-to-day cyber and tech headlines.
  *
- * Privacy + CSP: visitors' browsers never call a news site. The feeds are fetched when the site is BUILT
- * (src/pages/news.json.ts) and served as the site's own /news.json, so `connect-src 'self'` holds and no
- * third party sees a visitor. "Day to day" = a daily rebuild (.github/workflows/daily-news.yml).
+ * Privacy + CSP: visitors' browsers never call a news site. The feeds are fetched by the server (Phase 8: a
+ * Vercel function, src/pages/news.json.ts + src/lib/server/news.ts, CDN-cached for an hour) and served as the
+ * site's own /news.json, so `connect-src 'self'` holds and no third party sees a visitor.
  * Headlines are shown with textContent, links only if they're https.
  */
 
@@ -88,7 +88,26 @@ export function onSite(link: string, site: string): boolean {
   }
 }
 
-/** RSS <item> or Atom <entry> → news items. Junk in, nothing out. With `site`, off-site links are dropped. */
+/**
+ * Ads dressed as headlines (owner, Phase 8: "filter sponsored news"). BleepingComputer marks sponsored articles
+ * with an author "Sponsored by …"; deal posts and webinars give themselves away in the title. Real news that only
+ * mentions Black Friday ("Black Friday scams…") is kept: only offers are dropped.
+ */
+const PROMO_TITLE = [
+  /\b\d{1,3}\s?%\s*off\b/i,
+  /\bsave\s+(up\s+to\s+)?(\d{1,3}\s?%|[$€£₹]\s?\d)/i,
+  /\b(black\s+friday|cyber\s+monday|prime\s+day|holiday|christmas)\s+(deals?|sale|offers?)\b/i,
+  /\bdeals?\s*:/i,
+  /\blifetime\s+(license|licence|subscription|access)\b/i,
+  /\b(sponsored|webinar|coupon|giveaway|promo\s+code)\b/i,
+];
+
+export function isPromo(title: string, author = ''): boolean {
+  if (/\bsponsored\b/i.test(author)) return true;
+  return PROMO_TITLE.some((re) => re.test(title));
+}
+
+/** RSS <item> or Atom <entry> → news items. Junk in, nothing out. With `site`, off-site links are dropped; ads too. */
 export function parseFeed(xml: string, source: string, site?: string): NewsItem[] {
   const out: NewsItem[] = [];
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? xml.match(/<entry\b[\s\S]*?<\/entry>/gi) ?? [];
@@ -98,7 +117,9 @@ export function parseFeed(xml: string, source: string, site?: string): NewsItem[
     const link = safeLink(tag(b, 'link') || atomHref || tag(b, 'guid'));
     const when = tag(b, 'pubDate') ?? tag(b, 'published') ?? tag(b, 'updated') ?? tag(b, 'dc:date');
     const t = when ? Date.parse(cleanText(when)) : NaN;
+    const author = cleanText(tag(b, 'dc:creator') ?? tag(b, 'author') ?? '');
     if (!title || !link || (site && !onSite(link, site))) continue;
+    if (isPromo(title, author)) continue;
     out.push({ title, link, source, date: Number.isFinite(t) ? new Date(t).toISOString() : '' });
   }
   return out;

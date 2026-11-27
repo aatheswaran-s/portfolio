@@ -199,6 +199,25 @@ const groups = [
   .site-header[data-scrolled] .bar {
     background: var(--glass-solid);
     border-color: var(--glass-line-solid);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+  }
+
+  /* Phase 8 (owner): once you scroll, a band fades the page out above and behind the bar, so text scrolling up
+     never shows in the gap over the bar or reads through it */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: -10px 0 auto;
+    height: calc(10px + var(--header-h) * 0.75);
+    background: linear-gradient(to bottom, var(--bg) 55%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .site-header[data-scrolled]::before {
+    opacity: 1;
   }
 
   /* Vesper's switch: a ghost, lit while he's out lurking */

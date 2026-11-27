@@ -23,8 +23,9 @@ import { site, socials } from '../data/site';
               <span data-copy-label>copy</span>
             </button>
           </div>
-          <a class="mailcmd mono" href={`mailto:${site.email}?subject=${encodeURIComponent("Let's talk")}`}>
-            <span class="sh-user">$</span> mail -s <span class="str">"let's talk"</span> aatheswaran
+          <a class="mailcmd btn mono" href={`mailto:${site.email}?subject=${encodeURIComponent("Let's talk")}`}>
+            <Icon name="lucide:send" aria-hidden="true" />
+            <span><span class="sh-user">$</span> mail -s <span class="str">"let's talk"</span> aatheswaran</span>
           </a>
         </div>
       ) : (
@@ -50,8 +51,10 @@ import { site, socials } from '../data/site';
   <!-- Phase 7 (owner): feedback or an anonymous tip. Name and email optional. src/lib/message.ts + message.ts -->
   <details class="note">
     <summary class="mono">
-      <Icon name="lucide:message-square-plus" aria-hidden="true" />
-      leave a message
+      <span class="btn">
+        <Icon name="lucide:message-square-plus" aria-hidden="true" />
+        leave a message
+      </span>
       <span class="note-hint">feedback, a tip, anything. anonymous is fine.</span>
     </summary>
     <form class="note-form" action="/api/message" method="post" data-message-form novalidate>
@@ -332,15 +335,43 @@ import { site, socials } from '../data/site';
     color: var(--prompt);
   }
 
-  .mailcmd {
+  /* Phase 8 (owner): "let's talk" and "leave a message" look like buttons (same as "another one") */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 36px;
+    padding: 6px 14px;
     font-size: var(--fs-small);
-    color: var(--muted);
+    color: var(--path-hover);
     text-decoration: none;
+    background: none;
+    border: 1px solid var(--path);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .btn:hover,
+  .note summary:hover .btn,
+  .note[open] .btn {
+    background: var(--hover-fill);
+  }
+
+  .btn [data-icon] {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .mailcmd {
+    width: fit-content;
     overflow-wrap: anywhere;
   }
 
-  .mailcmd:hover {
-    color: var(--text-2);
+  .mailcmd:focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 2px;
   }
 
   .mailcmd .str {

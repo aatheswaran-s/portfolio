@@ -29,7 +29,7 @@
 
   /* Phase 7: surfaces that used to be hard-coded, so light mode can swap them */
   --glass: rgb(10 12 24 / 0.38); /* header bar */
-  --glass-solid: rgb(10 12 24 / 0.62);
+  --glass-solid: rgb(10 12 24 / 0.9); /* scrolled: text under the bar must not read through (Phase 8) */
   --glass-line: rgb(185 204 255 / 0.08);
   --glass-line-solid: rgb(185 204 255 / 0.12);
   --box: rgb(10 12 24 / 0.4); /* boxed homepage sections: a faint tint, no blur */
@@ -111,7 +111,7 @@
   --dom-fs: #6d3fd0;
 
   --glass: rgb(255 255 255 / 0.55);
-  --glass-solid: rgb(255 255 255 / 0.8);
+  --glass-solid: rgb(255 255 255 / 0.92);
   --glass-line: rgb(30 40 90 / 0.1);
   --glass-line-solid: rgb(30 40 90 / 0.14);
   --box: rgb(255 255 255 / 0.55);

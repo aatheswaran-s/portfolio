@@ -11,3 +11,6 @@ Thumbs.db
 
 # Raw TryHackMe page saves (may contain account/session data). Only extracted images get committed.
 src/assets/badges/thm/
+
+# Phase 8: full-size photo originals stay on disk only (the site uses src/assets/portrait*.jpg)
+src/assets/photos/

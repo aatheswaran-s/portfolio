@@ -1,24 +1,40 @@
 #!/usr/bin/env node
 /**
- * Serves dist/ with the headers from vercel.json, so the CSP and security headers can be tested locally
- * before deploying (`npm run preview` doesn't read vercel.json). No dependencies.
+ * Serves the Vercel build locally, the way Vercel will (Phase 8): it follows .vercel/output/config.json route by
+ * route (the security headers, the trailing-slash redirect, static files, the function routes, the 404) and runs
+ * the real built function for /news.json and /api/message. So the CSP and the functions can be tested together
+ * before deploying. No dependencies.
  *
  *   npm run build && npm run preview:headers      → http://localhost:4322
- *   PORT=5000 npm run preview:headers             (another port; add --host to listen on the LAN)
+ *   $env:PORT=5000; npm run preview:headers       (another port; add --host to listen on the LAN)
  *
- * Mimics what this site uses on Vercel: `headers` (sources like "/(.*)"), `trailingSlash: false`,
- * directory index.html, and 404.html with a 404 status. Not a full Vercel emulator.
+ * The functions read their env vars from this shell, e.g. to try the message box with a test key:
+ *   $env:RESEND_API_KEY='re_…'; npm run preview:headers
+ * Not a full Vercel emulator: only the route features this site's config.json uses.
  */
 import { createServer } from 'node:http';
-import { readFileSync, statSync, createReadStream } from 'node:fs';
+import { brotliCompressSync, gzipSync, constants as zlib } from 'node:zlib';
+import { readFileSync, statSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DIST = join(ROOT, 'dist');
+const OUT = join(ROOT, '.vercel', 'output');
+const STATIC = join(OUT, 'static');
 const PORT = Number(process.env.PORT) || 4322;
 const HOST = process.argv.includes('--host') ? '0.0.0.0' : '127.0.0.1';
-const config = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
+
+if (!existsSync(join(OUT, 'config.json'))) {
+  console.error('No .vercel/output/config.json. Run `npm run build` first.');
+  process.exit(1);
+}
+const config = JSON.parse(readFileSync(join(OUT, 'config.json'), 'utf8'));
+const routes = (config.routes ?? []).map((r) => ({ ...r, re: r.src ? new RegExp(r.src) : null }));
+
+// the built function (one bundle for every on-demand route)
+const fnDir = join(OUT, 'functions', '_render.func');
+const vc = JSON.parse(readFileSync(join(fnDir, '.vc-config.json'), 'utf8'));
+const fn = (await import(pathToFileURL(join(fnDir, vc.handler)).href)).default;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -37,11 +53,6 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
-/** vercel.json `source` (path-to-regexp style, only the "(.*)" form is used here) → RegExp. */
-const toRegExp = (source) =>
-  new RegExp('^' + source.split('(.*)').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.*)') + '$');
-const rules = (config.headers ?? []).map((r) => ({ re: toRegExp(r.source), headers: r.headers }));
-
 function isFile(p) {
   try {
     return statSync(p).isFile();
@@ -50,45 +61,125 @@ function isFile(p) {
   }
 }
 
-function resolve(pathname) {
-  const safe = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, '');
+/** A static file for this path, like Vercel's filesystem handle (directory index + .html). */
+function staticFile(pathname) {
+  let safe;
+  try {
+    safe = normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, '');
+  } catch {
+    return null;
+  }
   if (safe.startsWith('..')) return null;
-  const base = join(DIST, safe);
+  const base = join(STATIC, safe);
   for (const p of [base, join(base, 'index.html'), `${base}.html`]) if (isFile(p)) return p;
   return null;
 }
 
-createServer((req, res) => {
-  const url = new URL(req.url ?? '/', 'http://localhost');
-  let path = url.pathname;
+const readBody = (req) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 
-  for (const r of rules) if (r.re.test(path)) for (const h of r.headers) res.setHeader(h.key, h.value);
+/** Text answers are compressed, like Vercel does (brotli, else gzip), so local Lighthouse numbers are realistic. */
+const COMPRESSIBLE = /^(text\/|application\/(json|javascript|xml)|image\/svg)/i;
+let acceptEncoding = '';
 
-  if (config.trailingSlash === false && path.length > 1 && path.endsWith('/')) {
-    res.writeHead(308, { Location: path.replace(/\/+$/, '') + url.search });
-    return res.end();
+/**
+ * Opened by the laptop's Wi-Fi address (to test on a phone)? Then it's plain http on a non-localhost origin, and
+ * the CSP's `upgrade-insecure-requests` makes the browser fetch every CSS/JS file over https, which this server
+ * doesn't have: the page shows unstyled. Local preview only: the rule is dropped for those requests. Deployed
+ * headers are unchanged (the live site is https).
+ */
+let lanRequest = false;
+const forLan = (headers) => {
+  if (!lanRequest) return headers;
+  const out = {};
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === 'content-security-policy') out[k] = v.replace(/;\s*upgrade-insecure-requests\s*/i, '');
+    else if (k.toLowerCase() !== 'strict-transport-security') out[k] = v;
   }
+  return out;
+};
 
-  let file = resolve(path);
-  let status = 200;
-  if (!file) {
-    file = join(DIST, '404.html');
-    status = 404;
+function send(res, status, headers, body) {
+  headers = forLan(headers);
+  const type = Object.entries(headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
+  if (body && body.length > 1024 && COMPRESSIBLE.test(type)) {
+    if (/\bbr\b/.test(acceptEncoding)) {
+      body = brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } });
+      headers = { ...headers, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' };
+    } else if (/\bgzip\b/.test(acceptEncoding)) {
+      body = gzipSync(body);
+      headers = { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' };
+    }
   }
-  res.writeHead(status, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
-  if (req.method === 'HEAD') return res.end();
-  createReadStream(file).pipe(res);
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
+createServer(async (req, res) => {
+  try {
+    acceptEncoding = String(req.headers['accept-encoding'] ?? '');
+    lanRequest = !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(String(req.headers.host ?? 'localhost'));
+    const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+    const path = url.pathname;
+    /** headers collected from `continue` routes, applied to whatever answers */
+    const acc = {};
+    const withAcc = (h = {}) => ({ ...h, ...acc });
+
+    for (const r of routes) {
+      if (r.handle === 'filesystem') {
+        const file = staticFile(path);
+        if (file) {
+          const body = req.method === 'HEAD' ? undefined : readFileSync(file);
+          return send(res, 200, withAcc({ 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }), body);
+        }
+        continue;
+      }
+      if (!r.handle && r.re) {
+        const m = r.re.exec(path);
+        if (!m) continue;
+        const sub = (v) => v.replace(/\$(\d)/g, (_, i) => m[Number(i)] ?? '');
+        if (r.status && r.status >= 300 && r.status < 400 && r.headers?.Location) {
+          return send(res, r.status, withAcc({ Location: sub(r.headers.Location) + url.search }));
+        }
+        if (r.headers) Object.assign(acc, Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k, sub(v)])));
+        if (r.dest === '_render') {
+          const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req);
+          const headers = new Headers();
+          for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+          headers.set('x-forwarded-for', req.socket.remoteAddress ?? '127.0.0.1');
+          const answer = await fn.fetch(new Request(url, { method: req.method, headers, body }));
+          const out = {};
+          answer.headers.forEach((v, k) => (out[k] = v));
+          return send(res, answer.status, withAcc(out), Buffer.from(await answer.arrayBuffer()));
+        }
+        if (r.dest) {
+          const file = staticFile(r.dest);
+          if (file) return send(res, r.status ?? 200, withAcc({ 'Content-Type': TYPES[extname(file)] ?? 'text/html' }), readFileSync(file));
+        }
+        if (!r.continue) break;
+      }
+    }
+    send(res, 404, withAcc({ 'Content-Type': 'text/plain' }), 'not found');
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) send(res, 500, { 'Content-Type': 'text/plain' }, 'local server error');
+  }
 })
   .on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       console.error(
-        `Port ${PORT} is already in use: probably this preview is already running (it always serves the latest dist/, ` +
-          `so just open http://localhost:${PORT}). Or close the other one, or pick another port: $env:PORT=4323; npm run preview:headers`,
+        `Port ${PORT} is already in use: probably an older preview is still running. Stop it (Ctrl+C in its terminal), ` +
+          `or pick another port: $env:PORT=4323; npm run preview:headers`,
       );
       process.exit(1);
     }
     throw err;
   })
   .listen(PORT, HOST, () => {
-    console.log(`dist/ with vercel.json headers → http://localhost:${PORT}`);
+    console.log(`Vercel build (static + functions, config.json routes and headers) → http://localhost:${PORT}`);
   });
