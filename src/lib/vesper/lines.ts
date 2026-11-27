@@ -209,7 +209,7 @@ export const POKES: readonly Beat[] = [
   { text: 'what.', expr: 'surprised' },
   { text: 'stop.', expr: 'sus' },
   { text: 'i have a scythe.', expr: 'angry' },
-  { text: "i'm telling him.", expr: 'angry' },
+  { text: "i'm reporting you to the admin.", expr: 'angry' },
   { text: "that's it. i'm moving.", expr: 'angry', eyes: 'flash' },
 ];
 

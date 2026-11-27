@@ -11,6 +11,7 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
 | 5. Case pages, SEO, security headers, deploy | **HALF DONE, not finished.** Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
 | 6. Skills section, section entrances, Vesper upgrades, background, type | **done** (owner tested, merged into `main`). Plan: [docs/PHASE-6.md](docs/PHASE-6.md), decisions: DECISIONS §15 | Opus 5.5 | planning chat |
+| 7. Light mode + Vesper in the tomb, "spot the phish" (replaces the reflex test), boxed sections, entrance timing, back buttons, hover explanations, scythe pointing, "did you know" | planned, not started: see [docs/PHASE-7.md](docs/PHASE-7.md). Runs before Phase 5 part 2 | Opus | new chat |
 
 Switch models with `/model` before sending the start prompt.
 
@@ -347,4 +348,4 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 - View transitions work only in Chromium and Safari 18.2+; Firefox navigates normally.
 - Headless screenshots can't show motion; the animations need a look in a real browser.
 
-**Next:** light mode + Vesper hiding in the tomb (new chat, Opus), then Phase 5 part 2 (deploy).
+**Next:** Phase 7 ([docs/PHASE-7.md](docs/PHASE-7.md), new chat, Opus), then Phase 5 part 2 (deploy).
