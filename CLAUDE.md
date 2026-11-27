@@ -21,7 +21,9 @@ Personal portfolio for a final-year CSE student focused on blue-team / defensive
 
 ## Commands
 - `npm run dev`: dev server at http://localhost:4321 (`npm run dev -- --host` to open it on a phone on the same Wi-Fi)
-- `npm run build` / `npm run preview`
+- `npm run build`: `astro build` + `scripts/check-dist.mjs` (fails on any inline script not allowed by the CSP hash in `vercel.json`)
+- `npm run preview` / `npm run preview:headers` (serves `dist/` on :4322 with `vercel.json`'s headers, to test the CSP)
+- `npm run check:dist`: print inline-script hashes (paste into `vercel.json` if the no-flash script in `index.astro` changes)
 - `npm run check`: Astro + TypeScript type check
 - `npm test`: Vitest unit tests (`tests/`). Run from PowerShell or `E:\PORTFOLIO`; a lowercase `/e/` path in Git Bash makes Vitest load twice and fail.
 
@@ -37,12 +39,15 @@ src/
   content/       content collections (cases/, writeups/)
   data/          site.ts: name, links, certifications, copy in one place
   pages/         routes
-public/          favicon, robots.txt, .well-known/
+public/          favicon, résumé (robots.txt, og.png, security.txt are endpoints in src/pages/)
+scripts/         check-dist.mjs (build guard), serve-dist.mjs (local headers)
+vercel.json      CSP + security headers
 ```
 
 ## Hard rules
 - **Golden rule:** a line about the visitor renders only if the browser confirmed it. No guesses, no IP geolocation, no fingerprinting stored or sent anywhere.
 - Visitor text is always rendered with `textContent`, never `innerHTML`.
+- Strict CSP: no new inline `<script>`, `style=""` or `on*=` in HTML. Set styles from JS via `el.style` only. The domain is one line in `astro.config.mjs`.
 - Every detection call is feature-detected and wrapped in try/catch; failure means the line is skipped.
 - `--alert` red is only for the observing dot and the keeper's eyes.
 - Sentence case everywhere. No emoji icons, no gradient washes, no card grids with shadows.

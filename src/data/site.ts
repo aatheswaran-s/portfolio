@@ -6,9 +6,10 @@
 export const site = {
   name: 'Aatheswaran S.',
   shortName: 'Aatheswaran',
-  title: 'Aatheswaran S. — Blue-team & cloud security',
+  /** Homepage <title> + meta description: what Google shows for "Aatheswaran" (Phase 5 SEO). */
+  title: 'Aatheswaran S. — Blue-team & cloud security, SRM CSE',
   description:
-    'Final-year CSE student at SRM working on the defensive side of security: detection, cloud, and the tools between them.',
+    'Aatheswaran S., final-year CSE student at SRM: blue-team detection and cloud security. CompTIA Security+, Google Cloud ACE, TryHackMe top 1%. Open to work.',
   intro:
     'Final-year CSE at SRM. I work on the defensive side of security: detection, cloud, and the tools between them.',
   jobTitle: 'Security Analyst (blue team, cloud)',
@@ -21,6 +22,53 @@ export const site = {
   status: 'open to work',
   certifications: ['CompTIA Security+', 'Google Cloud ACE'],
   signoff: 'May The Skills Be With You',
+} as const;
+
+/**
+ * Search + security metadata (Phase 5). The domain itself lives in one place: `site` in astro.config.mjs.
+ * Everything that needs an absolute URL (canonical, sitemap, robots.txt, OG image, security.txt) derives from it.
+ */
+export const seo = {
+  /** Other ways people search for him (Person JSON-LD `alternateName`). */
+  alternateNames: ['Aatheswaran', 'Aatheswaran S'],
+  /**
+   * Google Search Console "HTML tag" verification: paste only the content="…" value here, e.g. 'AbC123…'.
+   * Empty = no tag rendered. (A DNS TXT record on the domain works too and needs no code at all.)
+   */
+  googleSiteVerification: '',
+  knowsAbout: [
+    'Blue team',
+    'Security operations (SOC)',
+    'Threat detection',
+    'Detection engineering',
+    'Incident response',
+    'SIEM',
+    'Wazuh',
+    'Suricata',
+    'Sysmon',
+    'MITRE ATT&CK',
+    'Cloud security',
+    'Google Cloud',
+    'Identity and access management',
+    'Web application security',
+    'Linux',
+    'Python',
+  ],
+} as const;
+
+/** /.well-known/security.txt (RFC 9116). Renew `expires` before it passes (the build warns 60 days ahead). */
+export const securityTxt = {
+  expires: '2027-11-27T00:00:00.000Z',
+  preferredLanguages: 'en',
+} as const;
+
+/**
+ * Feature switches. Writeups are off on purpose (owner, Phase 5): no nav link, no homepage section, no route,
+ * no sitemap entry, no Ctrl+K entry, even if a post exists. Set to true once the first writeup is ready;
+ * it then auto-enables only when src/content/writeups has a non-draft post (brief §8).
+ */
+export const features = {
+  writeups: false,
 } as const;
 
 export type Social = {

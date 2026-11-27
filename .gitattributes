@@ -1,0 +1,14 @@
+# LF everywhere, so files hash the same on Windows and on Vercel's Linux build.
+# The CSP allows the inline no-flash script in src/pages/index.astro by its SHA-256; CRLF would change it.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

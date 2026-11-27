@@ -1,0 +1,135 @@
+---
+/*
+ * /writeups (list) and /writeups/<id> (post), brief §8. While writeups are off (src/lib/writeups.ts),
+ * getStaticPaths returns nothing, so neither route exists in the build or the sitemap.
+ */
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { publishedWriteups, type Writeup } from '../../lib/writeups';
+
+export async function getStaticPaths() {
+  const posts = await publishedWriteups();
+  if (posts.length === 0) return [];
+  return [
+    { params: { path: undefined }, props: { posts, entry: undefined } },
+    ...posts.map((entry) => ({ params: { path: entry.id }, props: { posts, entry } })),
+  ];
+}
+
+interface Props {
+  posts: Writeup[];
+  entry?: Writeup;
+}
+
+const { posts, entry } = Astro.props;
+const Content = entry ? (await render(entry)).Content : null;
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+{
+  entry && Content ? (
+    <Base title={`${entry.data.title} — writeup by ${site.name}`} description={entry.data.summary} type="article">
+      <article class="page">
+        <a class="back mono" href="/writeups">cd ..</a>
+        <p class="meta mono">
+          <time datetime={entry.data.date.toISOString()}>{fmt(entry.data.date)}</time>
+          {entry.data.tags.length > 0 && ` · ${entry.data.tags.join(' · ')}`}
+        </p>
+        <h1>{entry.data.title}</h1>
+        <p class="summary">{entry.data.summary}</p>
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
+    </Base>
+  ) : (
+    <Base title={`Writeups — ${site.name}`} description={`Labs, CTFs and detection notes by ${site.name}.`}>
+      <article class="page">
+        <a class="back mono" href="/">cd ~</a>
+        <h1>Writeups</h1>
+        <ol class="list" role="list">
+          {posts.map(({ id, data }) => (
+            <li>
+              <a href={`/writeups/${id}`}>
+                <time class="mono" datetime={data.date.toISOString()}>{fmt(data.date)}</time>
+                <span class="t">{data.title}</span>
+                <span class="s">{data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </article>
+    </Base>
+  )
+}
+
+<style>
+  .page {
+    max-width: 760px;
+    padding-block: var(--s-7) var(--s-6);
+  }
+
+  .back {
+    font-size: var(--fs-small);
+    color: var(--path);
+  }
+
+  .meta,
+  time {
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .meta {
+    margin-top: var(--s-7);
+  }
+
+  h1 {
+    margin-top: var(--s-2);
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .summary {
+    margin-top: var(--s-4);
+    font-size: var(--fs-lead);
+    color: var(--text-2);
+  }
+
+  .prose {
+    margin-top: var(--s-7);
+    color: var(--text-2);
+  }
+
+  .list {
+    margin-top: var(--s-7);
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .list a {
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-5) var(--s-3);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .list a:hover {
+    background: var(--row-hover);
+  }
+
+  .t {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .s {
+    color: var(--text-2);
+  }
+</style>

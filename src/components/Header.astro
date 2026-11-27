@@ -9,8 +9,10 @@
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
+import { writeupsEnabled } from '../lib/writeups';
 
-const hasWriteups = (await getCollection('writeups')).length > 0;
+/** False while `features.writeups` is off (src/lib/writeups.ts). */
+const hasWriteups = await writeupsEnabled();
 const cases = (await getCollection('cases')).sort((a, b) => a.data.number.localeCompare(b.data.number));
 const onHome = Astro.url.pathname === '/';
 const base = onHome ? '' : '/';
@@ -96,6 +98,7 @@ const groups = [
       ))
     }
     <li data-cmd="cat resume.pdf" data-hint="download the résumé" data-keywords="cv resume download" data-href={site.resume} data-download></li>
+    {hasWriteups && <li data-cmd="ls writeups" data-hint="notes from labs and CTFs" data-keywords="blog posts notes ctf" data-href="/writeups" />}
     <li data-cmd="man how-did-i-know" data-hint="every intro line, the API, how to block it" data-keywords="privacy tracking fingerprint how" data-href="/how-did-i-know"></li>
     {onHome && <li data-cmd="./intro --replay" data-hint="watch the intro again" data-keywords="replay intro again restart scan" data-action="replay" />}
     <li data-cmd="./recruiter-view" data-hint="the short version, for people hiring" data-keywords="recruiter hr hiring short tldr summary calm" data-action="recruiter"></li>

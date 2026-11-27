@@ -1,0 +1,81 @@
+---
+/* Homepage: the latest 3 writeups (brief §8). Renders nothing while writeups are off (src/lib/writeups.ts). */
+import SectionLabel from './SectionLabel.astro';
+import { publishedWriteups } from '../lib/writeups';
+
+const latest = (await publishedWriteups()).slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+{
+  latest.length > 0 && (
+    <section id="writeups" aria-labelledby="writeups-label">
+      <SectionLabel id="writeups-label" command="ls -t ./writeups | head -3" />
+      <ol class="posts" role="list">
+        {latest.map(({ id, data }) => (
+          <li>
+            <a class="post" href={`/writeups/${id}`}>
+              <time class="mono" datetime={data.date.toISOString()}>{fmt(data.date)}</time>
+              <h3>{data.title}</h3>
+              <p>{data.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <a class="all mono" href="/writeups">ls ./writeups</a>
+    </section>
+  )
+}
+
+<style>
+  .posts {
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .post {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--s-5);
+    align-items: baseline;
+    padding: var(--s-5) var(--s-3);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .post:hover,
+  .post:focus-visible {
+    background: var(--row-hover);
+  }
+
+  time {
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  p {
+    color: var(--text-2);
+  }
+
+  .all {
+    display: inline-block;
+    margin-top: var(--s-4);
+    font-size: var(--fs-small);
+    color: var(--path);
+  }
+
+  @media (max-width: 760px) {
+    .post {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+  }
+</style>

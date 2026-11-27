@@ -3,7 +3,7 @@
 Everything agreed after the original brief ([portfolio-build-prompt.md](../portfolio-build-prompt.md)).
 Where this file and the brief disagree, **this file wins**. Each phase chat should read this first.
 
-Last updated: 2026-11-27 (Phase 4 chat: lurking every visit, see §13).
+Last updated: 2026-11-27 (Phase 5 part 1: SEO, CSP + headers, writeups held back, see §14).
 
 ---
 
@@ -303,3 +303,34 @@ Agreed 2026-11-27 in the Phase 4 chat. **Where §13 disagrees with §10, §13 wi
   - What it does: no intro, a **TL;DR panel** on top of the homepage (role + status, facts as chips, the internship, the three case files, Résumé / Email / LinkedIn, "exit recruiter view"), Vesper says "oh. a recruiter. i'll behave." and stays in his tomb (the chat still works), no typing/counting flourishes.
   - The homepage's inline head script now also reads `aat_mode` / `?r=` before paint (no flash of the intro or the panel). Phase 5 hashes this script for the CSP, so hash the final version.
 
+---
+
+## 14. Phase 5 part 1: SEO, security headers, writeups held back
+
+Agreed 2026-11-27 (Phase 5 chat, part 1). Part 2 = case study pages + Vercel deploy + Lighthouse, **on hold until Phase 6 is done** ([PHASE-6.md](PHASE-6.md)); leftovers checklist in PROGRESS.md.
+
+### Writeups: not featured yet (owner)
+- `features.writeups = false` in `src/data/site.ts`. While off: no nav link, no homepage section, no `/writeups` routes, no sitemap entry, no Ctrl+K entry, and nothing in the HTML source. `scripts/check-dist.mjs` fails the build if any of that leaks.
+- The collection and the auto-enable logic stay (brief §8): set the flag to `true` and the section, nav link, Ctrl+K entry, `/writeups` and `/writeups/<id>` appear once there's a non-draft post (`src/lib/writeups.ts`, `src/pages/writeups/[...path].astro`, `src/components/Writeups.astro`).
+- The "writeups collection is empty" build warnings are gone: the content loader skips the folder while off or empty, and `getCollection('writeups')` is never called while off.
+
+### SEO
+- **Goal:** first result for "Aatheswaran" / "Aatheswaran S", with a title and description that say who he is.
+- Homepage title: `Aatheswaran S. — Blue-team & cloud security, SRM CSE` (52 chars). Description (155 chars): "Aatheswaran S., final-year CSE student at SRM: blue-team detection and cloud security. CompTIA Security+, Google Cloud ACE, TryHackMe top 1%. Open to work." Both in `site.ts`.
+- Person JSON-LD (`@graph` with a WebSite): name, alternateName (`Aatheswaran`, `Aatheswaran S`), jobTitle "Cybersecurity student (blue team, cloud security)" (not "Security Analyst": he's a student, and the golden rule applies to claims about him too), alumniOf SRMIST, knowsAbout, hasCredential (Security+ and ACE with issuer, dates and Credly verify URL), award (TryHackMe top 1%), sameAs LinkedIn/GitHub/TryHackMe/Credly. Lists in `seo` in `site.ts`.
+- OG/Twitter image: generated at build (`src/pages/og.png.ts`, satori + resvg, 1200×630) in the site's style: dot grid, radar rings + sweep, prompt line, name in Martian Mono 800, the three credentials, "open to work", the domain. Static (non-variable) font files are devDependencies for this only, so Martian Mono is at normal width, not 112.5%.
+- Sitemap via `@astrojs/sitemap`: home, the three cases, `/how-did-i-know`. Never the 404 or writeups (while off); `?r=1` isn't a route, and the canonical always drops query strings. `robots.txt` and `security.txt` are endpoints built from the domain.
+- **Domain = one line:** `const SITE` in `astro.config.mjs`. Canonical, sitemap, robots.txt, og:image, JSON-LD and security.txt's Canonical all derive from it. Placeholder `aatheswaran.dev` until bought.
+- Google Search Console: `seo.googleSiteVerification` in `site.ts` (paste the token; empty = no tag). DNS TXT verification on the domain is the alternative and needs no code.
+- Case pages take `metaTitle` / `metaDescription` from frontmatter; `/how-did-i-know` has its own.
+
+### Security headers (`vercel.json`)
+- CSP: `default-src 'self'; script-src 'self' 'sha256-<no-flash script>'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`. No `'unsafe-inline'` anywhere, styles included. Styles set from JS through `el.style` (CSSOM) are allowed by CSP; `style="…"` in HTML is not, and the build check forbids it.
+- Plus HSTS (2 years, includeSubDomains, **no preload** until the domain is final), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `COOP: same-origin`, Permissions-Policy denying unused features (camera, mic, geolocation, payment, USB…). It does **not** list battery, `ch-ua-*` or clipboard-write (the intro and the copy-email button need them). Only features Chrome recognises are listed, so the console stays clean.
+- `/_astro/*` gets `Cache-Control: immutable` (hashed file names).
+- **Line endings:** `.gitattributes` forces LF. Git on this PC checked files out as CRLF, which would have made the local hash differ from Vercel's.
+- **Hash guard:** `npm run build` = `astro build && node scripts/check-dist.mjs`. It fails if `dist/` has any executable inline script whose hash isn't in vercel.json, more than one inline script, a stale hash, inline `on*=` handlers, `javascript:` URLs, `style=""` or `<style>`, writeups while off, or an expired security.txt (warns 60 days before). `tests/csp.test.ts` checks the hash against `index.astro` too. **Changing the no-flash script:** run `npm run check:dist`, paste the printed hash into vercel.json.
+- `Reveal.astro` is no longer inlined (`vite.build.assetsInlineLimit: 0`); fonts are files, not `data:` URIs.
+- Markdown code blocks use Prism (classes) instead of Shiki (inline `style=""`), for the strict `style-src`.
+- `/.well-known/security.txt`: Contact (mailto), Expires 2027-11-27, Preferred-Languages en, Canonical on the domain. Expiry lives in `securityTxt` in `site.ts`.
+- **Local header testing:** `npm run preview:headers` serves `dist/` on :4322 with vercel.json's headers (`scripts/serve-dist.mjs`); `npm run preview` doesn't apply them.
