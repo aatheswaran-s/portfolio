@@ -1,0 +1,475 @@
+---
+/*
+ * Skills and tools (Phase 6, docs/PHASE-6.md §3): four domains on a radar, each with three groups.
+ * Server-rendered: without JS every domain's panel shows, one after another. With JS (skills.ts) the tabs
+ * appear, one domain shows at a time, the radar locks onto it, and Vesper reacts.
+ * Logos: Simple Icons in their brand colour (`color` is an SVG presentation attribute, so the strict CSP
+ * that blocks style="" doesn't mind it). Concepts: Lucide, in the domain colour.
+ */
+import { Icon } from 'astro-icon/components';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import SectionLabel from './SectionLabel.astro';
+import { skillDomains } from '../data/skills';
+import { logoColour } from '../data/brands';
+import { blipsFor, wedge, QUADRANT, RINGS, R, C, SIZE } from '../lib/skillsRadar';
+
+// official logo files for tools Simple Icons doesn't have (src/data/skills.ts `mark`)
+const marks = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
+const markSrc = (name: string) => marks[`../assets/logos/${name}.png`]?.default;
+
+const blips = skillDomains.map((d) => ({ key: d.key, list: blipsFor(d) }));
+const total = blips.reduce((n, b) => n + b.list.length, 0);
+const CORNER: Record<string, [number, number, 'start' | 'end']> = {
+  off: [14, 22, 'start'],
+  def: [386, 22, 'end'],
+  cloud: [386, 388, 'end'],
+  fs: [14, 388, 'start'],
+};
+---
+
+<section id="skills" aria-labelledby="skills-label" data-enter="lock">
+  <SectionLabel id="skills-label" command="ls ./skills" meta={`${total} skills · 4 domains`} />
+  <div class="skills" data-skills>
+    <div class="radar-col">
+      <div class="radar">
+        <span class="lock-br a" aria-hidden="true"></span>
+        <span class="lock-br b" aria-hidden="true"></span>
+        <span class="lock-br c" aria-hidden="true"></span>
+        <span class="lock-br d" aria-hidden="true"></span>
+        <svg class="sk-radar" viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true" focusable="false" data-skills-radar>
+          {
+            skillDomains.map((d) => (
+              <path class={`q d-${d.key}`} d={wedge(...QUADRANT[d.key])} data-domain={d.key}>
+                <title>{d.name}</title>
+              </path>
+            ))
+          }
+          {RINGS.map((r) => <circle class="ring" cx={C} cy={C} r={r} />)}
+          <path class="ring" d={`M${C - R} ${C}H${C + R}M${C} ${C - R}V${C + R}`} />
+          {skillDomains.map((d) => <path class={`edge d-${d.key}`} d={wedge(...QUADRANT[d.key])} />)}
+          <path class="sweep" d={wedge(-30, 0)} />
+          {
+            blips.map((b) =>
+              b.list.map((p) => <circle class={`b d-${b.key}`} cx={p.x} cy={p.y} r="3.4" data-skill={p.id} />),
+            )
+          }
+          <circle class="hot" cx="-50" cy="-50" r="10" data-skills-hot />
+          {
+            skillDomains.map((d) => {
+              const [x, y, anchor] = CORNER[d.key]!;
+              return (
+                <text class={`corner d-${d.key}`} x={x} y={y} text-anchor={anchor}>
+                  {d.short} · {blips.find((b) => b.key === d.key)!.list.length}
+                </text>
+              );
+            })
+          }
+        </svg>
+      </div>
+      <p class="cap mono" aria-hidden="true" data-skills-cap>hover a skill to find it on the radar</p>
+    </div>
+
+    <div class="detail">
+      <div class="tabs" role="tablist" aria-label="Skill domains" hidden data-skills-tabs>
+        {
+          skillDomains.map((d) => (
+            <button
+              type="button"
+              role="tab"
+              class={`tab mono d-${d.key}`}
+              id={`sk-tab-${d.key}`}
+              aria-controls={`sk-panel-${d.key}`}
+              aria-selected="false"
+              tabindex="-1"
+              data-domain={d.key}
+            >
+              <span class="dot" aria-hidden="true" />
+              {d.short}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        skillDomains.map((d) => (
+          <div class={`panel d-${d.key}`} id={`sk-panel-${d.key}`} data-panel={d.key}>
+            <div class="phead">
+              <h3>
+                <span class="dot" aria-hidden="true" />
+                {d.name}
+              </h3>
+              <p>{d.blurb}</p>
+            </div>
+            <div class="groups">
+              {d.groups.map((g, gi) => (
+                <div class="group">
+                  <h4 class="mono">{g.name}</h4>
+                  <ul class="chips" role="list">
+                    {g.skills.map((sk, si) => {
+                      const colour = sk.logo ? logoColour(sk.logo) : null;
+                      return (
+                        <li class="chip" data-skill={`${d.key}-${gi}-${si}`}>
+                          {sk.mark && markSrc(sk.mark) ? (
+                            <Image src={markSrc(sk.mark)!} alt="" width={32} height={32} class="mark" />
+                          ) : sk.logo ? (
+                            <Icon name={`simple-icons:${sk.logo}`} class="logo" aria-hidden="true" {...(colour ? { color: colour } : {})} />
+                          ) : (
+                            <Icon name={`lucide:${sk.icon ?? d.icon}`} class="gen" aria-hidden="true" />
+                          )}
+                          {sk.name}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSkills } from './skills';
+  initSkills();
+</script>
+
+<style>
+  .skills {
+    display: grid;
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    gap: var(--s-7);
+    align-items: start;
+  }
+
+  /* domain colours */
+  .d-off {
+    --c: var(--dom-off);
+  }
+  .d-def {
+    --c: var(--dom-def);
+  }
+  .d-cloud {
+    --c: var(--dom-cloud);
+  }
+  .d-fs {
+    --c: var(--dom-fs);
+  }
+
+  /* ---------- radar ---------- */
+  .radar {
+    position: relative;
+    aspect-ratio: 1;
+    padding: var(--s-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .lock-br {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--path);
+    pointer-events: none;
+  }
+  .lock-br.a {
+    top: -6px;
+    left: -6px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .lock-br.b {
+    top: -6px;
+    right: -6px;
+    border-left: 0;
+    border-bottom: 0;
+  }
+  .lock-br.c {
+    bottom: -6px;
+    left: -6px;
+    border-right: 0;
+    border-top: 0;
+  }
+  .lock-br.d {
+    bottom: -6px;
+    right: -6px;
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .sk-radar {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .q {
+    fill: var(--c);
+    fill-opacity: 0.035;
+    transition: fill-opacity 0.3s var(--ease);
+  }
+
+  .ring {
+    fill: none;
+    stroke: #1e2444;
+    pointer-events: none;
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--c);
+    stroke-opacity: 0;
+    pointer-events: none;
+    transition: stroke-opacity 0.3s var(--ease);
+  }
+
+  .sweep {
+    fill: var(--path);
+    fill-opacity: 0.08;
+    pointer-events: none;
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: sk-spin 7s linear infinite;
+  }
+
+  .b {
+    fill: var(--c);
+    pointer-events: none;
+    transition:
+      opacity 0.3s var(--ease),
+      r 0.3s var(--ease);
+  }
+
+  .hot {
+    fill: none;
+    stroke: var(--c, var(--text));
+    stroke-width: 1.5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .hot.on {
+    opacity: 1;
+  }
+
+  .corner {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--muted);
+    transition: fill 0.3s;
+  }
+
+  /* one domain locked on (skills.ts sets data-active): --on is 1 for its parts, 0 for the others */
+  .sk-radar[data-active='off'] .d-off,
+  .sk-radar[data-active='def'] .d-def,
+  .sk-radar[data-active='cloud'] .d-cloud,
+  .sk-radar[data-active='fs'] .d-fs {
+    --on: 1;
+  }
+
+  .sk-radar[data-active] .b {
+    opacity: calc(0.28 + 0.72 * var(--on, 0));
+    r: calc(2.6px + 1.6px * var(--on, 0));
+  }
+
+  .sk-radar[data-active='off'] .b.d-off,
+  .sk-radar[data-active='def'] .b.d-def,
+  .sk-radar[data-active='cloud'] .b.d-cloud,
+  .sk-radar[data-active='fs'] .b.d-fs {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .sk-radar[data-active] .q {
+    fill-opacity: calc(0.02 + 0.08 * var(--on, 0));
+    cursor: pointer;
+  }
+
+  .sk-radar[data-active] .edge {
+    stroke-opacity: calc(0.6 * var(--on, 0));
+  }
+
+  .sk-radar[data-active] .corner {
+    fill: color-mix(in srgb, var(--text) calc(var(--on, 0) * 100%), var(--muted));
+  }
+
+  .cap {
+    min-height: 1.5em;
+    margin-top: var(--s-3);
+    text-align: center;
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  /* ---------- tabs + panels ---------- */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-bottom: var(--s-4);
+  }
+
+  .tabs[hidden] {
+    display: none;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 7px 12px;
+    font-size: var(--fs-small);
+    color: var(--text-2);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  .tab:hover {
+    background: var(--hover-fill);
+    color: var(--text);
+  }
+
+  .tab[aria-selected='true'] {
+    color: var(--text);
+    border-color: var(--c);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .panel {
+    padding: var(--s-5);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .panel + .panel {
+    margin-top: var(--s-4);
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+
+  .phead {
+    margin-bottom: var(--s-5);
+  }
+
+  .phead h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-case);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--c);
+  }
+
+  .phead p {
+    margin-top: var(--s-1);
+    color: var(--text-2);
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--s-5);
+  }
+
+  h4 {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-meta);
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 9px;
+    font: var(--fs-small) / 1.3 var(--font-mono);
+    color: var(--text);
+    background: color-mix(in srgb, var(--c) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    border-radius: 6px;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .chip.hot,
+  .chip:hover {
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+    border-color: var(--c);
+  }
+
+  .chip :global(svg),
+  .chip :global(img.mark) {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+
+  /* official logo files (Wazuh, Suricata, Nmap, Scapy): a touch of rounding for the square ones */
+  .chip :global(img.mark) {
+    border-radius: 3px;
+    object-fit: contain;
+  }
+
+  /* brand logos carry their own colour (an SVG `color` attribute); dark brands fall back to the text colour */
+  .chip :global(svg.logo:not([color])) {
+    color: var(--text);
+  }
+
+  .chip :global(svg.gen) {
+    color: var(--c);
+    opacity: 0.8;
+  }
+
+  @keyframes sk-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .skills {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+    }
+
+    .radar-col {
+      width: 100%;
+      max-width: 360px;
+      margin-inline: auto;
+    }
+  }
+</style>

@@ -1,5 +1,10 @@
 ---
-/* Decorative backdrop shared by the intro and the site: drifting dot grid, radar sweep, three rings. */
+/*
+ * Decorative backdrop shared by the intro and the site.
+ * CSS layers (drifting dot grid, radar sweep, three rings) are the no-JS fallback; background.ts swaps in a
+ * canvas that draws the same thing plus blips, range labels, a phosphor trail and cursor glow (Phase 6).
+ * Film grain is a small SVG file (`img-src 'self'`: no data: or blob: images under the CSP).
+ */
 ---
 
 <div class="bg" aria-hidden="true">
@@ -8,7 +13,14 @@
   <div class="ring r1"></div>
   <div class="ring r2"></div>
   <div class="ring r3"></div>
+  <canvas class="radar-live"></canvas>
+  <div class="grain"></div>
 </div>
+
+<script>
+  import { initBackground } from './background';
+  initBackground();
+</script>
 
 <style>
   .bg {
@@ -17,6 +29,7 @@
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
+    view-transition-name: backdrop;
   }
 
   .dots {
@@ -60,6 +73,31 @@
   .r3 {
     width: 300px;
     height: 300px;
+  }
+
+  .radar-live {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  /* the canvas took over: hide the CSS layers it replaces */
+  .bg.live .radar-live {
+    display: block;
+  }
+
+  .bg.live :is(.dots, .radar, .ring) {
+    display: none;
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    background: url('/grain.svg') repeat;
+    background-size: 180px 180px;
+    opacity: 0.07;
   }
 
   @keyframes drift {

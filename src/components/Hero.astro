@@ -10,7 +10,7 @@ const found = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{
 const portrait = Object.values(found)[0]?.default;
 ---
 
-<section id="about" class="hero" aria-labelledby="name">
+<section id="about" class="hero" aria-labelledby="name" data-enter="boot">
   <!-- The intro (Phase 2) rewrites the name inside the quotes via [data-greeting-name]. -->
   <div class="greet-row">
     <p class="greet mono">
@@ -129,6 +129,18 @@ const portrait = Object.values(found)[0]?.default;
     font-size: var(--fs-lead);
     line-height: 1.45;
     color: var(--text-2);
+  }
+
+  /* a shell waiting for input (Phase 6) */
+  .lead::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 5px;
+    vertical-align: -0.14em;
+    background: var(--prompt);
+    animation: type-blink 1.05s steps(1) infinite;
   }
 
   .status {

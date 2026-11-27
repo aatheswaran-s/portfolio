@@ -36,7 +36,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
           <time datetime={entry.data.date.toISOString()}>{fmt(entry.data.date)}</time>
           {entry.data.tags.length > 0 && ` · ${entry.data.tags.join(' · ')}`}
         </p>
-        <h1>{entry.data.title}</h1>
+        <h1 data-decode>{entry.data.title}</h1>
         <p class="summary">{entry.data.summary}</p>
         <div class="prose">
           <Content />
@@ -63,6 +63,12 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     </Base>
   )
 }
+
+<script>
+  // writeup titles decode once (Phase 6); does nothing while writeups are off (no page is built)
+  import { decodeAll } from '../../lib/scramble';
+  decodeAll();
+</script>
 
 <style>
   .page {

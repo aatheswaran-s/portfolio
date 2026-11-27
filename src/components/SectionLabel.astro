@@ -1,13 +1,21 @@
 ---
-/* The `$ command` label above each homepage section. */
+/*
+ * The `$ command` label above each homepage section. Phase 6: an optional `meta` reads like the command's
+ * output on the right ("3 files"), joined by a hairline. flair.ts types the command out; the caret it
+ * appends lands after the command because the meta is ordered last.
+ */
 interface Props {
   command: string;
   id?: string;
+  /** Short output shown on the right, e.g. "3 files". */
+  meta?: string;
 }
-const { command, id } = Astro.props;
+const { command, id, meta } = Astro.props;
 ---
 
-<h2 class="label mono" id={id}><span class="sh-user" aria-hidden="true">$</span> {command}</h2>
+<h2 class:list={['label', 'mono', { 'has-meta': meta }]} id={id}>
+  <span class="sh-user" aria-hidden="true">$</span> {command}{meta && <span class="out" aria-hidden="true">{meta}</span>}
+</h2>
 
 <style>
   .label {
@@ -15,5 +23,31 @@ const { command, id } = Astro.props;
     font-size: var(--fs-small);
     font-weight: 400;
     color: var(--muted);
+  }
+
+  .has-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5ch;
+  }
+
+  .out {
+    order: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--s-3);
+    white-space: nowrap;
+    font-size: var(--fs-meta);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .out::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
 </style>

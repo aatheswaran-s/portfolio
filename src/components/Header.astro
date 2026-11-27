@@ -1,7 +1,7 @@
 ---
 /*
  * Sticky site header. Nine homepage sections, five groups (owner, Phase 4):
- *   About = hero + achievements + off-duty · Credentials = certifications + TryHackMe · Work = case files ·
+ *   About = hero + achievements + off-duty · Credentials = certifications + TryHackMe + skills · Work = case files ·
  *   Experience = experience + education · Contact.
  * `data-spy` lists the sections that light a link up as you scroll (src/components/nav.ts).
  * Phones: the links fold into a <details> menu, which works without JS.
@@ -19,7 +19,7 @@ const base = onHome ? '' : '/';
 
 const groups = [
   { label: 'About', id: 'about', spy: '#about, section[aria-labelledby="achievements-label"], section[aria-labelledby="offduty-label"]' },
-  { label: 'Credentials', id: 'certifications', spy: '#certifications, #tryhackme' },
+  { label: 'Credentials', id: 'certifications', spy: '#certifications, #tryhackme, #skills' },
   { label: 'Work', id: 'work', spy: '#work' },
   { label: 'Experience', id: 'experience', spy: '#experience, #education' },
   { label: 'Contact', id: 'contact', spy: '#contact' },
@@ -80,6 +80,14 @@ const groups = [
         </nav>
       </details>
     </div>
+    {
+      onHome && (
+        <>
+          <span class="prog" aria-hidden="true" data-range-bar />
+          <span class="range mono" aria-hidden="true" data-range />
+        </>
+      )
+    }
   </div>
 
   <!-- Commands for the Ctrl+K jump bar (src/components/palette.ts). Plain data, never shown. -->
@@ -87,6 +95,7 @@ const groups = [
     <li data-cmd="cd ~/about" data-hint="who he is, achievements, off-duty" data-keywords="home top hero intro" data-href={`${base}#about`}></li>
     <li data-cmd="cd credentials" data-hint="Security+, Google Cloud ACE, badges" data-keywords="certs certifications comptia credly" data-href={`${base}#certifications`}></li>
     <li data-cmd="cd work" data-hint="case files" data-keywords="projects cases portfolio" data-href={`${base}#work`}></li>
+    <li data-cmd="cd skills" data-hint="offensive, defensive, GCP cloud, full-stack" data-keywords="skills tools stack tech wazuh burp gcp react" data-href={`${base}#skills`}></li>
     <li data-cmd="cd tryhackme" data-hint="top 1%, streak, badges" data-keywords="thm ctf rank" data-href={`${base}#tryhackme`}></li>
     <li data-cmd="cd experience" data-hint="internship, club" data-keywords="jobs work history intern" data-href={`${base}#experience`}></li>
     <li data-cmd="cd education" data-hint="B.Tech CSE, SRMIST" data-keywords="college university cgpa degree" data-href={`${base}#education`}></li>
@@ -137,6 +146,42 @@ const groups = [
     transition:
       background 0.3s,
       border-color 0.3s;
+  }
+
+  /* Phase 6: scroll progress as a radar range (src/components/nav.ts) */
+  .bar {
+    position: relative;
+  }
+
+  .prog {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -1px;
+    height: 1px;
+    background: var(--path);
+    opacity: 0.6;
+    transform-origin: 0 50%;
+    scale: var(--p, 0) 1;
+    pointer-events: none;
+  }
+
+  .range {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 14px;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1100px) {
+    .range {
+      display: block;
+    }
   }
 
   .site-header[data-scrolled] .bar {

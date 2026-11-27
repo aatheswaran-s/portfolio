@@ -30,8 +30,8 @@ const rest = credentials.filter((c) => c.kind !== 'certification');
 const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certification$/, '');
 ---
 
-<section id="certifications" aria-labelledby="certs-label">
-  <SectionLabel id="certs-label" command="cat ./certifications" />
+<section id="certifications" aria-labelledby="certs-label" data-enter="verify">
+  <SectionLabel id="certs-label" command="cat ./certifications" meta={`${certs.length} certs · ${rest.length} badges`} />
 
   <ul class="certs" role="list">
     {
@@ -42,7 +42,10 @@ const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certificat
             {src && <Image src={src} alt={`${DISPLAY[c.name] ?? c.name} badge`} width={112} height={112} class="badge" />}
             <div class="body">
               <h3>{DISPLAY[c.name] ?? c.name}</h3>
-              <p class="issuer mono">{c.issuer}</p>
+              <p class="issuer mono">
+                {c.issuer}
+                <Icon name="lucide:badge-check" class="vcheck" aria-hidden="true" />
+              </p>
               {WHAT[c.name] && <p class="what">{WHAT[c.name]}</p>}
               <p class="meta mono">
                 <span>issued {month(c.issued)}</span>
@@ -113,9 +116,20 @@ const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certificat
   }
 
   .issuer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 2px;
     font-size: var(--fs-meta);
     color: var(--muted);
+  }
+
+  /* verified tick: pops in after the verify scan (src/styles/entrances.css) */
+  .issuer :global(.vcheck) {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--prompt);
   }
 
   .what {

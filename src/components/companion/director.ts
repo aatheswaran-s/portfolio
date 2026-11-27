@@ -17,6 +17,7 @@ import {
   POKES,
   READ_ALL_BEAT,
   SELECT_BEAT,
+  SKILL_DOMAIN_BEATS,
   moodBeat,
   type Season,
   EXCUSES,
@@ -61,6 +62,7 @@ const GUIDE: Record<Target, Pointer> = {
   contact: SECTIONS.contact.pool[0]!,
   about: SECTIONS.hero.fixed![0]!,
   thm: SECTIONS.thm.pool[0]!,
+  skills: SECTIONS.skills.pool[0]!,
   experience: SECTIONS.experience.pool[0]!,
   education: SECTIONS.education.pool[1]!,
   offduty: SECTIONS.offduty.pool[0]!,
@@ -583,6 +585,40 @@ export class Director {
     );
 
     document.addEventListener('vesper:konami', () => this.once('konami', KONAMI_BEAT, true));
+
+    // picking a skills domain (Phase 6): his face for it, and the first time per domain a line pointing at it
+    document.addEventListener('vesper:skills', (e) => {
+      const d = (e as CustomEvent<{ domain?: string }>).detail?.domain;
+      if (d !== 'off' && d !== 'def' && d !== 'cloud' && d !== 'fs') return;
+      const beat = SKILL_DOMAIN_BEATS[d];
+      const key = `skills:${d}`;
+      if (!this.active || this.said.has(key)) {
+        // not lurking (or said it already): just the face, if he's visible and not mid-sentence
+        const k = this.body.keeper;
+        if (!k || k.el.hasAttribute('data-talking')) return;
+        k.setExpr(beat.expr);
+        setTimeout(() => {
+          if (!k.el.hasAttribute('data-talking')) k.setExpr('idle');
+        }, 1800);
+        return;
+      }
+      this.enqueue(
+        {
+          key,
+          lurkOnly: true,
+          run: async (signal) => {
+            const target = document.querySelector(beat.at);
+            // stale: they've moved on to another domain or scrolled away
+            if (!target || target.closest('[hidden]') || !inView(target, 40)) return false;
+            this.body.toLurk(target);
+            if (!(await this.arrive(target, signal))) return false;
+            await this.point(beat, target, signal);
+            this.markSaid(key);
+          },
+        },
+        true,
+      );
+    });
     // a secret found: a quick laugh, if he isn't mid-sentence
     document.addEventListener('vesper:secret', () => {
       const k = this.body.keeper;

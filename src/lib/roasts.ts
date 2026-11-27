@@ -13,7 +13,22 @@ import type { ReferrerResult } from './probes/referrer';
 import type { Decision, NameTyping, TypingSpeed } from './probes/behaviour';
 import { classifyVisit, type VisitSnapshot } from './probes/visits';
 
-export type Expr = 'idle' | 'sus' | 'smirk' | 'angry' | 'laugh' | 'surprised';
+export type Expr =
+  | 'idle'
+  | 'sus'
+  | 'smirk'
+  | 'angry'
+  | 'laugh'
+  | 'surprised'
+  // Phase 6 (docs/PHASE-6.md §4): skills domains + section reactions
+  | 'mischief'
+  | 'vigilant'
+  | 'dreamy'
+  | 'focused'
+  | 'impressed'
+  | 'nosy'
+  | 'reading'
+  | 'sleepy';
 
 export interface Line {
   text: string;
