@@ -17,12 +17,20 @@ interface Props {
   items?: readonly Row[];
   /** Anchor for the nav. */
   anchor?: string;
+  /** Section entrance (src/styles/entrances.css): experience traces its timeline, education appends like a log. */
+  enter?: 'trace' | 'append';
 }
-const { id = 'exp-label', command = 'cat ./experience', items = experience, anchor = 'experience' } = Astro.props;
+const {
+  id = 'exp-label',
+  command = 'cat ./experience',
+  items = experience,
+  anchor = 'experience',
+  enter = 'trace',
+} = Astro.props;
 
 ---
 
-<section id={anchor} aria-labelledby={id}>
+<section id={anchor} aria-labelledby={id} data-enter={enter}>
   <SectionLabel id={id} command={command} />
   <ul class="rows" role="list">
     {

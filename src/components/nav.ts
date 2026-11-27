@@ -74,6 +74,30 @@ export function initNav(): void {
     });
   }
 
+  // ---- scroll progress as a radar range (homepage, Phase 6) ----
+  const rangeBar = header.querySelector<HTMLElement>('[data-range-bar]');
+  const rangeText = header.querySelector<HTMLElement>('[data-range]');
+  if (rangeBar && rangeText) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      const sections = [...document.querySelectorAll<HTMLElement>('main > section')].filter((s) => s.offsetParent !== null);
+      const passed = sections.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.35).length;
+      rangeBar.style.setProperty('--p', p.toFixed(3));
+      rangeText.textContent = `range ${Math.round(p * 100)}% · sector ${passed}/${sections.length}`;
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    update();
+  }
+
   // ---- which group are we in ----
   const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('a[data-spy]'));
   if (!links.length || !('IntersectionObserver' in window)) return;

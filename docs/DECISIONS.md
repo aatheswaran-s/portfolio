@@ -334,3 +334,82 @@ Agreed 2026-11-27 (Phase 5 chat, part 1). Part 2 = case study pages + Vercel dep
 - Markdown code blocks use Prism (classes) instead of Shiki (inline `style=""`), for the strict `style-src`.
 - `/.well-known/security.txt`: Contact (mailto), Expires 2027-11-27, Preferred-Languages en, Canonical on the domain. Expiry lives in `securityTxt` in `site.ts`.
 - **Local header testing:** `npm run preview:headers` serves `dist/` on :4322 with vercel.json's headers (`scripts/serve-dist.mjs`); `npm run preview` doesn't apply them.
+
+---
+
+## 15. Phase 6: skills section, section entrances, Vesper upgrades, background, type
+
+Agreed 2026-11-27 in a planning chat. The owner approved a live demo: https://claude.ai/artifact/K6zos6WYYsMkg4dNyXws4n. Full plan: [PHASE-6.md](PHASE-6.md). Built on `phase-6`.
+
+### Order and placement
+- **Phase order:** Phase 6 runs before Phase 5 part 2 (deploy), so the deploy covers the finished site. Light mode + Vesper hiding in the tomb is a later, separate phase.
+- **Placement:** the skills section sits after TryHackMe.
+  - The header's Credentials group lights up for it.
+  - Ctrl+K has `cd skills`.
+  - Ask Vesper has a `skills` topic and chip.
+
+### Colours and icons
+- **Offensive crimson is not `--alert`.** New tokens:
+
+  | Token | Value | Domain |
+  |---|---|---|
+  | `--dom-off` | `#e8506f` | Offensive (crimson) |
+  | `--dom-def` | `#7aa2ff` | Defensive |
+  | `--dom-cloud` | `#e9eefc` | Cloud |
+  | `--dom-fs` | `#b48cff` | Full-stack (violet; green was rejected because it's the prompt colour) |
+
+  `--dom-off` only colours the offensive domain's name, dot, quadrant and chip borders. `--alert` stays reserved for the observing dot and Vesper's eyes.
+- **Brand colours on skill logos** (owner: "let the logo have its colour"). This is an exception to "no colour outside the tokens", and it applies to skill logos only.
+  - The hex values are copied from Simple Icons' data into `src/data/brands.ts`.
+  - Logos darker than luminance 0.06 fall back to the text colour: GitHub, Next.js, OWASP, shadcn/ui and SQLite.
+  - Kali is lifted to `#7FA3BC` so its thin logo stays visible.
+  - The colour is set with the SVG `color` presentation attribute, which the strict CSP allows. A `style=""` attribute would not be allowed.
+- **Icons:**
+  - Tools use their Simple Icons logo.
+  - Concepts, and tools with no Simple Icon (Wazuh, Suricata, Nmap, Sysmon, Scapy, MITRE ATT&CK…), use a fitting Lucide icon.
+  - No hand-drawn lookalikes of trademarks.
+  - **Real logos for the missing tools** (owner, after testing, 2026-11-27): an exception like LinkedIn's, using official files only, kept in `src/assets/logos/`.
+    - Wazuh: the official wazuh.com site icon (blue "W." circle).
+    - Suricata: the official suricata.io site icon (meerkats).
+    - Nmap: the eye from nmap.org's site logo, the same eye nmap.org uses alone as its favicon.
+    - Scapy: the S mark from its official logo, without the wordmark.
+    - Sysmon was removed from the skills (owner: "it ain't a skill"); it stays in the Vantage case file's stack.
+
+### Skills content
+- `src/data/skills.ts`, built from the owner's LinkedIn, Credly and GitHub.
+- Projects (Argus, Portscanner) are not skills; they stay in the case files.
+- The cloud domain is labelled "Cloud (GCP)".
+- **Radar layout:** each domain has 3 groups, and each group owns one ring.
+  - The biggest group gets the outer ring.
+  - Blips are evenly spaced.
+  - No text sits on the radar; a caption names the hovered skill.
+  - Tests keep blips at least 14px apart.
+
+### Motion and page changes
+- **Section entrances** ride on the existing scroll reveal: `data-enter` on each section, CSS in `src/styles/entrances.css`. Typing labels and counters still work.
+  - Off under reduced motion.
+  - Off in recruiter view, which gets the plain fade (calm mode). The one exception is the recruiter brief's dossier drawer, which plays there.
+- **Smooth page changes** use the browser's own cross-document view transitions (`@view-transition`, CSS only), not Astro's `<ClientRouter />`.
+  - Every page stays a full load, so the hashed no-flash script, the intro and Vesper behave as before.
+  - The backdrop and header hold still during the change.
+  - The sweep angle carries across pages, via sessionStorage `aat_sweep` (animation state only).
+  - Works in Chromium and Safari 18.2+; other browsers navigate as before.
+- **Konami:** the existing approved line stays, and the radar now also spins fast for 3s. The demo's "intrusion detected" text was not added.
+
+### Case titles
+- **No hover-redaction** (owner, 2026-11-27: "it will be bad"). Instead, hovering or tabbing onto a case file **decrypts its title**: it scrambles and settles quickly (`decode(title, 1.6)`), and won't retrigger mid-decode. Off under reduced motion and in recruiter view.
+
+### Vesper
+- **New copy, owner to approve:**
+  - skills section lines: "offence, defence, cloud and code. four quadrants. he wanted all of them." and "pick a quadrant. i'll pull a face. it's what i do now."
+  - the four domain lines from the demo
+  - the chatbot's skills answer
+- **Faces on approved lines:** each starts on a new face, then switches (`then`) to the face approved in Phase 4.
+
+  | Section | Opening face |
+  |---|---|
+  | Certifications | `impressed` |
+  | Case files | `nosy` |
+  | Off-duty | `sleepy` |
+
+- `reading` exists for writeups, but has no trigger while writeups are off.

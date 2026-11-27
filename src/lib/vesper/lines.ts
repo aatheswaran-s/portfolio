@@ -29,6 +29,7 @@ export type SectionKey =
   | 'certs'
   | 'work'
   | 'thm'
+  | 'skills'
   | 'experience'
   | 'education'
   | 'offduty'
@@ -75,21 +76,22 @@ export const SECTIONS: Record<SectionKey, Section> = {
   certs: {
     el: '#certifications',
     pool: [
-      { text: 'security+. vendor-neutral. like me, i haunt everyone equally.', expr: 'smirk', at: '#certifications .cert:nth-child(1)' },
+      { text: 'security+. vendor-neutral. like me, i haunt everyone equally.', expr: 'impressed', then: 'smirk', at: '#certifications .cert:nth-child(1)' },
       {
         text: 'google cloud ace. he runs things in the cloud. i run things in the crypt.',
-        expr: 'smirk',
+        expr: 'impressed',
+        then: 'smirk',
         at: '#certifications .cert:nth-child(2)',
       },
-      { text: 'eleven badges, all verified on credly. not vibes. receipts.', expr: 'smirk', at: '#certifications .strip' },
+      { text: 'eleven badges, all verified on credly. not vibes. receipts.', expr: 'impressed', then: 'smirk', at: '#certifications .strip' },
     ],
   },
   work: {
     el: '#work',
     pool: [
-      { text: 'a whole SOC. in his house. he attacks himself for fun.', expr: 'laugh', at: '#work [data-case="vantage"]' },
-      { text: 'a port scanner that explains itself. unlike most people.', expr: 'sus', at: '#work [data-case="argus"]' },
-      { text: 'reviews that pay you. in tokens. i get paid in fear.', expr: 'angry', at: '#work [data-case="trustvox"]' },
+      { text: 'a whole SOC. in his house. he attacks himself for fun.', expr: 'nosy', then: 'laugh', at: '#work [data-case="vantage"]' },
+      { text: 'a port scanner that explains itself. unlike most people.', expr: 'nosy', then: 'sus', at: '#work [data-case="argus"]' },
+      { text: 'reviews that pay you. in tokens. i get paid in fear.', expr: 'nosy', then: 'angry', at: '#work [data-case="trustvox"]' },
     ],
   },
   thm: {
@@ -98,6 +100,13 @@ export const SECTIONS: Record<SectionKey, Section> = {
       { text: "295-day best streak. i haven't kept anything alive that long.", expr: 'surprised', at: `${THM}:nth-child(3)` },
       { text: 'diamond league. sounds fancy. it is.', expr: 'smirk', at: `${THM}:nth-child(2)` },
       { text: '37 badges. he collects them like i collect souls.', expr: 'smirk', at: `${THM}:nth-child(4)` },
+    ],
+  },
+  skills: {
+    el: '#skills',
+    pool: [
+      { text: 'offence, defence, cloud and code. four quadrants. he wanted all of them.', expr: 'mischief', then: 'smirk', at: '#skills .radar' },
+      { text: "pick a quadrant. i'll pull a face. it's what i do now.", expr: 'smirk', at: '#skills [data-skills-tabs]' },
     ],
   },
   experience: {
@@ -130,15 +139,15 @@ export const SECTIONS: Record<SectionKey, Section> = {
   offduty: {
     el: 'section[aria-labelledby="offduty-label"]',
     pool: [
-      { text: 'a fast bowler. he aims at the stumps like he aims at open ports.', expr: 'surprised', then: 'laugh', at: `${OFF}:nth-child(1)` },
+      { text: 'a fast bowler. he aims at the stumps like he aims at open ports.', expr: 'sleepy', then: 'laugh', at: `${OFF}:nth-child(1)` },
       {
         text: 'division cricket fast bowler. batters fear him. so do misconfigured firewalls.',
-        expr: 'surprised',
+        expr: 'sleepy',
         then: 'laugh',
         at: `${OFF}:nth-child(1)`,
       },
       { text: "a defender. on the pitch too. it's a whole personality.", expr: 'smirk', pose: 'block', at: `${OFF}:nth-child(2)` },
-      { text: "plays guitar for fun. i'd play the organ, but… no organs.", expr: 'laugh', at: `${OFF}:nth-child(3)` },
+      { text: "plays guitar for fun. i'd play the organ, but… no organs.", expr: 'sleepy', then: 'laugh', at: `${OFF}:nth-child(3)` },
     ],
   },
   contact: {
@@ -209,6 +218,14 @@ export const CASE_HOVER: Record<string, Beat> = {
   vantage: { text: 'go on. click it. i dare you.', expr: 'smirk', pose: 'lean' },
   argus: { text: "it won't scan you. probably.", expr: 'sus', pose: 'lean' },
   trustvox: { text: "the tokens aren't real. the code is.", expr: 'smirk', pose: 'lean' },
+};
+
+/** Picking a skills domain (Phase 6): his face for it and a line, once per domain per visit. */
+export const SKILL_DOMAIN_BEATS: Record<'off' | 'def' | 'cloud' | 'fs', Pointer> = {
+  off: { text: 'ah. the fun side.', expr: 'mischief', at: '#sk-panel-off h3' },
+  def: { text: 'my side of the fence.', expr: 'vigilant', at: '#sk-panel-def h3' },
+  cloud: { text: "someone else's computer. still mine to guard.", expr: 'dreamy', at: '#sk-panel-cloud h3' },
+  fs: { text: 'he builds his own tools. respect.', expr: 'focused', at: '#sk-panel-fs h3' },
 };
 
 export const SELECT_BEAT: Beat = { text: 'copying? cite your sources.', expr: 'sus' };

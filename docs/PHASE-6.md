@@ -1,6 +1,6 @@
 # Phase 6: skills section, section entrances, Vesper upgrades, background and type
 
-**Status:** planned, not started. Agreed with the owner on 2026-11-27, in a planning chat separate from Phase 5.
+**Status:** done, merged into `main` (2026-11-27). See PROGRESS.md and DECISIONS §15. Agreed with the owner on 2026-11-27, in a planning chat separate from Phase 5.
 **Model:** Opus (new section, Vesper SVG and behaviour, many small effects).
 **Branch:** `phase-6`, created from `main` after `phase-5` part 1 is merged.
 **Live demo of every item:** https://claude.ai/artifact/K6zos6WYYsMkg4dNyXws4n (the owner tested it and approved it).
@@ -54,7 +54,76 @@ Four domains, each with 2–3 subsections:
 | Cloud | ice white `#e9eefc` | Platform; Identity; Security |
 | Full-stack | violet `#b48cff` (suggested; amber and green were the alternatives) | Frontend; Backend; Data |
 
-- **The owner provides the final skill list.** They want to add a few cyber tools that aren't on the resume. Only list tools they have actually used.
+- **Skill list:** built on 2026-11-27 from the owner's LinkedIn skills (pasted by the owner), Credly badges, case files, site.ts and public GitHub repos.
+  - Each domain has exactly 3 subsections, so each subsection maps to one radar ring band.
+  - Each subsection has at most 9 skills, so the rings stay readable.
+  - The owner still needs to sign off this list before the build.
+
+### Skill list
+**Offensive security**
+- *Web and API testing:* Burp Suite, OWASP Top 10, SQL injection, access control flaws, API and token handling, CWE reporting
+- *Recon and exploitation:* Nmap, Metasploit, Scapy, port and service enumeration, vulnerability scanning. Projects like Argus and Portscanner are not skills and stay in case files.
+- *Labs and CTF:* Kali Linux, ethical hacking, CTF workflows (TryHackMe top 1%, ShellSmash 7th)
+
+**Defensive security**
+- *SOC and detection:* Wazuh, Suricata, Sysmon, SIEM, log analysis, intrusion detection, threat hunting
+- *Response and analysis:* incident response, malware analysis, Wireshark, VirusTotal API, MITRE ATT&CK, threat intel
+- *Security foundations:* network security, access control, firewalls, cryptography and PKI, risk assessment, vulnerability management
+
+**Cloud (GCP)**: the domain is labelled "Cloud (GCP)" everywhere, with the tab and corner label reading "gcp cloud".
+- *Services:* Compute Engine, GKE, App Engine, Cloud Storage, Firestore, Cloud Functions, Pub/Sub, Cloud SQL, load balancing
+- *Security and identity:* IAM, service accounts, Cloud KMS, VPC networks and peering, secure network design
+- *Infrastructure as code and ops:* Terraform, Kubernetes and kubectl, Cloud Monitoring, cloud-native architecture
+
+**Full-stack**
+- *Frontend:* React, Next.js, TypeScript, JavaScript, Tailwind CSS, shadcn/ui, React Flow, Recharts
+- *Backend and data:* Node.js, Python, FastAPI, REST APIs, SSE, PostgreSQL, Supabase, SQLite, row-level security
+- *DevOps and tools:* Docker, Jenkins, Git, GitHub, Linux, Bash, pnpm
+
+**Logos on chips (owner asked for them):**
+- Every tool chip shows its logo from `@iconify-json/simple-icons`, which is already installed and used through `astro-icon`.
+- **Logos use their official brand colour** (owner's request, 2026-11-27).
+  - The hex values come from Simple Icons' own data (`simple-icons` package, `data/simple-icons.json`). Add `simple-icons` as a devDependency or copy the hex values into `site.ts`; don't guess them.
+  - The logo is filled with that colour.
+  - Logos whose brand colour is too dark to see on the panel fall back to `--text` white, the same as those brands' own dark-mode versions. The rule: relative luminance below 0.06. This covers GitHub, Next.js, OWASP, shadcn/ui and SQLite.
+  - Chip text and borders stay in the domain colour.
+  - Record this in DECISIONS as a deliberate exception to "no colour outside tokens": brand colours appear only inside skill logos.
+- Skills that are concepts, not products, each get a fitting Lucide icon in the domain colour. The owner asked for icons that resemble each skill.
+
+  | Domain | Skill → Lucide icon |
+  |---|---|
+  | Offensive | SQL injection `database-zap` · access control flaws `lock-open` · API and token handling `key-round` · CWE reporting `file-warning` · port and service enumeration `plug` · vulnerability scanning `scan-line` · ethical hacking `terminal` · CTF workflows `flag` |
+  | Defensive | SIEM `monitor-dot` · log analysis `logs` · intrusion detection `shield-alert` · threat hunting `crosshair` · incident response `siren` · malware analysis `bug` · MITRE ATT&CK `grid-3x3` (the matrix) · threat intel `telescope` · network security `network` · access control `lock` · firewalls `brick-wall` · cryptography and PKI `key-square` · risk assessment `gauge` · vulnerability management `list-checks` |
+  | Cloud | IAM `user-check` · service accounts `bot` · Cloud KMS `key-round` · VPC networks and peering `waypoints` · secure network design `route` · cloud-native architecture `boxes` · load balancing `split` |
+  | Full-stack | REST APIs `webhook` · SSE `radio` · row-level security `rows-3` · React Flow `workflow` · Recharts `chart-line` |
+
+  Any skill not in the table falls back to its domain icon: offensive `bug`, defensive `shield-check`, cloud `cloud`, full-stack `code`.
+- **Brand tools without a Simple Icon** (Wazuh, Suricata, Nmap, Sysmon, Scapy) use a fitting Lucide icon too: Wazuh `shield-half`, Suricata `radar`, Nmap `scan-eye`, Sysmon `activity`, Scapy `binary`.
+  - We don't hand-draw lookalikes of their trademarked logos.
+  - If the owner wants their real logos, use the vendor's official asset, as an exception like LinkedIn, and record it in DECISIONS.
+- Kali Linux's Simple Icons colour (`#557C94`) is too faint on its thin logo. Lighten it to `#7FA3BC`.
+- Google Cloud services without their own Simple Icon (Compute Engine, App Engine, Cloud Functions, Cloud SQL, load balancing, Cloud Monitoring) use the `googlecloud` logo.
+- Mapping used in the demo:
+
+  | Simple Icon | Skills |
+  |---|---|
+  | `kubernetes` | GKE, Kubernetes and kubectl |
+  | `firebase` | Firestore |
+  | `googlecloudstorage` | Cloud Storage |
+  | `googlepubsub` | Pub/Sub |
+  | `gnubash` | Bash |
+  | `nextdotjs` | Next.js |
+  | `nodedotjs` | Node.js |
+
+  Everything else uses its own name.
+- Icons render at build time (astro-icon), so there are no runtime requests, and the CSP is unaffected.
+
+Left off for space, each the owner's call to add back:
+- C++, HTML/CSS, Bootstrap, Zod
+- AI and machine learning
+- the Gemini Enterprise badge
+- VERIFEX's blockchain work
+- tcpdump (not on LinkedIn)
 - **Rule to record in DECISIONS:** offensive crimson is a separate token from `--alert`. It's used only for the offensive domain's name, dot and chip borders. `--alert` stays reserved for the observing dot and Vesper's eyes.
 - **Layout (option A):**
   - The radar is split into four quadrants:

@@ -20,6 +20,13 @@
   --row-hover: #0c0f22;
   --string: #d9b77e; /* shell strings only */
 
+  /* skills domains (Phase 6). --dom-off is a crimson, deliberately not --alert (that stays for the
+     observing dot + Vesper's eyes); it only colours the offensive domain's name, dot, quadrant and chip borders. */
+  --dom-off: #e8506f;
+  --dom-def: #7aa2ff;
+  --dom-cloud: #e9eefc;
+  --dom-fs: #b48cff;
+
   /* type */
   --font-mono: 'Fragment Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-display: 'Martian Mono Variable', 'Fragment Mono', ui-monospace, monospace;

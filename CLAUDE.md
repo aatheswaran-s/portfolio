@@ -52,4 +52,4 @@ vercel.json      CSP + security headers
 - `--alert` red is only for the observing dot and the keeper's eyes.
 - Sentence case everywhere. No emoji icons, no gradient washes, no card grids with shadows.
 - Respect `prefers-reduced-motion` everywhere.
-- Icons: one set only (Lucide via inline SVG). Brand icons from Simple Icons, except LinkedIn (official brand asset).
+- Icons: one set only (Lucide via inline SVG). Brand icons from Simple Icons, except LinkedIn and the skill marks Simple Icons lacks (Wazuh, Suricata, Nmap, Scapy: official logo files in `src/assets/logos/`). Never hand-drawn lookalikes.

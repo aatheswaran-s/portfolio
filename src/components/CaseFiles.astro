@@ -6,8 +6,8 @@ import SectionLabel from './SectionLabel.astro';
 const cases = (await getCollection('cases')).sort((a, b) => a.data.number.localeCompare(b.data.number));
 ---
 
-<section id="work" aria-labelledby="work-label">
-  <SectionLabel id="work-label" command="ls ./case-files" />
+<section id="work" aria-labelledby="work-label" data-enter="declassify">
+  <SectionLabel id="work-label" command="ls ./case-files" meta={`${cases.length} files`} />
   <ol class="cases" role="list">
     {
       cases.map(({ id, data }) => (
@@ -28,6 +28,19 @@ const cases = (await getCollection('cases')).sort((a, b) => a.data.number.locale
     }
   </ol>
 </section>
+
+<script>
+  // Hovering (or tabbing onto) a case file decrypts its title: it scrambles and settles, quickly (Phase 6,
+  // owner: decrypt on hover instead of a redaction bar). Off under reduced motion and in recruiter view.
+  import { decode } from '../lib/scramble';
+  document.querySelectorAll<HTMLElement>('#work .case').forEach((row) => {
+    const title = row.querySelector<HTMLElement>('h3');
+    if (!title) return;
+    const go = () => decode(title, 1.6);
+    row.addEventListener('pointerenter', go);
+    row.addEventListener('focus', go);
+  });
+</script>
 
 <style>
   .cases {

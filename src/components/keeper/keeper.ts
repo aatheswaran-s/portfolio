@@ -34,6 +34,7 @@ export function moodFor(expr: Expr, pose: Pose): Mood {
   if (pose === 'hide') return 'nervous';
   if (expr === 'angry' || expr === 'sus') return 'menacing';
   if (expr === 'laugh' || expr === 'smirk' || expr === 'surprised') return 'funny';
+  if (expr === 'mischief' || expr === 'impressed' || expr === 'nosy') return 'funny';
   return 'calm';
 }
 

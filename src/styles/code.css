@@ -1,0 +1,45 @@
+/*
+ * Code blocks in the site's own colours (Phase 6, docs/PHASE-6.md §5). Markdown code is highlighted by Prism
+ * (classes only, CSP-safe: astro.config.mjs). Keys in path blue, strings in shell-string amber, values in
+ * prompt green, comments muted.
+ */
+pre[class*='language-'],
+code[class*='language-'] {
+  color: var(--text-2);
+  text-shadow: none;
+  tab-size: 2;
+}
+
+:is(pre, code)[class*='language-'] .token:is(.comment, .prolog, .doctype, .cdata) {
+  color: var(--muted);
+}
+
+:is(pre, code)[class*='language-'] .token:is(.keyword, .atrule, .attr-name, .property, .key, .selector, .tag, .builtin, .class-name) {
+  color: var(--path);
+}
+
+:is(pre, code)[class*='language-'] .token:is(.string, .char, .attr-value, .url, .regex, .template-string) {
+  color: var(--string);
+}
+
+:is(pre, code)[class*='language-'] .token:is(.number, .boolean, .constant, .symbol, .function, .variable) {
+  color: var(--prompt);
+}
+
+:is(pre, code)[class*='language-'] .token:is(.operator, .punctuation) {
+  color: var(--text-2);
+}
+
+:is(pre, code)[class*='language-'] .token:is(.important, .bold) {
+  font-weight: 600;
+}
+
+/* not --alert: that red is reserved for the observing dot and Vesper's eyes */
+:is(pre, code)[class*='language-'] .token.deleted {
+  color: var(--string);
+  text-decoration: line-through;
+}
+
+:is(pre, code)[class*='language-'] .token.inserted {
+  color: var(--prompt);
+}

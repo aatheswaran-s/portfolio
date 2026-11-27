@@ -7,7 +7,7 @@ import { JokeDeck, OUT_OF_JOKES } from './jokes';
 import { GO_HOME_BEAT, type Beat } from './lines';
 
 /** Places an answer can take the visitor to. */
-export type Target = 'work' | 'certs' | 'resume' | 'contact' | 'about' | 'thm' | 'experience' | 'education' | 'offduty';
+export type Target = 'work' | 'certs' | 'resume' | 'contact' | 'about' | 'thm' | 'skills' | 'experience' | 'education' | 'offduty';
 
 /** `scroll`: what to bring into view · `at`: what he points at once it's there. */
 export const TARGETS: Record<Target, { scroll: string; at: string }> = {
@@ -17,6 +17,7 @@ export const TARGETS: Record<Target, { scroll: string; at: string }> = {
   contact: { scroll: '#contact', at: '#contact .email' },
   about: { scroll: 'section.hero', at: 'section.hero .idcard' },
   thm: { scroll: '#tryhackme', at: '#tryhackme .stats li:nth-child(1)' },
+  skills: { scroll: '#skills', at: '#skills .radar' },
   experience: { scroll: 'section[aria-labelledby="exp-label"]', at: 'section[aria-labelledby="exp-label"] .row' },
   education: { scroll: 'section[aria-labelledby="edu-label"]', at: 'section[aria-labelledby="edu-label"] .row' },
   offduty: { scroll: 'section[aria-labelledby="offduty-label"]', at: 'section[aria-labelledby="offduty-label"] .item' },
@@ -44,6 +45,7 @@ export interface Reply {
 export const CHIPS: readonly { label: string; ask: string }[] = [
   { label: 'projects', ask: 'projects' },
   { label: 'certs', ask: 'certs' },
+  { label: 'skills', ask: 'skills' },
   { label: 'résumé', ask: 'résumé' },
   { label: 'contact', ask: 'contact' },
   { label: 'about him', ask: 'about him' },
@@ -171,6 +173,11 @@ const RULES: Rule[] = [
     topic: 'resume',
     re: /\bresume\b|\bcv\b|\bresum\b/,
     reply: () => ({ beats: [{ text: 'that button. 80% of an offer.', expr: 'surprised' }], target: 'resume' }),
+  },
+  {
+    topic: 'skills',
+    re: /\bskills?\b|\btools?\b|\btech ?stack\b|\bwazuh\b|\bsiem\b|\bburp\b|\bmetasploit\b|\bkali\b|\bnmap\b|\bterraform\b|\bkubernetes\b|\bdocker\b|\breact\b|\bfull[- ]?stack\b|\boffensive\b|\bdefensive\b/,
+    reply: () => ({ beats: [{ text: 'offence, defence, gcp cloud and code. four quadrants. follow me.', expr: 'mischief' }], target: 'skills' }),
   },
   {
     topic: 'certs',

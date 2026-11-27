@@ -10,7 +10,7 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
 | 5. Case pages, SEO, security headers, deploy | **HALF DONE, not finished.** Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
-| 6. Skills section, section entrances, Vesper upgrades, background, type | planned, not started: see [docs/PHASE-6.md](docs/PHASE-6.md) | Opus | new chat |
+| 6. Skills section, section entrances, Vesper upgrades, background, type | **done** (owner tested, merged into `main`). Plan: [docs/PHASE-6.md](docs/PHASE-6.md), decisions: DECISIONS §15 | Opus 5.5 | planning chat |
 
 Switch models with `/model` before sending the start prompt.
 
@@ -272,3 +272,79 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 
 **Part 2 start prompt (when it's time, Sonnet 5.5):**
 > Read CLAUDE.md, docs/DECISIONS.md (§14 especially) and PROGRESS.md. We're continuing Phase 5, part 2, on the `phase-5` branch: fill the case study pages (brief §7) with the content I provide, deploy to Vercel, check the headers on the live URL (securityheaders.com A+), submit the sitemap in Search Console, and run Lighthouse (targets in brief §12). Keep the CSP strict: `npm run build` must pass `check-dist`. Update PROGRESS.md.
+
+---
+
+## Phase 6: Skills section, section entrances, Vesper upgrades, background, type
+
+**Built 2026-11-27 on `phase-6`, branched from `main` after Phase 5 part 1. Owner tested; committed and merged into `main`.** Plan: [docs/PHASE-6.md](docs/PHASE-6.md). Decisions: DECISIONS §15.
+
+**Done:**
+- **Skills section.**
+  - Files: `Skills.astro`, `skills.ts`; data in `src/data/skills.ts`, colours in `src/data/brands.ts`, radar layout in `src/lib/skillsRadar.ts`.
+  - 74 skills in 4 domains × 3 groups.
+  - Radar quadrants plus tabs; the tabs work with arrow keys, Home and End.
+  - Hovering a chip highlights its blip and shows a caption, and the other way round.
+  - Logos are brand-coloured Simple Icons; concepts get Lucide icons.
+  - Works without JS: all four panels are shown, with no tabs.
+- **Section entrances.** CSS in `src/styles/entrances.css`, switched on by `data-enter` on each section:
+
+  | Section | Entrance |
+  |---|---|
+  | Recruiter brief | Dossier drawer |
+  | Hero | Name widens after the intro |
+  | Achievements | Counter roll |
+  | Certifications | Verify scan, then a tick |
+  | Case files | Declassify |
+  | TryHackMe | Terminal print, then a calendar wipe |
+  | Experience | Timeline trace with a ping per job |
+  | Education | Log append |
+  | Skills | Target lock |
+  | Off-duty | Off-shift calm |
+
+- **Vesper.**
+  - 8 new expressions in `Keeper.astro`: mischief, vigilant, dreamy, focused, impressed, nosy, reading, sleepy. His SVG gains floating z's and a `>_` prompt.
+  - Reacts to skills domains (`vesper:skills` → `SKILL_DOMAIN_BEATS`): face plus line once per domain while lurking, otherwise just the face.
+  - Points at the skills section like the other sections.
+  - Certifications, case files and off-duty lines now open with their new face.
+- **Background** (`background.ts`).
+  - One canvas draws the dot grid, rings and sweep, plus:
+    - blips (labels only in the side margins)
+    - range ticks and labels
+    - phosphor trail
+    - cursor glow
+  - Runs at 30fps and pauses when the tab is hidden.
+  - Film grain is `public/grain.svg`.
+  - The CSS radar stays as the no-JS fallback.
+  - The konami code spins the radar.
+- **Type and page details.**
+  - Section labels can show a count on the right: `3 files`, `2 certs · 9 badges`, `74 skills · 4 domains`.
+  - Green cursor after the hero tagline.
+  - Case titles (and writeup titles, later) decode once (`src/lib/scramble.ts`).
+  - Code blocks in the site's colours (`src/styles/code.css`).
+  - Header range readout plus progress hairline on the homepage, at 1100px and wider (e.g. `range 42% · sector 3/9`).
+  - Cross-document view transitions.
+- **Tests and build.**
+  - `tests/skills.test.ts` adds 19 tests: data, icons exist, brand-colour fallback, radar spacing and quadrants, decode, Vesper beats, chatbot.
+  - All 250 tests pass; `astro check` reports 0 errors.
+  - `npm run build` and `check-dist` are clean. There are no inline styles; logo colours are SVG attributes.
+- **Checked in headless Chrome** (reduced motion, `?r=1`): homepage at 1440px and 520px, skills section layout, live canvas on a case page.
+
+**What to test in a real browser:**
+1. `npm run build`, then `npm run preview:headers` → http://localhost:4322. For a fresh visit, run `localStorage.clear()`. After the intro, scroll slowly: each section should enter its own way (table above), and the hero name widens as the intro closes.
+2. **Skills:** click the tabs and quadrants, use arrow keys on the tabs, hover chips and blips. While Vesper lurks, picking a domain gets his face and line, once per domain.
+3. **Background:** blips light up as the sweep passes, a trail glows behind it, and dots brighten near the cursor. Type ↑↑↓↓←→←→BA: the radar spins.
+4. **Page changes:** click a case file. The page cross-fades, the radar keeps turning from where it was, and the title decodes. Go back home.
+5. **Calm modes:** `/?r=1` shows no entrance effects except the brief's drawer, and everything is calm. With Windows "Animation effects" off, nothing moves and everything is visible.
+6. **Phone** (`npm run dev -- --host`): radar above the panel, "tap a skill…", tabs wrap.
+
+**Not done / known issues:**
+- Case titles decrypt on hover/focus instead of hover-redaction (owner's call, DECISIONS §15).
+- Packet lines and edge logs not built (not picked).
+- Real logos added for Wazuh, Suricata, Nmap and Scapy (official files, `src/assets/logos/`). Sysmon removed from the skills (owner).
+- The `reading` face has no trigger until writeups are switched on.
+- New Vesper copy needs the owner's OK (listed in DECISIONS §15).
+- View transitions work only in Chromium and Safari 18.2+; Firefox navigates normally.
+- Headless screenshots can't show motion; the animations need a look in a real browser.
+
+**Next:** light mode + Vesper hiding in the tomb (new chat, Opus), then Phase 5 part 2 (deploy).

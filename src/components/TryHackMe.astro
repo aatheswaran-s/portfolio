@@ -59,7 +59,7 @@ const groups = [...new Set(thmBadges.map((b) => b.category))].map((category) => 
 const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<section id="tryhackme" aria-labelledby="thm-label">
+<section id="tryhackme" aria-labelledby="thm-label" data-enter="print">
   <SectionLabel id="thm-label" command="cat ./tryhackme" />
 
   <div class="card">

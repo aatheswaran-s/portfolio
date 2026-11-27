@@ -1,4 +1,6 @@
 @import './tokens.css';
+@import './entrances.css';
+@import './code.css';
 
 *,
 *::before,
@@ -155,6 +157,28 @@ a {
     opacity: 1;
     translate: none;
   }
+}
+
+/*
+ * Smooth page changes (Phase 6): the browser's own cross-document view transitions. No router, no JS: every
+ * page is still a full load (the no-flash head script, the intro and Vesper all start as before); the
+ * browser just cross-fades between them. The backdrop and the header keep their own names, so they hold
+ * still while the content changes. Browsers without support simply navigate as before.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease);
+}
+
+.site-header {
+  view-transition-name: site-header;
 }
 
 @media (prefers-reduced-motion: reduce) {
