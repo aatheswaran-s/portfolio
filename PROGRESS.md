@@ -574,7 +574,14 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 - [x] Part 3 committed (56fd8d8); phase-8 merged into `main` (1307c87) after the owner tested it.
 - [x] Secret scan before the first push: no keys/tokens/`.env` in tracked files or history; photo originals and THM page saves not tracked.
 - [x] Public repo created and `main` pushed: https://github.com/aatheswaran-s/portfolio (19 older commits carry the old handle FANATICAL-SCOUT as author name; same public email; left as is).
-- [ ] Vercel: import the repo, project name `aatheswaran`, build command `npm run build`, deploy.
-- [ ] Resend key → Vercel env var `RESEND_API_KEY`, redeploy, test a message.
+- [x] Vercel: imported, project `aatheswaran`, deployed 2026-11-27 → https://aatheswaran.vercel.app (build 31 s; Resend key later).
+- [x] Resend key → Vercel env var `RESEND_API_KEY` (Secret, Production), redeployed; a test message sent through the live site returned 200 and was accepted by Resend (a local test arrived in Gmail Inbox earlier). The key is in no file, commit or GitHub search result. Owner may rotate it (it appeared in a screenshot).
 - [ ] Live checks: headers (securityheaders.com), Lighthouse / PageSpeed, security pass, Search Console, LinkedIn preview, backlinks.
+
+**Live checks (2026-11-27)**
+- Headers on every live route (pages, 404, `/news.json`, `/api/message`, robots, sitemap, security.txt): CSP, HSTS, X-Frame-Options, nosniff all present. The inline script's hash on the live page equals the CSP's hash. http → https: 308.
+- Traversal / hidden paths on the live site: `..%2f` variants → 400 (rejected at Vercel's edge), `.env`, `.git`, `package.json`, `.vercel/…`, `src/…` → 404.
+- Live news: 8 headlines from 4 sources. Live message box: 200.
+- Lighthouse on https://aatheswaran.vercel.app (run from the laptop, Kaspersky blocked): **mobile** perf 84 · a11y 100 · best-practices 100 · SEO 100 (FCP/LCP 3.1 s, TBT 40 ms, CLS 0.011); **desktop** perf 96 · 100 · 100 · 100. Mobile performance is under the ≥ 95 target (FCP 3.1 s on the simulated slow phone; five render-blocking CSS files + three fonts are the likely cost). PageSpeed Insights' free daily quota was used up; securityheaders.com wouldn't answer automated requests (owner: open https://securityheaders.com/?q=aatheswaran.vercel.app).
+- Not done yet: Search Console, LinkedIn Post Inspector, backlinks, the owner's repo fixes (see memory: github-repo-fixes).
 
