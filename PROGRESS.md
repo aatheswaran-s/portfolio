@@ -606,3 +606,8 @@ Live at https://aatheswaran.vercel.app · securityheaders.com A+ · Lighthouse l
 - **Argus not pushed.** The GitHub repo is the 4 July snapshot (SDN panel, Cytoscape). The local project (`E:\CYBERSEC PROJECTS\Argusrgus`, branch `scanner-core-s2`, 104 unpushed commits, fast-forward from `origin/main`) is newer, but pushing it as is would publish: tracked `.claude/settings*.json` and `docs/` (its own last gitignore commit says these stay local), a real device MAC `cc:2d:21:94:a9:30` and the home subnet in two source comments (`backend/core/discovery/tiers/ipv6_nd.py`, `backend/core/ipv6.py`), and a history that includes a past "data leak … history purged" commit. Needs a clean-up pass first (untrack `.claude/` and `docs/`, scrub the comments, review history), then push, then replace the README and About text and fix `README.md:32`, `pyproject.toml:42-43`.
 - **Still open:** empty `VANTAGE/docs/detections/ssh-bruteforce.md` (offered to write it from the case page); Argus push as above.
 
+### JSON-LD review (owner pasted an outside suggestion, 2026-11-28)
+- The claim "the site has no JSON-LD" was wrong: `Base.astro` already emits a fuller `Person` + `WebSite` graph (credentials, alumniOf, address, knowsAbout, sameAs). Not duplicated.
+- Added: `alternateName` "Aatheswaran Sanjayan" (the Credly name) and ORCID `https://orcid.org/0009-0001-3025-2263` in `sameAs` via `seo.moreProfiles` (search engines only; not in the footer). **ORCID to be confirmed by the owner:** the public record's name is "AATHESWARAN.S", with no works or website, so ownership can't be verified from outside. Remove it from `seo.moreProfiles` if it isn't theirs.
+- Profile README contact line: Credly added.
+

@@ -81,7 +81,7 @@ const jsonLd = {
       knowsAbout: seo.knowsAbout,
       hasCredential,
       award: 'TryHackMe top 1% worldwide',
-      sameAs: socials.map((s) => s.href),
+      sameAs: [...socials.map((s) => s.href), ...seo.moreProfiles],
     },
     {
       '@type': 'WebSite',
