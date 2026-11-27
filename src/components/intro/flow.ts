@@ -62,14 +62,34 @@ export interface Probes {
   webdriver: boolean;
 }
 
+/**
+ * Resolves on the visitor's first click, tap or key press. Act 1 (the only place the GPU is used) always comes
+ * after one: the landing needs an answer before anything else happens.
+ */
+function firstInput(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const go = () => {
+      removeEventListener('pointerdown', go, true);
+      removeEventListener('keydown', go, true);
+      resolve();
+    };
+    addEventListener('pointerdown', go, true);
+    addEventListener('keydown', go, true);
+  });
+}
+
 export function startProbes(): Probes {
-  // Let the landing paint first; WebGL setup is synchronous.
-  const later = <T>(fn: () => Promise<T | null>, ms: number) =>
-    new Promise<void>((r) => setTimeout(r, 60)).then(() => settle(fn, ms));
+  // WebGL setup is synchronous and can take a long moment on slow devices (Phase 8, Lighthouse: ~2s of blocking
+  // on a throttled phone). Nobody sees the GPU line before they've answered the landing, so the probe waits for
+  // that first click or key press, then a tick so the answer paints first.
+  const afterInput = <T>(fn: () => Promise<T | null>, ms: number) =>
+    firstInput()
+      .then(() => new Promise<void>((r) => setTimeout(r, 60)))
+      .then(() => settle(fn, ms));
   return {
     os: settle(() => detectOS(), 1500),
     phone: settle(() => detectPhone(), 1000),
-    gpu: later(() => detectGpu(), 2500),
+    gpu: afterInput(() => detectGpu(), 2500),
     battery: settle(() => detectBattery(), 1500),
     browser: settle(() => detectBrowser(), 1000),
     threads: attempt(() => detectThreads()),
@@ -245,16 +265,24 @@ async function recruiter(ctx: Ctx): Promise<Outcome> {
   const wrap = h('div', { class: 'i-landing' });
   ui.center.replaceChildren(wrap);
 
-  await ui.bubble.say('oh. a recruiter.', 'surprised');
-  await seq.wait(500);
-  await ui.bubble.say("i'll behave. promise. there's a 20-second version of my little game. or i get out of your way.", 'idle');
-
+  // Recruiters are busy (brief §14: homepage in ≤ 4 seconds). Phase 8: since lines stay up long enough to read,
+  // the way out is offered at once and Vesper talks alongside; picking cuts him off.
   const b1 = option('[1]', 'play the 20-second version');
   const b2 = option('[2]', 'just show me the work');
   wrap.append(h('p', { class: 'i-ll i-muted', text: '> recruiter detected. behaving.' }), h('div', { class: 'i-opts' }, b1, b2));
   b2.focus({ preventScroll: true });
 
+  let picked = false;
+  void (async () => {
+    await ui.bubble.say('oh. a recruiter.', 'surprised');
+    if (picked) return;
+    await seq.wait(500);
+    if (picked) return;
+    await ui.bubble.say("i'll behave. promise. there's a 20-second version of my little game. or i get out of your way.", 'idle');
+  })().catch(() => {});
+
   const play = await choose(ctx, [b1, true, '1'], [b2, false, '2']);
+  picked = true;
   if (!play) return fastLane(ctx);
 
   await ui.bubble.say('ok. quick one. no judgement. mostly.', 'smirk');

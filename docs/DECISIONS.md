@@ -533,3 +533,12 @@ Agreed 2026-11-27 ([PHASE-8.md](PHASE-8.md)), built on `phase-8`. **Where §17 d
 - `/how-did-i-know` says so: the message line now adds "To stop spam, the server keeps a scrambled form of your IP address in memory for one minute. It's never saved, logged or sent with the message." (**copy for the owner to approve**)
 - `npm run preview:headers` now serves the real Vercel output: it follows `config.json` route by route and runs the built function, so pages, headers and both functions can be tested together locally.
 - `path-to-regexp` (build-time dependency of the adapter) pinned to the patched 6.3.0 via `overrides`; `npm audit` is clean.
+
+### Domain, performance, SEO (part 3)
+- **Domain:** the free Vercel address, `aatheswaran.vercel.app` (owner). One line in `astro.config.mjs` if Vercel gives a different name.
+- **Background on phones/tablets:** the CSS radar only (no canvas). The canvas adds mouse things (cursor glow, margin labels) and costs a phone real time and battery. Desktop: the canvas starts once the page is idle and draws plain dots from one pattern.
+- **GPU probe** waits for the visitor's first click or key press (it's only shown in act 1).
+- **The intro covers the page, it doesn't hide it** (SEO: crawlers are always first-time visitors). The background layer is solid and sits above the page while the intro runs; the page stays `inert`. Same experience for people and crawlers; nothing is served differently to bots.
+- **Recruiter screen:** the two buttons show at once; Vesper talks alongside and stops when they pick (brief §14: homepage in ≤ 4 s; measured 1.8 s).
+- No scrollbar jump: `scrollbar-gutter: stable` on `html`, `display: flow-root` on `body`.
+- The radar rings and sweep are centred by a transform only (container units), so they can never count as a layout shift.

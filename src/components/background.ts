@@ -55,7 +55,6 @@ export function initBackground(): void {
     BLIP = v('--radar-blip', BLIP);
     BLIP_LABEL = v('--radar-label-rgb', BLIP_LABEL);
   };
-  readColours();
 
   let reduced = false;
   let fine = false;
@@ -65,6 +64,14 @@ export function initBackground(): void {
   } catch {
     /* defaults */
   }
+  // Phase 8 (Lighthouse): phones and tablets keep the CSS radar (same dots, rings and sweep, animated by the
+  // compositor). What the canvas adds is mostly for a mouse (cursor glow, labels in the side margins), and
+  // redrawing a full-screen canvas 30 times a second costs a phone real time and battery.
+  if (!fine) {
+    started = false;
+    return;
+  }
+  readColours();
 
   // blips: spread around the ring band between the middle and outer rings (lands in the side margins on
   // wide screens, where their labels can show without sitting behind text)
@@ -81,6 +88,32 @@ export function initBackground(): void {
   let dpr = 1;
   let colL = 0; // content column, for keeping labels out from behind text
   let colR = 0;
+
+  // Phase 8 (Lighthouse): a pre-drawn tile for the plain dots and pre-built colours for the lit ones, so a
+  // frame doesn't build ~1,500 colour strings. Rebuilt on resize (pixel ratio) and theme change (colours).
+  const LIT_STEPS = 40;
+  let litStyles: string[] = [];
+  let dotPattern: CanvasPattern | null = null;
+  const buildDots = () => {
+    litStyles = Array.from({ length: LIT_STEPS + 1 }, (_, i) => `rgba(${SWEEP}, ${(0.1 + (i / LIT_STEPS) * 0.55).toFixed(3)})`);
+    dotPattern = null;
+    try {
+      const px = Math.round(GRID * dpr);
+      const tile = document.createElement('canvas');
+      tile.width = px;
+      tile.height = px;
+      const t = tile.getContext('2d');
+      if (!t) return;
+      t.fillStyle = DOT;
+      const dot = Math.max(1, Math.round(2 * dpr));
+      t.fillRect(0, 0, dot, dot);
+      const p = ctx.createPattern(tile, 'repeat');
+      p?.setTransform(new DOMMatrix().scaleSelf(GRID / px));
+      dotPattern = p;
+    } catch {
+      dotPattern = null; // the frame loop draws the dots one by one instead
+    }
+  };
   const size = () => {
     dpr = Math.min(1.5, devicePixelRatio || 1);
     W = innerWidth;
@@ -92,6 +125,7 @@ export function initBackground(): void {
     const r = main?.getBoundingClientRect();
     colL = r ? r.left : 0;
     colR = r ? r.right : W;
+    buildDots();
   };
 
   let mouse: { x: number; y: number } | null = null;
@@ -136,21 +170,32 @@ export function initBackground(): void {
     ctx.fillRect(0, 0, W, H);
     const since = (a: number) => (((angle - a) % TAU) + TAU) % TAU;
 
-    // dot grid (+ trail behind the sweep, + glow around the cursor)
+    // dot grid: the plain dots in one fill from a pre-drawn tile (Phase 8: was ~1,500 fillRects a frame)
     const off = drift % GRID;
+    if (dotPattern) {
+      const t = off - 1;
+      ctx.save();
+      ctx.translate(t, t);
+      ctx.fillStyle = dotPattern;
+      ctx.fillRect(-t, -t, W, H);
+      ctx.restore();
+    }
+    // then only the lit ones: the trail behind the sweep and the glow around the cursor
     for (let x = off - GRID; x < W + GRID; x += GRID) {
       for (let y = off - GRID; y < H + GRID; y += GRID) {
         let b = 0;
-        const s = since(Math.atan2(y - cy, x - cx));
-        if (s < 1.3 && Math.hypot(x - cx, y - cy) < RINGS[0]!) b = 0.55 * (1 - s / 1.3);
+        if (Math.hypot(x - cx, y - cy) < RINGS[0]!) {
+          const s = since(Math.atan2(y - cy, x - cx));
+          if (s < 1.3) b = 0.55 * (1 - s / 1.3);
+        }
         if (mouse) {
           const d = Math.hypot(x - mouse.x, y - mouse.y);
           if (d < 130) b = Math.max(b, 0.7 * (1 - d / 130));
         }
         if (b > 0.02) {
-          ctx.fillStyle = `rgba(${SWEEP}, ${(0.1 + b * 0.55).toFixed(3)})`;
+          ctx.fillStyle = litStyles[Math.round(b * LIT_STEPS)] ?? litStyles[LIT_STEPS]!;
           ctx.fillRect(x - 1, y - 1, 2.4, 2.4);
-        } else {
+        } else if (!dotPattern) {
           ctx.fillStyle = DOT;
           ctx.fillRect(x - 1, y - 1, 2, 2);
         }
@@ -263,6 +308,7 @@ export function initBackground(): void {
   });
   document.addEventListener('aat:theme-applied', () => {
     readColours();
+    buildDots();
     draw();
   });
 

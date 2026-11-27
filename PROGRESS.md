@@ -521,3 +521,52 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 - **Buttons:** `$ mail -s "let's talk" aatheswaran` and "leave a message" are bordered buttons now (same look as "another one"), with Lucide `send` / `message-square-plus`.
 - **Photo, hands visible:** the formal crop zoomed out to show the crossed arms, hands, cuffs and sleeve buttons. The sunglasses crop widened to the photo's full width to stay close (eyes on the same line; the head is ~8% bigger there, the photo is too narrow to match exactly). No EXIF. Owner to judge; the previous crop boxes are in git history of this note: formal (241, 34, 1392, 1473), shades (36, 76, 1497, 1902).
 
+### Part 3: domain + local testing (2026-11-27)
+
+**Domain:** `const SITE = 'https://aatheswaran.vercel.app'` (owner: free Vercel address). Vercel names it after the project; if `aatheswaran` is taken when the project is created, put the address Vercel gives in that one line and rebuild. Canonical, sitemap, robots.txt, security.txt, OG image and JSON-LD all checked in the build output.
+
+**Lighthouse (local, 13.6.0, mobile = simulated slow phone unless noted)**
+
+| Page | Perf | A11y | Best pr. | SEO |
+|---|---|---|---|---|
+| Home, first visit (intro), mobile | 91 | 100 | 100 | 100 |
+| Home, first visit, desktop | 98 | 100 | 100 | 100 |
+| Home, no intro (`?r=1`), mobile | 92 | 100 | 100 | 100 |
+| Case page, mobile | 99 | 100 | 100 | 100 |
+| /how-did-i-know, mobile | 99 | 100 | 100 | 100 |
+
+- **Kaspersky skews local numbers:** it injects a script into every page (its CSP errors cost Best Practices), and it strips compression, so Chrome got the homepage as 237 KB instead of 51 KB (brotli). Runs used `--blocked-url-patterns=*kaspersky-labs.com*`; the size can't be fixed locally (127.0.0.1 is intercepted too). The homepage's mobile FCP (2.6s vs 1.7s on other pages) is mostly that. **Confirm on the live URL (PageSpeed Insights) in part 5.**
+- `preview:headers` now compresses like Vercel (brotli/gzip), so the local numbers are realistic otherwise.
+
+**Fixes from Lighthouse**
+- Background canvas: phones and tablets (no fine pointer) keep the CSS radar; on desktop the plain dots are one pattern fill and only lit dots are drawn, colours pre-built; the canvas starts when the page is idle. Case/privacy pages 87/83 → 99.
+- Intro: the WebGL GPU probe waits for the visitor's first click/key (only act 1 uses it). Home TBT 2,500 → ~100 ms.
+- Layout shift 0.69 → 0.003: `scrollbar-gutter: stable` (the intro's scroll lock no longer widens the page and moves the centred rings) and `body { display: flow-root }` (the header's margin no longer moves the body when the intro sets overflow: hidden).
+- Contrast: `.sub-note` in certifications was faded (opacity 0.75) on top of `--muted`.
+
+**SEO: the intro covers the page instead of hiding it.** Search engines are always first-time visitors, so they got the intro with the homepage set to `visibility: hidden`. Now the background layer gets a solid fill and sits above the page (z 49, under the overlay at 50) while the intro is pending or playing: it looks exactly the same, but the page is real, visible content underneath (still `inert`: keyboard focus stays in the intro, checked). Everyone, crawler or person, gets the same thing.
+
+**Security pass (local)**
+- All security headers on every route: pages, 308, 404, `/news.json`, `/api/message`, robots, sitemap, security.txt, images, résumé.
+- 12 traversal/hidden-file paths (`%2e%2e`, `..%2f`, double-encoded, backslashes, `.env`, `.git`, `.vercel/…`, `package.json`, source files): all 404.
+- No source maps, source files or key-like strings in `.vercel/output/static`.
+- XSS: 4 payloads as the intro name and in every message-box field: 0 injected elements, 0 dialogs, 0 CSP violations from the site. (Playwright's `waitForFunction` was blocked by the CSP's no-eval rule: as it should be.)
+
+**Brief §14 acceptance checklist, first pass**
+- [x] Full visitor intro → homepage (automated: 42 s, greets "hi, Ana").
+- [x] Recruiter lane → homepage in ≤ 4 s: **was 5.9 s** after the slower reading pace; now the recruiter's buttons show at once and Vesper talks alongside (picking cuts him off): **1.8 s**.
+- [x] `recruiter` typed as the name → recruiter lane.
+- [ ] Real OS / GPU / battery on Chrome/Windows; fewer, never wrong, lines on Safari/iPhone (**owner, own devices**).
+- [ ] Backspace / paste / autofill comments (**owner, by hand**; unit-tested).
+- [x] Second visit skips the intro, greets by name ("welcome back, Ana."); replay intro works.
+- [x] `<script>` as a name renders as text, never runs.
+- [x] Reduced motion: intro text instant, background animations off.
+- [x] Homepage readable with JS off (name, all sections, 3 case files).
+- [ ] securityheaders.com A+, Lighthouse targets on the live URL (part 5).
+- [ ] Deploys to Vercel with no config beyond `vercel.json` (part 5).
+
+**Still for the owner (part 3):** a quick look on your phone (intro, light/dark, the background, the message box), and check that the intro still feels the same.
+
+**Owner's own Lighthouse run (Brave DevTools, 2026-11-27):** Best Practices 74 = the HTTPS checks only (local http; gone on Vercel). Layout shift 0.814 on the big background ring: reproduced in Brave on localhost (timing-dependent; 0.011 on the LAN address). Fix: the rings and sweep keep their layout box at the top-left of `.bg` and are centred by a transform only (`translate: calc(50cqw - 50%) calc(50cqh - 50%)`, `.bg` is a size container), which browsers never count as a layout shift. Brave, localhost, two runs: CLS 0.011, Performance 99. Rings still centred.
+- `preview:headers -- --host` (phone testing over Wi-Fi): the local server drops `upgrade-insecure-requests` and HSTS for requests to the LAN address, else the browser fetches CSS/JS over https and the page shows unstyled. Deployed headers unchanged.
+

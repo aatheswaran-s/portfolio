@@ -328,8 +328,9 @@ const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en
     margin-top: var(--s-4);
   }
 
+  /* Phase 8 (Lighthouse, contrast): no fading on top of --muted; the "·" already sets it apart */
   .sub-note {
-    opacity: 0.75;
+    color: var(--muted);
   }
 
   .strip {

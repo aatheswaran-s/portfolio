@@ -7,9 +7,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { features } from './src/data/site.ts';
 import { withHeaderRoutes } from './src/lib/vercelHeaders.ts';
 
-// The domain. Change this one line when the real domain is bought: canonical URLs, the sitemap, robots.txt,
-// the OG image URL, JSON-LD and security.txt's Canonical all derive from it. (Placeholder until then.)
-const SITE = 'https://aatheswaran.dev';
+// The domain: canonical URLs, the sitemap, robots.txt, the OG image URL, JSON-LD and security.txt's Canonical all
+// derive from this one line. Phase 8 (owner): the free Vercel address. Vercel names it after the project, so if
+// `aatheswaran` is taken when the project is created, put the address Vercel gives here and rebuild.
+const SITE = 'https://aatheswaran.vercel.app';
 
 /**
  * After the Vercel adapter has written .vercel/output/config.json, copy vercel.json's `headers` (the CSP and the

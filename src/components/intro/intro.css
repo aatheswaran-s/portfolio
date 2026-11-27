@@ -1,9 +1,14 @@
 /* Intro overlay. Elements are created by intro.ts, so these styles are global and prefixed `i-`. */
 
 /* ---- page states set by the inline head script / intro.ts ---- */
-html.intro-pending body > :not(.bg),
-html.intro-on body > :not(.bg):not(.intro) {
-  visibility: hidden;
+/* Phase 8 (SEO): the page is covered, not hidden. While the intro is pending or playing, the radar background
+   gets a solid fill and sits above the page (just under the overlay), so it looks exactly as before; the page
+   stays real, visible content underneath (inert while the intro plays, src/components/intro/play.ts). Search
+   engines are always first-time visitors: they get the same intro as everyone, with the page's text intact. */
+html.intro-pending .bg,
+html.intro-on .bg {
+  z-index: 49;
+  background: var(--bg);
 }
 
 html.intro-on,

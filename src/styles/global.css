@@ -19,6 +19,9 @@ html {
   scroll-behavior: smooth;
   /* clears the sticky header */
   scroll-padding-top: calc(var(--header-h) + 10px + var(--s-4));
+  /* Phase 8 (Lighthouse, layout shift): the intro locks scrolling; keeping the scrollbar's space reserved means
+     the page doesn't get wider and everything centred (the radar rings) doesn't jump sideways. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -28,6 +31,9 @@ body {
   font: 400 var(--fs-body) / 1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  /* Phase 8: the header's top margin stays inside <body> whether or not the intro sets overflow: hidden, so the
+     page doesn't move 10px when the intro starts (a layout shift Lighthouse flagged) */
+  display: flow-root;
 }
 
 img,

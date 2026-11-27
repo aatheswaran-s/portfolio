@@ -13,6 +13,7 @@
  * Not a full Vercel emulator: only the route features this site's config.json uses.
  */
 import { createServer } from 'node:http';
+import { brotliCompressSync, gzipSync, constants as zlib } from 'node:zlib';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -82,13 +83,47 @@ const readBody = (req) =>
     req.on('error', reject);
   });
 
+/** Text answers are compressed, like Vercel does (brotli, else gzip), so local Lighthouse numbers are realistic. */
+const COMPRESSIBLE = /^(text\/|application\/(json|javascript|xml)|image\/svg)/i;
+let acceptEncoding = '';
+
+/**
+ * Opened by the laptop's Wi-Fi address (to test on a phone)? Then it's plain http on a non-localhost origin, and
+ * the CSP's `upgrade-insecure-requests` makes the browser fetch every CSS/JS file over https, which this server
+ * doesn't have: the page shows unstyled. Local preview only: the rule is dropped for those requests. Deployed
+ * headers are unchanged (the live site is https).
+ */
+let lanRequest = false;
+const forLan = (headers) => {
+  if (!lanRequest) return headers;
+  const out = {};
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === 'content-security-policy') out[k] = v.replace(/;\s*upgrade-insecure-requests\s*/i, '');
+    else if (k.toLowerCase() !== 'strict-transport-security') out[k] = v;
+  }
+  return out;
+};
+
 function send(res, status, headers, body) {
+  headers = forLan(headers);
+  const type = Object.entries(headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
+  if (body && body.length > 1024 && COMPRESSIBLE.test(type)) {
+    if (/\bbr\b/.test(acceptEncoding)) {
+      body = brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } });
+      headers = { ...headers, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' };
+    } else if (/\bgzip\b/.test(acceptEncoding)) {
+      body = gzipSync(body);
+      headers = { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' };
+    }
+  }
   res.writeHead(status, headers);
   res.end(body);
 }
 
 createServer(async (req, res) => {
   try {
+    acceptEncoding = String(req.headers['accept-encoding'] ?? '');
+    lanRequest = !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(String(req.headers.host ?? 'localhost'));
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
     const path = url.pathname;
     /** headers collected from `continue` routes, applied to whatever answers */

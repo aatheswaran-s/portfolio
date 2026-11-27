@@ -19,7 +19,10 @@
 
 <script>
   import { initBackground } from './background';
-  initBackground();
+  // Phase 8 (Lighthouse): the CSS radar shows from the first paint; the live canvas takes over once the page is
+  // idle, so its first measure-and-draw never competes with loading.
+  if ('requestIdleCallback' in window) requestIdleCallback(() => initBackground(), { timeout: 2500 });
+  else setTimeout(initBackground, 800);
 </script>
 
 <style>
@@ -30,6 +33,8 @@
     overflow: hidden;
     pointer-events: none;
     view-transition-name: backdrop;
+    /* the rings centre themselves with container units (below) */
+    container-type: size;
   }
 
   .dots {
@@ -40,13 +45,16 @@
     animation: drift 8s linear infinite;
   }
 
+  /* Phase 8 (layout shift): the rings' layout box never moves (top-left of .bg); they're centred by a transform
+     alone, which browsers never count as a layout shift. Before, `left/top: 50%` moved a 1400px ring whenever the
+     background box changed size, and Lighthouse scored that as a huge shift (up to 0.8). */
   .radar,
   .ring {
     position: absolute;
-    left: 50%;
-    top: 50%;
+    left: 0;
+    top: 0;
     border-radius: 50%;
-    translate: -50% -50%;
+    translate: calc(50cqw - 50%) calc(50cqh - 50%);
   }
 
   .radar {
