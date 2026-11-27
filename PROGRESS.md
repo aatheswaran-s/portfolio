@@ -609,5 +609,5 @@ Live at https://aatheswaran.vercel.app · securityheaders.com A+ · Lighthouse l
 ### JSON-LD review (owner pasted an outside suggestion, 2026-11-28)
 - The claim "the site has no JSON-LD" was wrong: `Base.astro` already emits a fuller `Person` + `WebSite` graph (credentials, alumniOf, address, knowsAbout, sameAs). Not duplicated.
 - Added: `alternateName` "Aatheswaran Sanjayan" (the Credly name) and ORCID `https://orcid.org/0009-0001-3025-2263` in `sameAs` via `seo.moreProfiles` (search engines only; not in the footer). **ORCID to be confirmed by the owner:** the public record's name is "AATHESWARAN.S", with no works or website, so ownership can't be verified from outside. Remove it from `seo.moreProfiles` if it isn't theirs.
-- Profile README contact line: Credly added.
+- Profile README contact line: Credly added.- **ORCID taken off the site** (owner: "has a bit of a problem", will confirm tomorrow): `seo.moreProfiles` is empty again; re-add `https://orcid.org/0009-0001-3025-2263` there once confirmed. Profile README: Portfolio row added to the projects table (f5d53b2). GitHub's edit-profile page showed the Website field filled in but unsaved when last seen.
 

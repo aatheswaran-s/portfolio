@@ -32,7 +32,8 @@ export const seo = {
   /** Other ways people search for him (Person JSON-LD `alternateName`). */
   alternateNames: ['Aatheswaran', 'Aatheswaran S', 'Aatheswaran Sanjayan'],
   /** Profiles that go into the Person JSON-LD `sameAs` for search engines only (not shown in the footer). */
-  moreProfiles: ['https://orcid.org/0009-0001-3025-2263'],
+  // ORCID (https://orcid.org/0009-0001-3025-2263) is held back until the owner confirms it is theirs (2026-11-28).
+  moreProfiles: [] as string[],
   /**
    * Google Search Console "HTML tag" verification: paste only the content="…" value here, e.g. 'AbC123…'.
    * Empty = no tag rendered. (A DNS TXT record on the domain works too and needs no code at all.)
