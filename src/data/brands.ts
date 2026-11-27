@@ -49,6 +49,15 @@ export function luminance(hex: string): number {
   return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
 }
 
+/**
+ * Light mode (Phase 7): logos this pale (JavaScript yellow, React cyan, Linux, the light GCP blues…) lose
+ * their shape on a white chip, so they're darkened there with a CSS filter (same hue, deeper).
+ */
+export function logoPale(slug: string): boolean {
+  const hex = BRAND_HEX[slug];
+  return !!hex && /^[0-9A-Fa-f]{6}$/.test(hex) && luminance(hex) > 0.3;
+}
+
 /** The colour a logo is drawn in, or null = use the text colour (unknown brand, or too dark for the panel). */
 export function logoColour(slug: string): string | null {
   const hex = BRAND_HEX[slug];

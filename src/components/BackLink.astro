@@ -1,0 +1,75 @@
+---
+/*
+ * "cd ~" / "cd .." as a real back button (Phase 7, docs/PHASE-7.md §6): a bordered pill with Lucide
+ * arrow-left, the command, and a muted plain-English hint. Still a plain <a>, so it works without JS.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  href: string;
+  /** The shell command shown, e.g. `cd ~`. */
+  cmd: string;
+  /** Plain words after it, e.g. `back home`. */
+  hint: string;
+  class?: string;
+}
+const { href, cmd, hint, class: cls } = Astro.props;
+---
+
+<a class:list={['backlink', 'mono', cls]} href={href}>
+  <Icon name="lucide:arrow-left" aria-hidden="true" />
+  <span class="cmd">{cmd}</span>
+  <span class="hint">{hint}</span>
+</a>
+
+<style>
+  .backlink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 14px 0 11px;
+    font-size: var(--fs-small);
+    color: var(--path-hover);
+    text-decoration: none;
+    background: var(--box);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .backlink :global([data-icon]) {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .hint {
+    color: var(--muted);
+    transition: color 0.15s;
+  }
+
+  .backlink:hover,
+  .backlink:focus-visible {
+    border-color: var(--path);
+    background: var(--hover-fill);
+  }
+
+  .backlink:hover .hint,
+  .backlink:focus-visible .hint {
+    color: var(--text-2);
+  }
+
+  .backlink:hover :global([data-icon]),
+  .backlink:focus-visible :global([data-icon]) {
+    transform: translateX(-3px);
+  }
+
+  .backlink:focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 2px;
+  }
+</style>

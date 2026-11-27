@@ -52,7 +52,7 @@
   .radar {
     width: 1400px;
     height: 1400px;
-    background: conic-gradient(from 0deg, rgb(122 162 255 / 0.16), transparent 18%);
+    background: conic-gradient(from 0deg, rgba(var(--radar-sweep), 0.16), transparent 18%);
     animation: sweep 7s linear infinite;
   }
 
@@ -97,7 +97,12 @@
     inset: 0;
     background: url('/grain.svg') repeat;
     background-size: 180px 180px;
-    opacity: 0.07;
+    opacity: var(--grain-opacity);
+  }
+
+  /* the grain is pale noise; on light it darkens instead */
+  :global(html[data-theme='light']) .grain {
+    filter: invert(1);
   }
 
   @keyframes drift {

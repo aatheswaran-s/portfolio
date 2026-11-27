@@ -219,10 +219,11 @@ describe('live terminal', () => {
 });
 
 describe('lurking lines', () => {
-  it('every homepage section has something to say, with a target', () => {
+  it('every homepage section has something to say, with a target (except contact: fun facts live there, Phase 7)', () => {
     for (const [key, s] of Object.entries(SECTIONS)) {
       const beats = sectionBeats(key as keyof typeof SECTIONS, () => 0);
-      expect(beats.length, key).toBeGreaterThan(0);
+      if (key === 'contact') expect(beats).toEqual([]);
+      else expect(beats.length, key).toBeGreaterThan(0);
       for (const b of beats) expect(b.at, key).toBeTruthy();
       expect(s.el).toBeTruthy();
     }

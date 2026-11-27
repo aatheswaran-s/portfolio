@@ -11,7 +11,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import SectionLabel from './SectionLabel.astro';
 import { skillDomains } from '../data/skills';
-import { logoColour } from '../data/brands';
+import { logoColour, logoPale } from '../data/brands';
 import { blipsFor, wedge, QUADRANT, RINGS, R, C, SIZE } from '../lib/skillsRadar';
 
 // official logo files for tools Simple Icons doesn't have (src/data/skills.ts `mark`)
@@ -109,15 +109,16 @@ const CORNER: Record<string, [number, number, 'start' | 'end']> = {
                     {g.skills.map((sk, si) => {
                       const colour = sk.logo ? logoColour(sk.logo) : null;
                       return (
-                        <li class="chip" data-skill={`${d.key}-${gi}-${si}`}>
+                        <li class="chip" data-skill={`${d.key}-${gi}-${si}`} data-name={sk.name} data-what={sk.what}>
                           {sk.mark && markSrc(sk.mark) ? (
                             <Image src={markSrc(sk.mark)!} alt="" width={32} height={32} class="mark" />
                           ) : sk.logo ? (
-                            <Icon name={`simple-icons:${sk.logo}`} class="logo" aria-hidden="true" {...(colour ? { color: colour } : {})} />
+                            <Icon name={`simple-icons:${sk.logo}`} class:list={['logo', { pale: logoPale(sk.logo) }]} aria-hidden="true" {...(colour ? { color: colour } : {})} />
                           ) : (
                             <Icon name={`lucide:${sk.icon ?? d.icon}`} class="gen" aria-hidden="true" />
                           )}
                           {sk.name}
+                          <span class="sr-only">: {sk.what}</span>
                         </li>
                       );
                     })}
@@ -215,7 +216,7 @@ const CORNER: Record<string, [number, number, 'start' | 'end']> = {
 
   .ring {
     fill: none;
-    stroke: #1e2444;
+    stroke: var(--line-soft);
     pointer-events: none;
   }
 
@@ -244,7 +245,8 @@ const CORNER: Record<string, [number, number, 'start' | 'end']> = {
       r 0.3s var(--ease);
   }
 
-  .hot {
+  /* the radar's highlight ring only (not .chip.hot: that class also marks the hovered chip) */
+  circle.hot {
     fill: none;
     stroke: var(--c, var(--text));
     stroke-width: 1.5;
@@ -253,7 +255,7 @@ const CORNER: Record<string, [number, number, 'start' | 'end']> = {
     transition: opacity 0.2s;
   }
 
-  .hot.on {
+  circle.hot.on {
     opacity: 1;
   }
 
@@ -447,6 +449,11 @@ const CORNER: Record<string, [number, number, 'start' | 'end']> = {
   /* brand logos carry their own colour (an SVG `color` attribute); dark brands fall back to the text colour */
   .chip :global(svg.logo:not([color])) {
     color: var(--text);
+  }
+
+  /* light mode: pale brand colours (JS yellow, React cyan…) deepen so the shape still reads on a white chip */
+  :global(html[data-theme='light']) .chip :global(svg.logo.pale) {
+    filter: brightness(0.68) saturate(1.4);
   }
 
   .chip :global(svg.gen) {

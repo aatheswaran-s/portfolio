@@ -210,18 +210,14 @@ describe('roasts', () => {
     expect(machineFact({ os: null, gpu: null, battery: null, threads: null, memory: null, browser: null, time: null }, 'x')).toBeNull();
   });
 
-  it('name typing folds in speed, but never for paste/autofill', () => {
-    const typed = nameTypingFact(null, { seconds: '1.4', wpm: 60 }, 'priya');
-    expect(typed?.rows[0]).toEqual(['Name typed', '1.4s · ~60 wpm']);
-    expect(typed?.roast).toBeUndefined();
-    const fast = nameTypingFact(null, { seconds: '0.6', wpm: 90 }, 'priyanka');
-    expect(fast?.roast).toContain('practised');
-    const pasted = nameTypingFact({ kind: 'paste' }, { seconds: '0.1', wpm: null }, 'priya');
+  it('name typing: paste / autofill / backspaces / stare only, never speed (Phase 7)', () => {
+    expect(nameTypingFact(null, 'priya')).toBeNull();
+    const pasted = nameTypingFact({ kind: 'paste' }, 'priya');
     expect(pasted?.rows[0]).toEqual(['Name typed', 'pasted']);
-    const fixes = nameTypingFact({ kind: 'backspaces', n: 2 }, { seconds: '3.0', wpm: 14 }, 'priya');
-    expect(fixes?.rows[0]![1]).toBe('3.0s · ~14 wpm · 2 backspaces');
+    const fixes = nameTypingFact({ kind: 'backspaces', n: 2 }, 'priya');
+    expect(fixes?.rows[0]![1]).toBe('2 backspaces');
     expect(fixes?.roast).toContain('misspelled');
-    expect(nameTypingFact(null, null, 'x')).toBeNull();
+    expect(fixes?.out.join(' ')).not.toMatch(/wpm|real/);
   });
 
   it('tab-away: logged in act 2, called out live with escalating lines', () => {

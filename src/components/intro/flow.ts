@@ -1,7 +1,7 @@
 /**
  * The intro script (DECISIONS §3, §4, §9):
  *   landing → Vesper blocks the way → (recruiter screen | name → programme → act 1 → act 2 → alert →
- *   act 3 (optional reflex) → last chance for a name → verdict).
+ *   bonus dare: spot the phish (Phase 7) → last chance for a name → verdict).
  * Every pause goes through the sequencer so skip / fast-forward / reduced motion work everywhere.
  */
 import { h, promptSpans } from './dom';
@@ -18,7 +18,6 @@ import {
   machineFact,
   nameTypingFact,
   referrerFact,
-  reflexRoast,
   tabAwayFact,
   visitFact,
   visitorAlert,
@@ -27,6 +26,7 @@ import {
   type Fact,
 } from '../../lib/roasts';
 import { detectOS, type OSResult } from '../../lib/probes/os';
+import { detectPhone, type PhoneResult } from '../../lib/probes/phone';
 import { detectGpu, type GpuResult } from '../../lib/probes/gpu';
 import { detectBattery, type BatteryInfo } from '../../lib/probes/battery';
 import { detectBrowser, type BrowserResult } from '../../lib/probes/browser';
@@ -37,22 +37,22 @@ import { attempt, settle } from '../../lib/probes/util';
 import type { ReferrerResult } from '../../lib/probes/referrer';
 import type { VisitSnapshot } from '../../lib/probes/visits';
 import { looksLikeInjection } from '../../lib/probes/injection';
+import { makeRound, verdictLine } from '../../lib/phish';
 import {
   classifyDecision,
   classifyHesitation,
   classifyNameTyping,
   isAutofill,
   isDeletion,
-  typingSpeed,
   type NameTypingStats,
   type TabTracker,
-  type TypingSpeed,
 } from '../../lib/probes/behaviour';
 
 /* ---------- device probes, started as soon as the overlay mounts ---------- */
 
 export interface Probes {
   os: Promise<OSResult | null>;
+  phone: Promise<PhoneResult | null>;
   gpu: Promise<GpuResult | null>;
   battery: Promise<BatteryInfo | null>;
   browser: Promise<BrowserResult | null>;
@@ -68,6 +68,7 @@ export function startProbes(): Probes {
     new Promise<void>((r) => setTimeout(r, 60)).then(() => settle(fn, ms));
   return {
     os: settle(() => detectOS(), 1500),
+    phone: settle(() => detectPhone(), 1000),
     gpu: later(() => detectGpu(), 2500),
     battery: settle(() => detectBattery(), 1500),
     browser: settle(() => detectBrowser(), 1000),
@@ -87,14 +88,13 @@ export interface Ctx {
   visit: VisitSnapshot;
   referrer: ReferrerResult | null;
   tabs: TabTracker;
-  /** Clicks don't fast-forward during the reflex test. */
+  /** Clicks don't fast-forward while the phish links are up. */
   ffBlocked: boolean;
   b: {
     choice: 1 | 2 | null;
     decisionMs: number | null;
     recruiterHoverMs: number;
     typing: NameTypingStats | null;
-    speed: TypingSpeed | null;
     nameRaw: string;
   };
   /** Cleaned first name, '' if none. */
@@ -365,7 +365,6 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
 
   const shownAt = performance.now();
   let firstAt: number | null = null;
-  let lastAt: number | null = null;
   let keydowns = 0;
   let prevLen = 0;
   const stats = { pasted: false, autofilled: false, backspaces: 0 };
@@ -389,7 +388,6 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
     });
     on('input', (e) => {
       started();
-      lastAt = performance.now();
       const it = (e as InputEvent).inputType;
       if (isDeletion(it)) stats.backspaces++;
       let matches = false;
@@ -439,7 +437,6 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
     stareMs: firstAt === null ? null : firstAt - shownAt,
     hiddenDuringStare: ctx.tabs.hiddenSince(shownAt),
   };
-  ctx.b.speed = firstAt !== null && lastAt !== null ? typingSpeed(raw.trim().length, lastAt - firstAt) : null;
 
   const injected = looksLikeInjection(raw);
   if (injected) {
@@ -518,10 +515,10 @@ async function showFact(ctx: Ctx, f: Fact): Promise<void> {
 async function actOne(ctx: Ctx, label: string, lines: number): Promise<void> {
   const { ui, seq, probes } = ctx;
   ui.term.setAct(label);
-  const [os, gpu, battery, browser] = await Promise.all([probes.os, probes.gpu, probes.battery, probes.browser]);
+  const [os, gpu, battery, browser, phone] = await Promise.all([probes.os, probes.gpu, probes.battery, probes.browser, probes.phone]);
   seq.check();
   const m = machineFact(
-    { os, gpu, battery, browser, threads: probes.threads, memory: probes.memory, time: detectTime() },
+    { os, phone, gpu, battery, browser, threads: probes.threads, memory: probes.memory, time: detectTime() },
     ui.term.user,
   );
   if (!m) {
@@ -547,12 +544,12 @@ async function reveal(ctx: Ctx): Promise<void> {
   ui.keeper?.pose('idle');
 
   // Announce the programme first, so the visitor knows what's coming.
-  term.out(["# tonight's programme:", '#   1. your machine', '#   2. how you behaved', '#   3. a little test (optional)'], 'i-comment');
-  await line(ctx, "three acts. i'll be quick. mostly.", 'smirk');
+  term.out(["# tonight's programme:", '#   1. your machine', '#   2. how you behaved', '#   + a bonus, if you dare'], 'i-comment');
+  await line(ctx, "two acts and a bonus. i'll be quick. mostly.", 'smirk');
 
-  await actOne(ctx, 'act 1/3 · your machine', 2);
+  await actOne(ctx, 'act 1/2 · your machine', 2);
 
-  term.setAct('act 2/3 · how you behaved');
+  term.setAct('act 2/2 · how you behaved');
   term.comment('# act 2: how you behaved');
   await line(ctx, 'now the fun part. how you behaved.', 'smirk');
 
@@ -560,7 +557,7 @@ async function reveal(ctx: Ctx): Promise<void> {
     referrerFact(ctx.referrer),
     hesitationFact(classifyHesitation(ctx.b.choice, ctx.b.recruiterHoverMs)),
     decisionFact(classifyDecision(ctx.b.decisionMs)),
-    ctx.b.typing && !ctx.refused ? nameTypingFact(classifyNameTyping(ctx.b.typing), ctx.b.speed, ctx.b.nameRaw) : null,
+    ctx.b.typing && !ctx.refused ? nameTypingFact(classifyNameTyping(ctx.b.typing), ctx.b.nameRaw) : null,
     tabAwayFact(ctx.tabs.times),
     visitFact(ctx.visit, term.user),
     gpcFact(probes.gpc),
@@ -574,93 +571,90 @@ async function reveal(ctx: Ctx): Promise<void> {
   await line(ctx, probes.webdriver ? 'logged. even bots get a file.' : "logged. you're in my SIEM now.", 'laugh');
 }
 
-/* ---------- act 3: the reflex test ---------- */
+/* ---------- the bonus: spot the phish (Phase 7, replaces the reflex test) ---------- */
 
-/** Next click/tap/key anywhere, or null after `ms`. Timestamp in performance.now() terms. */
-function nextInput(ctx: Ctx, ms: number): Promise<number | null> {
-  return waitFor<number | null>(ctx.seq, (done, signal) => {
-    const timer = setTimeout(() => done(null), ms);
-    signal.addEventListener('abort', () => clearTimeout(timer));
-    const hit = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.('.i-skip')) return;
-      if (e instanceof KeyboardEvent) {
-        if (e.repeat || ['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-        e.preventDefault();
-      }
-      done(performance.now());
-    };
-    document.addEventListener('pointerdown', hit, { signal, capture: true });
-    document.addEventListener('keydown', hit, { signal, capture: true });
-  });
-}
+const PHISH_KEY = 'aat_phish'; // the last round's fake (an id from phish.ts), so a returning visitor gets another
 
-async function reflexTest(ctx: Ctx): Promise<void> {
-  const { ui, seq } = ctx;
-  const term = ui.term;
-  await term.cmd('./reflex --once');
-  await ui.bubble.say('watch my eyes. when they flash, click. anywhere. any key works too.', 'smirk');
-  await seq.wait(500);
-
-  const pad = h('div', { class: 'i-pad', 'aria-live': 'assertive', text: 'wait for it…' });
-  term.append(pad);
-  ctx.ffBlocked = true;
+function lastPhish(): string | null {
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      pad.textContent = 'wait for it…';
-      pad.classList.remove('i-pad-go');
-      ui.keeper?.eyes('dark');
-      const early = await nextInput(ctx, 1500 + Math.random() * 2000);
-      if (early !== null) {
-        ui.keeper?.eyes('normal');
-        pad.textContent = 'too early';
-        if (attempt === 0) {
-          await ui.bubble.say('too early. wait for the eyes. one more go.', 'smirk');
-          await seq.sleep(600);
-          continue;
-        }
-        ui.dossier.set('Reflex', 'jumped the gun twice');
-        await line(ctx, 'twice. impatience noted.', 'angry');
-        return;
-      }
-      ui.keeper?.eyes('flash');
-      pad.textContent = 'now!';
-      pad.classList.add('i-pad-go');
-      const t0 = performance.now();
-      const at = await nextInput(ctx, 3000);
-      ui.keeper?.eyes('normal');
-      pad.classList.remove('i-pad-go');
-      if (at === null) {
-        pad.textContent = 'timeout';
-        await line(ctx, 'asleep? fine. moving on.', 'sus');
-        return;
-      }
-      const ms = Math.max(1, Math.round(at - t0));
-      pad.textContent = `reaction: ${ms} ms`;
-      ui.dossier.set('Reflex', `${ms} ms`);
-      await line(ctx, reflexRoast(ms), ms < 300 ? 'surprised' : 'smirk');
-      return;
-    }
-  } finally {
-    ctx.ffBlocked = false;
-    ui.keeper?.eyes('normal');
+    return localStorage.getItem(PHISH_KEY);
+  } catch {
+    return null;
   }
 }
 
-async function actThree(ctx: Ctx): Promise<void> {
+function rememberPhish(id: string): void {
+  try {
+    localStorage.setItem(PHISH_KEY, id);
+  } catch {
+    /* fine: maybe the same one again next time */
+  }
+}
+
+async function spotThePhish(ctx: Ctx): Promise<void> {
+  const { ui, seq } = ctx;
+  const term = ui.term;
+  const round = makeRound(Math.random, lastPhish());
+  rememberPhish(round.phish.id);
+  await term.cmd('./phish --spot-the-fake');
+  await ui.bubble.say('three login links. one is fake. click the fake. keys 1, 2, 3 work too.', 'smirk');
+
+  const buttons = round.links.map((url, i) =>
+    h('button', { type: 'button', class: 'i-link', 'aria-label': `${i + 1}: ${url}` }, h('span', { class: 'i-key', text: `[${i + 1}]` }), h('span', { class: 'i-url', text: url })),
+  );
+  const list = h('div', { class: 'i-phish', role: 'group', 'aria-label': 'Which login link is fake?' }, ...buttons);
+  term.append(list);
+  buttons[0]?.focus({ preventScroll: true });
+
+  ctx.ffBlocked = true;
+  let pick: number | null = null;
+  try {
+    pick = await waitFor<number | null>(seq, (done, signal) => {
+      const timer = setTimeout(() => done(null), 20_000);
+      signal.addEventListener('abort', () => clearTimeout(timer));
+      buttons.forEach((b, i) => b.addEventListener('click', () => done(i), { signal }));
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.repeat || isTyping(e)) return;
+          const n = ['1', '2', '3'].indexOf(e.key);
+          if (n >= 0) done(n);
+        },
+        { signal },
+      );
+    });
+  } finally {
+    ctx.ffBlocked = false;
+  }
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === round.fake) b.classList.add('i-link-fake');
+    else if (i === pick) b.classList.add('i-link-wrong');
+  });
+  const v = verdictLine(round, pick);
+  term.out([pick === null ? '> (no answer)' : `> ${round.links[pick]}`], 'i-muted');
+  term.out([`fake: ${round.phish.url}  # ${round.phish.why}`], v.caught ? 'i-ok' : 'i-comment');
+  ui.dossier.set('Phish test', v.caught === true ? 'spotted it' : v.caught === false ? 'took the bait' : 'no answer');
+  await line(ctx, v.text, v.expr);
+  await line(ctx, round.phish.why, 'smirk');
+}
+
+async function bonusDare(ctx: Ctx): Promise<void> {
   const { ui } = ctx;
-  ui.term.setAct('act 3/3 · a little test');
-  ui.term.comment('# act 3: a little test (optional)');
-  await ui.bubble.say('act three. optional. want more of you?', 'smirk');
-  const yes = button('yes. test me. (y)');
-  const no = button('no. show me his work. (n)');
+  ui.term.setAct('bonus · spot the phish');
+  ui.term.comment("# bonus: vesper's dare");
+  await ui.bubble.say("wanna see if you've got a brain?", 'mischief');
+  const yes = button('try me (y)');
+  const no = button('skip. show me his work. (n)');
   const row = h('div', { class: 'i-choices' }, yes, no);
   ui.term.append(row);
   yes.focus({ preventScroll: true });
 
   const want = await choose(ctx, [yes, true, 'y'], [no, false, 'n']);
   row.remove();
-  ui.term.out([want ? '> yes. test me.' : '> no. show me his work.'], 'i-muted');
-  if (want) await reflexTest(ctx);
+  ui.term.out([want ? '> try me' : '> skip. show me his work.'], 'i-muted');
+  if (want) await spotThePhish(ctx);
 }
 
 async function verdict(ctx: Ctx): Promise<Target | null> {
@@ -678,6 +672,14 @@ async function verdict(ctx: Ctx): Promise<Target | null> {
   const go = button('continue ↵', 'i-btn i-btn-primary');
   const { goto } = await liveTerminal(ui, seq, go);
   seq.check();
+  // owner, Phase 7: on the way out he pulls a laptop out of nowhere and "grants access"
+  ui.keeper?.setExpr('focused');
+  ui.keeper?.pose('laptop');
+  await seq.sleep(1000);
+  await ui.bubble.say('hmm. lemme give you access.', 'focused');
+  await seq.sleep(1700);
+  await ui.bubble.say("done. you're in. don't touch anything.", 'smirk');
+  await seq.sleep(900);
   return goto;
 }
 
@@ -688,7 +690,7 @@ export async function runFlow(ctx: Ctx): Promise<Outcome> {
   if (choice === 2) return { ...(await recruiter(ctx)), recruiter: true };
   if ((await nameScreen(ctx)) === 'recruiter') return { ...(await recruiter(ctx)), recruiter: true };
   await reveal(ctx);
-  await actThree(ctx);
+  await bonusDare(ctx);
   if (ctx.refused) await lastChanceForName(ctx);
   const goto = await verdict(ctx);
   return { kind: 'done', name: ctx.name, goto };

@@ -26,6 +26,13 @@ export const machine: Disclosure[] = [
     block: 'Firefox, Safari and Tor Browser don’t expose high-entropy client hints. Brave reduces them.',
   },
   {
+    signal: 'Phone',
+    example: 'Galaxy S23 Ultra (SM-S918B)',
+    api: 'navigator.userAgentData.getHighEntropyValues(["model"])',
+    how: 'Chrome on Android answers a client hint with the model code. It’s shown only when the code is one we know for sure, or the phone reports a plain name (Pixel 8, OnePlus 12). Unknown codes are skipped. iPhones never say which model, so nothing is shown there.',
+    block: 'Firefox doesn’t send client hints. On iPhone there’s nothing to block.',
+  },
+  {
     signal: 'Graphics',
     example: 'NVIDIA GeForce RTX 4060',
     api: 'WebGL: getParameter(UNMASKED_RENDERER_WEBGL) · WebGPU: requestAdapter().info',
@@ -86,9 +93,9 @@ export const behaviour: Disclosure[] = [
   },
   {
     signal: 'Name typed',
-    example: 'pasted · 3 backspaces · 42 wpm',
+    example: 'pasted · 3 backspaces',
     api: 'input events (inputType: insertFromPaste, deleteContentBackward) · :autofill',
-    how: 'The input event says whether text was typed, pasted, deleted or filled by the browser. Speed is just characters over time.',
+    how: 'The input event says whether text was typed, pasted, deleted or filled by the browser.',
     block: 'Nothing to switch off. Skip the name: the intro carries on as "visitor".',
   },
   {
@@ -120,11 +127,11 @@ export const behaviour: Disclosure[] = [
     block: 'Only true for automated browsers.',
   },
   {
-    signal: 'Reflexes',
-    example: '214 ms',
-    api: 'performance.now()',
-    how: 'A high-resolution clock, measuring from the flash to your click. Optional; only if you said yes.',
-    block: 'Say no to the test.',
+    signal: 'Phish test',
+    example: 'spotted it',
+    api: 'a click (or the keys 1, 2, 3)',
+    how: 'Not detection at all: three login links, one fake, and which one you picked. Optional; only if you took the dare.',
+    block: 'Say no to the dare.',
   },
 ];
 
@@ -132,6 +139,7 @@ export const never: string[] = [
   'No IP address lookups, no geolocation. "Where" is only your own time zone.',
   'No fingerprint is built, stored or sent. Every line is computed in your browser and dies with the page.',
   'No analytics, no third-party scripts, no cookies.',
-  'The only things kept (in your own browser): whether you saw the intro, your first name, visit count and last-visit time, and the secrets you’ve found. Clear site data and they’re gone.',
+  'The one thing that can leave this page: a message you write in the footer’s "leave a message" box, and only when you press send. Just what you typed; name and email are optional.',
+  'The only things kept (in your own browser): whether you saw the intro, your first name, visit count and last-visit time, the secrets you’ve found, light or dark mode, which fake link the phish dare last showed you, and whether you played the intro to the end. Clear site data and they’re gone.',
   'Ask Vesper and the terminal are scripted: nothing you type leaves the page.',
 ];

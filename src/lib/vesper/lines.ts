@@ -33,6 +33,7 @@ export type SectionKey =
   | 'experience'
   | 'education'
   | 'offduty'
+  | 'facts'
   | 'contact';
 
 export interface Section {
@@ -67,7 +68,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
       },
     ],
     pool: [
-      { text: 'placed 7th. still tried. respect.', expr: 'sus', at: ach(4) },
+      { text: '7th place at shellsmash ctf. out of a whole room of hackers. respect.', expr: 'impressed', then: 'smirk', at: ach(4) },
       { text: '9.32. he studied. i haunted.', expr: 'smirk', at: ach(3) },
       { text: "an ieee paper. i've been around 600 years and nobody's ever cited me.", expr: 'surprised', at: ach(2) },
       { text: "most liked at defy 2025. people like him. i don't get it either.", expr: 'sus', at: ach(5) },
@@ -141,23 +142,35 @@ export const SECTIONS: Record<SectionKey, Section> = {
     pool: [
       { text: 'a fast bowler. he aims at the stumps like he aims at open ports.', expr: 'sleepy', then: 'laugh', at: `${OFF}:nth-child(1)` },
       {
-        text: 'division cricket fast bowler. batters fear him. so do misconfigured firewalls.',
+        text: 'divisions cricket fast bowler. batters fear him. so do misconfigured firewalls.',
         expr: 'sleepy',
         then: 'laugh',
         at: `${OFF}:nth-child(1)`,
       },
       { text: "a defender. on the pitch too. it's a whole personality.", expr: 'smirk', pose: 'block', at: `${OFF}:nth-child(2)` },
+      // Phase 7, owner to approve
+      { text: 'a cr7 fan. he does the siuuu after every closed ticket.', expr: 'laugh', at: `${OFF}:nth-child(2)` },
       { text: "plays guitar for fun. i'd play the organ, but… no organs.", expr: 'sleepy', then: 'laugh', at: `${OFF}:nth-child(3)` },
     ],
   },
-  contact: {
-    el: '#contact',
+  // Phase 7: the "did you know?" box
+  facts: {
+    el: '#did-you-know',
     pool: [
-      { text: "go on. say hi. i'll be watching the inbox.", expr: 'smirk', at: '#contact .email' },
-      { text: "the email's right there. i can't type, i'm dead. you can.", expr: 'smirk', at: '#contact .email' },
+      { text: "my spare-time reading. i've had a lot of spare time.", expr: 'dreamy', then: 'smirk', at: '#did-you-know blockquote' },
+      { text: "press 'another one'. i have opinions about all of these.", expr: 'mischief', at: '#did-you-know .more' },
     ],
   },
+  // Phase 7 (owner): at the bottom he stops pointing at things; that's where the fun facts live (director.ts).
+  // The section is still watched, so "read everything" still counts it.
+  contact: {
+    el: '#contact',
+    pool: [],
+  },
 };
+
+/** What he says when a chat answer takes someone to the contact section ("contact", "hire"…). */
+export const CONTACT_GUIDE: Pointer = { text: "go on. say hi. i'll be watching the inbox.", expr: 'smirk', at: '#contact .email' };
 
 /** What he says about a section this visit: the fixed lines, then one random pick from the pool. */
 export function sectionBeats(key: SectionKey, random: () => number = Math.random): Pointer[] {
@@ -178,7 +191,7 @@ export function arrivalBeat(name: string | null, returning: boolean): Beat {
 }
 
 export const RESUME_BEAT: Pointer = { text: 'that button is 80% of an offer.', expr: 'surprised', at: '.site-header .resume' };
-export const SCROLL_BEAT: Beat = { text: "still scrolling? impressed, aren't you.", expr: 'smirk', pose: 'peek' };
+export const SCROLL_BEAT: Beat = { text: "still scrolling? impressed, aren't you.", expr: 'smirk', pose: 'lean' };
 export const IDLE_BEAT: Beat = { text: 'still reading? good.', expr: 'sus', pose: 'lean' };
 
 /** Excuses for leaving after the lurk time is up (one per visit). */

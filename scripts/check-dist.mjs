@@ -3,7 +3,7 @@
  * Post-build guard (runs after `astro build`, so a bad build fails locally and on Vercel):
  *
  *   1. Inline scripts: every executable inline <script> in dist/ must be allowed by a 'sha256-…' in the
- *      vercel.json CSP, and there must be exactly one (the no-flash script in src/pages/index.astro).
+ *      vercel.json CSP, and there must be exactly one (the no-flash script in src/layouts/Base.astro, on every page).
  *      Data blocks (application/ld+json) are fine. External scripts must be same-origin.
  *   2. Nothing else the CSP would block: no on*= handler attributes, no javascript: URLs,
  *      no style="" attributes or <style> elements (style-src 'self').

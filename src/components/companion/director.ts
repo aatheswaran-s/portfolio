@@ -9,7 +9,11 @@ import { Body, sleep } from './body';
 import { safeStorage } from '../../lib/storage';
 import { TARGETS, type Target } from '../../lib/vesper/answers';
 import { found } from './found';
+import { loadNews } from './news';
+import { ago } from '../../lib/news';
+import { markSeen as markFactSeen, nextFact, readSeen as factsSeen } from '../../lib/vesper/facts';
 import { MODE_EVENT, isRecruiter } from '../../lib/mode';
+import { THEME_EVENT, isLight } from '../../lib/theme';
 import {
   CASE_HOVER,
   FAST_SCROLL_BEAT,
@@ -18,6 +22,7 @@ import {
   READ_ALL_BEAT,
   SELECT_BEAT,
   SKILL_DOMAIN_BEATS,
+  CONTACT_GUIDE,
   moodBeat,
   type Season,
   EXCUSES,
@@ -37,9 +42,33 @@ import {
 } from '../../lib/vesper/lines';
 
 export const LURK_MS = 150_000;
+/**
+ * Light mode (docs/PHASE-7.md §1, open question for the owner): now and then the lid lifts a crack and his red
+ * eyes look out for a second. One switch: false = he stays shut in.
+ */
+export const CRACK_PEEKS = true;
+const CRACK_EVERY_MS: [number, number] = [25_000, 50_000];
+export const BLINDED_BEAT: Beat = { text: 'too bright. going under.', expr: 'angry', pose: 'shield' };
+export const SAFE_BEAT: Beat = { text: '…is it safe?', expr: 'sus', then: 'idle' };
+/** Played his game, then switched to recruiter view (owner, Phase 7). */
+export const BETRAYAL_BEATS: readonly Beat[] = [
+  { text: "wait. you played my whole game… and now you're a recruiter?", expr: 'surprised', pose: 'idle' },
+  { text: "betrayal. this isn't fair. i'm going to my tomb.", expr: 'angry', pose: 'block' },
+];
+/** The hero's photo fades in by ~2.1s (entrances.css `boot`); he climbs out once it's fully there. */
+const EMERGE_AFTER_MS = 2100;
+/** He reads one headline while lurking, once per visit, after this much lurk time. */
+const NEWS_AT_MS = 45_000;
 const GAP_MS = 6000;
 const QUIET_MS = 1500;
 const IDLE_MS = 30_000;
+/**
+ * Phase 7 (owner): fun facts ONLY once the visitor has reached the very bottom (contact) and is just sitting
+ * there: no input for STARE_MS. Then one every FACT_EVERY while they stay. Never while they're reading.
+ */
+const STARE_MS = 5000;
+const FACT_EVERY: [number, number] = [14_000, 20_000];
+const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 160;
 
 const K = {
   pref: 'aat_lurk', // local: 'off' = never lurk
@@ -59,7 +88,7 @@ const GUIDE: Record<Target, Pointer> = {
   work: SECTIONS.work.pool[0]!,
   certs: SECTIONS.certs.pool[0]!,
   resume: RESUME_BEAT,
-  contact: SECTIONS.contact.pool[0]!,
+  contact: CONTACT_GUIDE,
   about: SECTIONS.hero.fixed![0]!,
   thm: SECTIONS.thm.pool[0]!,
   skills: SECTIONS.skills.pool[0]!,
@@ -96,6 +125,11 @@ export class Director {
   private pokes = 0;
   private seen = new Set<string>();
   private spoke = false;
+  private nextFactAt = 0;
+  /** Light mode: under the tomb's lid. He never comes out while it's on. */
+  sealed = isLight();
+  private themeGen = 0;
+  private crackTimer = 0;
   /** Called when lurking stops or starts, so the tomb can update its switch. */
   onChange: (() => void) | null = null;
 
@@ -124,10 +158,32 @@ export class Director {
     addEventListener('resize', () => {
       if (!this.busy) this.body.relayout();
     });
+    document.addEventListener(THEME_EVENT, (e) => {
+      const light = !!(e as CustomEvent<{ light: boolean }>).detail?.light;
+      if (light) void this.toLight();
+      else void this.toDark();
+    });
     // recruiter view on: he behaves (goes home); off: back out if he still has lurk time
     document.addEventListener(MODE_EVENT, (e) => {
       const on = (e as CustomEvent<{ on: boolean }>).detail?.on;
-      if (on && this.active) {
+      const played = this.get(this.local, 'aat_played') === '1' && !this.said.has('betrayed');
+      if (on && played && !this.sealed && !this.body.reduced) {
+        // they played his game as a visitor, then turned recruiter: he takes it personally, then goes home
+        const wasOut = this.active;
+        this.active = false;
+        this.queue = [];
+        this.job?.abort();
+        this.onChange?.();
+        this.markSaid('betrayed');
+        void (async () => {
+          for (const b of BETRAYAL_BEATS) await this.body.say(b, { hold: true }).catch(() => {});
+          this.body.hush();
+          if (!this.active) {
+            if (wasOut) await this.goHome();
+            else this.body.keeper?.pose('peek');
+          }
+        })();
+      } else if (on && this.active) {
         this.active = false;
         this.queue = [];
         this.job?.abort();
@@ -173,7 +229,7 @@ export class Director {
   }
 
   get canLurk(): boolean {
-    return this.enabled && !isRecruiter() && this.get(this.session, K.done) !== '1' && this.elapsed < LURK_MS;
+    return this.enabled && !this.sealed && !isRecruiter() && this.get(this.session, K.done) !== '1' && this.elapsed < LURK_MS;
   }
 
   /* ---------- start / stop ---------- */
@@ -181,29 +237,53 @@ export class Director {
   /** Page start: out he comes, or he stays home. */
   begin(): void {
     const k = this.body.keeper;
+    if (this.sealed) {
+      this.body.toHome();
+      k?.pose('duck');
+      this.body.seal(true);
+      this.lid('shut');
+      this.scheduleCrack();
+      return;
+    }
     if (!this.canLurk) {
       this.body.toHome();
       k?.pose('peek');
       return;
     }
     this.active = true;
-    // first placement is instant; then he slides in from off-screen (the `away` pose)
-    k?.pose('away');
-    this.body.host.classList.add('v-instant');
-    this.body.toLurk(null, 0.35);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        this.body.host.classList.remove('v-instant');
-        k?.pose('idle');
-      }),
-    );
+    const photo = document.querySelector<HTMLElement>('section.hero .idcard');
+    const pr = photo?.getBoundingClientRect();
+    if (photo && pr && pr.bottom > 60 && pr.top < innerHeight - 60 && !this.body.reduced) {
+      // owner, Phase 7: on the homepage he climbs out of the photo, then flies off to lurk. The hero's own
+      // entrance fades the photo in first (~1.4s), so he waits, out of sight, until it's there.
+      k?.pose('away');
+      setTimeout(() => {
+        if (!this.active) return;
+        this.body.emergeFrom(photo);
+        setTimeout(() => {
+          this.body.endEmerge();
+          if (this.active && !this.busy) this.body.toLurk(null, 0.35);
+        }, 1300);
+      }, EMERGE_AFTER_MS);
+    } else {
+      // first placement is instant; then he slides in from off-screen (the `away` pose)
+      k?.pose('away');
+      this.body.host.classList.add('v-instant');
+      this.body.toLurk(null, 0.35);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          this.body.host.classList.remove('v-instant');
+          k?.pose('idle');
+        }),
+      );
+    }
     this.watch();
     if (this.get(this.session, K.arrived) !== '1') {
       this.enqueue({
         key: 'arrival',
         lurkOnly: true,
         run: async (signal) => {
-          await sleep(700, signal);
+          await sleep(EMERGE_AFTER_MS + 1900, signal);
           await this.body.say(arrivalBeat(this.ctx.name, this.ctx.returning), { hold: true, signal });
           this.set(this.session, K.arrived, '1');
           // one more for the hour or the season (the browser's own clock; extras.ts set the season)
@@ -223,7 +303,7 @@ export class Director {
     this.set(this.session, K.done, null);
     this.elapsed = 0;
     this.set(this.session, K.elapsed, '0');
-    if (this.active || this.body.reduced) return this.onChange?.();
+    if (this.active || this.body.reduced || this.sealed) return this.onChange?.();
     this.active = true;
     this.leaving = false;
     this.watch();
@@ -270,7 +350,134 @@ export class Director {
       k?.pose('duck');
       await sleep(this.body.reduced ? 0 : 900).catch(() => {});
     }
-    k?.pose('peek');
+    k?.pose(this.sealed ? 'duck' : 'peek');
+  }
+
+  /* ---------- light mode: the tomb (docs/PHASE-7.md §1) ---------- */
+
+  private lid(state: 'open' | 'shut' | 'crack'): void {
+    const t = document.querySelector<HTMLElement>('.v-tomb');
+    if (t) t.dataset.lid = state;
+  }
+
+  /** Light switched on: eyes flash, he shields his face, ducks into the tomb and the lid slides shut. */
+  private async toLight(): Promise<void> {
+    const my = ++this.themeGen;
+    this.sealed = true;
+    this.active = false;
+    this.queue = [];
+    this.job?.abort();
+    this.onChange?.();
+    const k = this.body.keeper;
+    const live = () => my === this.themeGen;
+    if (this.body.reduced) {
+      // reduced motion: he simply vanishes
+      this.body.hush();
+      this.body.toHome();
+      k?.pose('duck');
+      this.body.seal(true);
+      this.lid('shut');
+      return;
+    }
+    try {
+      this.body.hush();
+      k?.pointAt(null);
+      k?.setExpr('surprised');
+      k?.eyes('flash');
+      await sleep(380);
+      if (!live()) return;
+      k?.eyes('normal');
+      // chat open: he's home already and the line would sit on top of the panel, so he just goes
+      if (this.suspended) {
+        k?.pose('shield');
+        k?.setExpr('angry');
+        await sleep(700);
+      } else {
+        await this.body.say(BLINDED_BEAT, { hold: false });
+        await sleep(900);
+      }
+      if (!live()) return;
+      this.body.hush();
+      if (this.body.place !== 'home') {
+        k?.pose('shield');
+        this.body.toHome();
+        await this.body.settle();
+        if (!live()) return;
+      }
+      k?.pose('duck');
+      await sleep(450);
+      if (!live()) return;
+      this.body.seal(true);
+      this.lid('shut');
+      this.scheduleCrack();
+    } catch {
+      /* switched back mid-way: toDark takes over */
+    }
+  }
+
+  /** Dark again: the lid shifts, his eyes check left and right, he rises halfway, looks again, comes out. */
+  private async toDark(): Promise<void> {
+    const my = ++this.themeGen;
+    clearTimeout(this.crackTimer);
+    this.sealed = false;
+    const k = this.body.keeper;
+    const live = () => my === this.themeGen;
+    const done = () => {
+      this.onChange?.();
+      if (this.canLurk && !this.suspended) {
+        this.active = true;
+        this.leaving = false;
+        this.watch();
+        this.onChange?.();
+        this.comeOut();
+      } else if (!this.suspended) k?.pose('peek');
+    };
+    if (this.body.reduced) {
+      // reduced motion: he simply appears
+      this.lid('open');
+      this.body.seal(false);
+      k?.pose(this.suspended ? 'idle' : 'peek');
+      return done();
+    }
+    try {
+      this.lid('crack'); // the lid moves a few pixels, then stops
+      await sleep(700);
+      if (!live()) return;
+      await sleep(1500); // his eyes in the gap, looking left and right
+      if (!live()) return;
+      this.lid('open');
+      this.body.toHome();
+      this.body.seal(false);
+      k?.setExpr('vigilant'); // halfway up, scanning again
+      k?.pose('peek');
+      await sleep(1500);
+      if (!live()) return;
+      k?.pose('idle');
+      k?.setExpr('sus');
+      if (!this.suspended) await this.body.say(SAFE_BEAT, { hold: true });
+      if (!live()) return;
+      this.body.hush();
+      k?.setExpr('idle');
+      done();
+    } catch {
+      /* switched again mid-way */
+    }
+  }
+
+  /** In light mode, now and then: the lid lifts a crack and his eyes look out for a moment. */
+  private scheduleCrack(): void {
+    clearTimeout(this.crackTimer);
+    if (!CRACK_PEEKS || this.body.reduced || !this.sealed) return;
+    const [lo, hi] = CRACK_EVERY_MS;
+    this.crackTimer = window.setTimeout(() => {
+      if (!this.sealed) return;
+      if (document.hidden || this.suspended) return this.scheduleCrack();
+      this.lid('crack');
+      window.setTimeout(() => {
+        if (this.sealed) this.lid('shut');
+        this.scheduleCrack();
+      }, 1800);
+    }, lo + Math.random() * (hi - lo));
   }
 
   /* ---------- chat open / closed ---------- */
@@ -289,6 +496,7 @@ export class Director {
 
   resume(): void {
     this.suspended = false;
+    if (this.sealed) return void this.body.keeper?.pose('duck');
     if (this.active && !this.busy) this.comeOut();
     else if (!this.busy) this.body.keeper?.pose('peek');
   }
@@ -302,7 +510,8 @@ export class Director {
     const section = document.querySelector(spec.scroll);
     if (!section) return;
     section.scrollIntoView({ behavior: this.body.reduced ? 'auto' : 'smooth', block: 'start' });
-    if (this.body.reduced) return;
+    // reduced motion, or light mode (he stays in the tomb): it only scrolls
+    if (this.body.reduced || this.sealed) return;
     this.queue = this.queue.filter((j) => j.key !== 'guide');
     this.job?.abort();
     this.enqueue(
@@ -368,7 +577,7 @@ export class Director {
       if (this.spoke) this.lastEnd = performance.now();
       if (!this.suspended) {
         if (this.active) this.body.rest();
-        else if (this.body.place === 'home') this.body.keeper?.pose('peek');
+        else if (this.body.place === 'home' && !this.sealed) this.body.keeper?.pose('peek');
       }
       if (!ok) this.pending.delete(next.key);
       this.kick(this.spoke ? 400 : 0);
@@ -619,6 +828,49 @@ export class Director {
         true,
       );
     });
+    // Phase 7: a held hover on a skill chip or blip (skills.ts): he explains it, once per skill, if the cursor stays
+    document.addEventListener('vesper:explain', (e) => {
+      const d = (e as CustomEvent<{ id: string; name: string; what: string; el: Element; full?: boolean }>).detail;
+      if (!d?.what || !d.el) return;
+      const key = `explain:${d.id}`;
+      if (!this.active || this.said.has(key)) return;
+      // only the latest one waits: they've moved on from the others
+      this.queue = this.queue.filter((j) => !j.key.startsWith('explain:'));
+      // skills: "nmap: network scanner…"; certs and badges carry a whole sentence already
+      const beat: Beat = { text: d.full ? d.what : `${d.name.toLowerCase()}: ${d.what}`, expr: d.full ? 'impressed' : 'idle' };
+      this.enqueue(
+        {
+          key,
+          lurkOnly: true,
+          run: async (signal) => {
+            if (!d.el.isConnected || !d.el.matches(':hover')) return false;
+            this.body.toLurk(d.el);
+            if (!(await this.arrive(d.el, signal))) return false;
+            if (!d.el.matches(':hover')) return false;
+            await this.point(beat, d.el, signal);
+            this.markSaid(key);
+          },
+        },
+        true,
+      );
+    });
+    // Phase 7: the same for certifications and TryHackMe badges (`data-explain` in the markup, src/data/explain.ts)
+    document.querySelectorAll<HTMLElement>('[data-explain]').forEach((item) => {
+      let t = 0;
+      item.addEventListener('pointerenter', () => {
+        clearTimeout(t);
+        t = window.setTimeout(() => {
+          const what = item.dataset.explain;
+          if (!what) return;
+          document.dispatchEvent(
+            new CustomEvent('vesper:explain', {
+              detail: { id: item.dataset.explainId ?? what, name: item.dataset.explainName ?? '', what, el: item, full: true },
+            }),
+          );
+        }, 700);
+      });
+      item.addEventListener('pointerleave', () => clearTimeout(t));
+    });
     // a secret found: a quick laugh, if he isn't mid-sentence
     document.addEventListener('vesper:secret', () => {
       const k = this.body.keeper;
@@ -636,6 +888,7 @@ export class Director {
   }
 
   private tick(): void {
+    this.bottomFacts();
     if (!this.active || paused()) return;
     this.elapsed += 1000;
     if (this.elapsed % 5000 === 0) this.set(this.session, K.elapsed, String(this.elapsed));
@@ -645,11 +898,72 @@ export class Director {
     if (!this.said.has('idle') && performance.now() - this.lastInput > IDLE_MS && !this.busy) {
       this.enqueue({ key: 'idle', lurkOnly: true, run: (signal) => this.plain('idle', IDLE_BEAT, signal) });
     }
+    // Phase 7: once per visit he pulls out today's paper and reads a headline aloud
+    if (this.elapsed >= NEWS_AT_MS && !this.said.has('news') && !this.busy && this.queue.length === 0) {
+      this.markSaid('news');
+      void loadNews().then((items) => {
+        const n = items[0];
+        if (!n || !this.active) return;
+        this.enqueue({
+          key: 'news',
+          lurkOnly: true,
+          run: async (signal) => {
+            this.body.keeper?.pose('read');
+            await sleep(1100, signal); // lantern down, scythe tucked, paper out
+            await this.body.say({ text: 'extra, extra.', expr: 'reading', pose: 'read' }, { signal });
+            await sleep(400, signal);
+            await this.body.say({ text: n.title, expr: 'reading', pose: 'read' }, { hold: true, signal });
+            await this.body.say({ text: `that's ${n.source}, ${ago(n.date, Date.now())}. ask me for the rest in the tomb.`, expr: 'smirk', pose: 'read' }, { hold: true, signal });
+          },
+        });
+      });
+    }
     // wander every 5–9s when nothing's going on
     if (!this.busy && !this.suspended && this.queue.length === 0 && this.elapsed >= this.nextDrift) {
       this.nextDrift = this.elapsed + 5000 + Math.round(Math.random() * 4) * 1000;
       this.body.drift();
     }
+  }
+
+  /**
+   * Fun facts at the bottom of the page (owner, Phase 7). Lurking or already home in his tomb (he talks from
+   * there), but never in light mode (he's hiding), recruiter view, or if the visitor switched him off. If they
+   * scroll back up mid-fact he stops.
+   */
+  private bottomFacts(): void {
+    if (paused() || this.busy || this.suspended || this.queue.length || this.sealed || isRecruiter()) return;
+    if (this.get(this.local, K.pref) === 'off') return;
+    const now = performance.now();
+    if (!atBottom()) {
+      this.nextFactAt = 0;
+      return;
+    }
+    if (now - this.lastInput < STARE_MS || now < this.nextFactAt) return;
+    const [lo, hi] = FACT_EVERY;
+    this.nextFactAt = now + lo + Math.random() * (hi - lo);
+    const f = nextFact(factsSeen(this.session));
+    if (!f) return;
+    this.enqueue({
+      key: `fact:${f.id}`,
+      lurkOnly: false,
+      run: async (signal) => {
+        if (!atBottom()) return false;
+        const local = new AbortController();
+        const stop = () => local.abort();
+        const away = () => {
+          if (!atBottom()) local.abort();
+        };
+        signal.addEventListener('abort', stop, { once: true });
+        addEventListener('scroll', away, { passive: true });
+        try {
+          await this.body.say({ text: `fun fact: ${f.text}`, expr: 'dreamy', then: 'smirk' }, { hold: true, signal: local.signal });
+          markFactSeen(this.session, f.id);
+        } finally {
+          removeEventListener('scroll', away);
+          signal.removeEventListener('abort', stop);
+        }
+      },
+    });
   }
 
   private leave(): void {
@@ -706,13 +1020,13 @@ export class Director {
   }
 }
 
-/** True once `el` (or the reveal item it sits in) has been revealed, plus the 0.7s the fade-up takes. */
+/** True once `el` (or the reveal item it sits in) has been revealed, plus the ~1s the fade-up takes (Phase 7: slower). */
 async function revealed(el: Element, signal: AbortSignal): Promise<boolean> {
   const item = el.closest('.rv');
   if (!item) return true;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 32; i++) {
     if (item.classList.contains('in')) {
-      await sleep(900, signal);
+      await sleep(1300, signal);
       return true;
     }
     await sleep(250, signal);

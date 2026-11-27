@@ -1,5 +1,5 @@
 /**
- * The CSP allows exactly one inline script (DECISIONS §1): the no-flash script in src/pages/index.astro.
+ * The CSP allows exactly one inline script (DECISIONS §1): the no-flash script in src/layouts/Base.astro (every page).
  * If that script changes, its SHA-256 changes and the page would break in production, so this fails first.
  * Fix: `npm run build && npm run check:dist`, paste the printed hash into vercel.json's script-src.
  * (scripts/check-dist.mjs does the same check against the real dist/ output on every build.)
@@ -17,10 +17,10 @@ const directive = (name: string) => csp.split(';').map((d) => d.trim()).find((d)
 
 describe('vercel.json security headers', () => {
   it("allows the no-flash inline script by its current hash, and nothing else inline", () => {
-    const src = read('src/pages/index.astro');
+    const src = read('src/layouts/Base.astro');
     const m = /<script is:inline>([\s\S]*?)<\/script>/.exec(src);
-    expect(m, 'inline script in index.astro').toBeTruthy();
-    expect(src.includes('\r'), 'index.astro must be LF (.gitattributes), or the hash differs on Vercel').toBe(false);
+    expect(m, 'inline script in Base.astro').toBeTruthy();
+    expect(src.includes('\r'), 'Base.astro must be LF (.gitattributes), or the hash differs on Vercel').toBe(false);
     const hash = `sha256-${createHash('sha256').update(m![1], 'utf8').digest('base64')}`;
     const hashes = [...directive('script-src').matchAll(/'(sha256-[^']+)'/g)].map((x) => x[1]);
     expect(hashes).toEqual([hash]);

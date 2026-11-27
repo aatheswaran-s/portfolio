@@ -16,7 +16,12 @@ export function initNav(): void {
     document.querySelectorAll<HTMLButtonElement>('[data-recruiter-toggle]').forEach((b) => {
       b.setAttribute('aria-pressed', String(on));
       if (b.classList.contains('panel-toggle')) b.textContent = `recruiter view: ${on ? 'on' : 'off'}`;
-      else b.setAttribute('aria-label', `Recruiter view: ${on ? 'on' : 'off'}`);
+      else {
+        b.setAttribute('aria-label', `Recruiter view: ${on ? 'on' : 'off'}`);
+        b.dataset.tip = `recruiter view: ${on ? 'on' : 'off'}`;
+        const l = b.querySelector('[data-recruiter-label]');
+        if (l) l.textContent = `recruiter: ${on ? 'on' : 'off'}`;
+      }
     });
   };
   const toggleMode = (on = !isRecruiter()) => {

@@ -10,58 +10,95 @@ const found = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{
 const portrait = Object.values(found)[0]?.default;
 ---
 
+<!--
+  Phase 7 (owner): the name has its own `$ whoami` and the photo sits beside it, as one ID block. The visitor
+  greeting the intro writes ([data-greeting-name]) moved to the bottom as a session line, so "hi, <visitor>"
+  never reads as part of his name.
+-->
 <section id="about" class="hero" aria-labelledby="name" data-enter="boot">
-  <!-- The intro (Phase 2) rewrites the name inside the quotes via [data-greeting-name]. -->
-  <div class="greet-row">
-    <p class="greet mono">
-      <span aria-hidden="true">$ </span>echo "<span data-greeting-name>hi, there</span>"
-    </p>
-    <!-- Next to the line the intro writes. Revealed by the intro script (src/components/intro/intro.ts). -->
-    <button type="button" class="replay mono" data-replay-intro hidden>
-      <Icon name="lucide:rotate-ccw" aria-hidden="true" />
-      replay intro
-    </button>
-  </div>
-  <h1 id="name">{site.name}</h1>
-
-  <div class="below">
-    <div>
+  <div class="id-col">
+    <p class="kicker mono" aria-hidden="true"><span class="sh-user">$</span> whoami</p>
+    <h1 id="name">{site.name}</h1>
+    <div class="rest">
       <p class="lead">{site.intro}</p>
       <ul class="status mono" role="list">
         <li class="open">{site.status}</li>
         {site.certifications.map((c) => <li>{c}</li>)}
       </ul>
     </div>
+  </div>
 
-    <figure class="idcard">
-      <div class="photo">
-        {
-          portrait ? (
-            <Image src={portrait} alt={`Portrait of ${site.name}`} widths={[220, 440]} sizes="220px" loading="eager" />
-          ) : (
-            <span class="monogram" aria-hidden="true">{site.monogram}</span>
-          )
-        }
-      </div>
-      <figcaption class="mono">
-        <span>subject 0001</span>
-        <span class="clear">blue team</span>
-      </figcaption>
-    </figure>
+  <figure class="idcard">
+    <div class="photo">
+      {
+        portrait ? (
+          <Image src={portrait} alt={`Portrait of ${site.name}`} widths={[220, 440]} sizes="220px" loading="eager" />
+        ) : (
+          <span class="monogram" aria-hidden="true">{site.monogram}</span>
+        )
+      }
+    </div>
+    <figcaption class="mono">
+      <span>subject 0001</span>
+      <span class="clear">blue team</span>
+    </figcaption>
+  </figure>
+
+  <!-- the visitor's session: the line the intro writes, and replay (revealed by src/components/intro/intro.ts) -->
+  <div class="session">
+    <p class="greet mono">
+      <span aria-hidden="true">$ </span>echo "<span data-greeting-name>hi, there</span>"
+    </p>
+    <button type="button" class="replay mono" data-replay-intro hidden>
+      <Icon name="lucide:rotate-ccw" aria-hidden="true" />
+      replay intro
+    </button>
   </div>
 </section>
 
 <style>
+  /* one ID block: name + lead on the left, the photo beside it, centred on it */
   .hero {
-    padding-top: clamp(var(--s-7), 9vw, var(--s-9));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-areas:
+      'id card'
+      'session session';
+    column-gap: var(--s-7);
+    align-items: center;
+    padding-top: clamp(var(--s-7), 7vw, var(--s-8));
+    container-type: inline-size;
   }
 
-  .greet-row {
+  .id-col {
+    grid-area: id;
+    min-width: 0;
+  }
+
+  .idcard {
+    grid-area: card;
+  }
+
+  .kicker {
+    margin-bottom: var(--s-3);
+    font-size: var(--fs-small);
+    color: var(--muted);
+  }
+
+  .rest {
+    margin-top: var(--s-6);
+  }
+
+  /* the visitor's line, set apart from his name: a hairline, then the session */
+  .session {
+    grid-area: session;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--s-2) var(--s-4);
-    margin-bottom: var(--s-4);
+    margin-top: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px dashed var(--line);
   }
 
   .greet {
@@ -109,19 +146,12 @@ const portrait = Object.values(found)[0]?.default;
   h1 {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: var(--fs-name);
+    /* one line beside the photo: shrinks with the column (hero width − photo − gap), never past --fs-name */
+    font-size: min(var(--fs-name), calc((100cqw - 270px) / 10.6));
     font-stretch: 112.5%;
     font-variation-settings: 'wdth' 112.5;
     line-height: 1;
     letter-spacing: clamp(-5px, -0.055em, -2px);
-  }
-
-  .below {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
-    gap: var(--s-7);
-    align-items: end;
-    margin-top: var(--s-6);
   }
 
   .lead {
@@ -223,13 +253,20 @@ const portrait = Object.values(found)[0]?.default;
   }
 
   @media (max-width: 760px) {
-    .below {
+    .hero {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-5);
+      grid-template-areas:
+        'card'
+        'id'
+        'session';
+      row-gap: var(--s-5);
+    }
+
+    h1 {
+      font-size: min(var(--fs-name), calc(100cqw / 10.6));
     }
 
     .idcard {
-      order: -1;
       width: 140px;
     }
   }

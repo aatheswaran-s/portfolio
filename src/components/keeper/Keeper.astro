@@ -9,9 +9,14 @@
  *                      data-talking = "true" | absent
  *                      data-eyes  = normal | dark | flash
  *                      data-pose  = away | idle | block | point | peek | duck | lean | hide
+ *                                   | reap (Phase 7: the scythe swings to aim at the target, --reap)
+ *                                   | shield (Phase 7: blinded by light mode, an arm across his face)
+ *                                   | laptop | read (Phase 7: he sets the lantern down, tucks the scythe under
+ *                                     his arm and works on a laptop / reads a newspaper that appears in a puff)
  *                      data-mouth = x | m | c | e | a | o   (viseme, set per character while talking)
  *                      data-mood  = calm | menacing | funny | nervous   (derived from expr + pose)
- *   - CSS vars set by keeper.ts: --gx / --gy (pupil offset), --arm (pointing-arm angle for `point`)
+ *   - CSS vars set by keeper.ts: --gx / --gy (pupil offset), --arm (pointing-arm angle for `point`),
+ *     --reap (scythe angle for `reap`, clamped so the blade never crosses his face)
  *   - `point`: the lantern vanishes in a puff, the scythe moves to his left hand, the right hand points
  *   - eyes carry `.k-eye` and pulse with the `observe-pulse` keyframes (shared with the observing dot)
  *   - Phase 4: `KeeperCtl.pointAt(el)` sets what `point` aims at (default: the intro's `.i-pointed` row);
@@ -79,7 +84,7 @@
 
           <!-- left arm + lantern -->
           <g class="k-arm">
-            <path d="M70 124c-10 4-20 12-30 26l12 8c6-8 12-14 22-18Z" fill="#171B38" stroke-width="2"></path>
+            <path class="k-sleeve-l" d="M70 124c-10 4-20 12-30 26l12 8c6-8 12-14 22-18Z" fill="#171B38" stroke-width="2"></path>
             <g class="k-lantern">
               <circle cx="44" cy="189" r="26" fill="url(#k-lg)" stroke="none" class="k-glow"></circle>
               <circle cx="44" cy="162" r="4" fill="none" stroke="#A9ACC4" stroke-width="1.6"></circle>
@@ -106,6 +111,45 @@
           <!-- tattered mantle -->
           <path d="M70 106c-12 10-18 22-20 40l10-6 6 14 12-12 10 16 12-14 10 16 10-16 12 14 10-16 12 12 6-14 10 6c-2-18-8-30-20-40Z" fill="#1B2042" stroke-width="2.5"></path>
           <path d="M152 110c10 10 14 20 16 32" fill="none" stroke="#7AA2FF" stroke-width="1.8" opacity=".85"></path>
+
+          <!-- Phase 7 props: both arms come forward to hold them (the lantern is set down, the scythe tucked) -->
+          <g class="k-props">
+            <g class="k-fore" fill="#171B38" stroke-width="2">
+              <path d="M70 120c-10 16-12 40-8 64l13-1c-2-20 0-40 7-56Z"></path>
+              <path d="M150 120c10 16 12 40 8 64l-13-1c2-20 0-40-7-56Z"></path>
+            </g>
+            <g class="k-prop k-laptop">
+              <path d="M80 140h60l-3 42H83Z" fill="#0A0C18" stroke-width="2"></path>
+              <rect class="k-lap-glow" x="86" y="145" width="48" height="31" fill="#7AA2FF" stroke="none"></rect>
+              <path class="k-lap-code" d="M90 151h18m-18 5h28m-28 5h14" fill="none" stroke="#7AA2FF" stroke-width="1.6"></path>
+              <rect x="90" y="168" width="40" height="4" rx="1" fill="#1E2238" stroke="none"></rect>
+              <rect class="k-lap-bar" x="90" y="168" width="40" height="4" rx="1" fill="#8BE28B" stroke="none"></rect>
+              <path class="k-lap-ok" d="m104 158 4 4 8-9" fill="none" stroke="#8BE28B" stroke-width="2.4"></path>
+              <path d="M72 182h76l7 8H65Z" fill="#2A2F4D" stroke-width="2"></path>
+              <path d="M78 186h64" stroke="#3A4066" stroke-width="1"></path>
+              <g class="k-bone k-type">
+                <path class="k-ink" d="M74 186c2 4 6 5 10 3m-6-2 2 4m48-2c4 2 8 1 10-3m-6 3 2-4"></path>
+                <path d="M74 186c2 4 6 5 10 3m-6-2 2 4m48-2c4 2 8 1 10-3m-6 3 2-4"></path>
+              </g>
+            </g>
+            <g class="k-prop k-paper">
+              <path d="M60 130l50 4 50-4v58l-50 3-50-3Z" fill="#E7E6EF" stroke-width="2"></path>
+              <path d="M110 134v57" fill="none" stroke="#A9ACC4" stroke-width="1.2"></path>
+              <text x="85" y="144" text-anchor="middle" font-size="6.5" font-weight="700" fill="#04040A" stroke="none" font-family="Fragment Mono, ui-monospace, monospace">THE DAILY</text>
+              <text x="135" y="144" text-anchor="middle" font-size="6.5" font-weight="700" fill="#04040A" stroke="none" font-family="Fragment Mono, ui-monospace, monospace">CRYPT</text>
+              <path d="M66 150h38M66 155h34M66 160h38M66 165h30M66 170h38M66 175h26M66 180h36M116 163h38M116 168h30M116 173h38M116 178h34M116 183h24" fill="none" stroke="#7C80A0" stroke-width="1.4"></path>
+              <rect x="116" y="148" width="14" height="10" fill="#C42B30" stroke="none" opacity=".75"></rect>
+              <g class="k-bone">
+                <path class="k-ink" d="M62 132v8m4-9v9m88-9v9m4-8v8"></path>
+                <path d="M62 132v8m4-9v9m88-9v9m4-8v8"></path>
+              </g>
+            </g>
+            <!-- the puff it appears in -->
+            <g class="k-ppuff" fill="none" stroke="#B9CCFF" stroke-width="1.5">
+              <circle cx="110" cy="164" r="10"></circle>
+              <path d="M110 144v-6m0 52v6M88 164h-6m56 0h6M95 149l-4-4m38 4 4-4M95 179l-4 4m38-4 4 4"></path>
+            </g>
+          </g>
 
           <!-- head: neck = pose tilt, head = expression tilt -->
           <g class="k-neck">
@@ -424,6 +468,163 @@
     100% {
       opacity: 0;
       scale: 1.8;
+    }
+  }
+
+  /* reap (Phase 7): the scythe swings round the grip to aim its staff at the target; the lantern stays */
+  .keeper[data-pose='reap'] .k-pose {
+    transform: translate(6px, 0) rotate(3deg);
+  }
+  .keeper[data-pose='reap'] .k-scythe {
+    rotate: var(--reap, 70deg);
+    transition: rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .keeper[data-pose='reap'] .k-neck {
+    rotate: 5deg;
+  }
+
+  /* shield (Phase 7): light mode switched on. The pointing arm comes up across his face, he recoils */
+  .keeper[data-pose='shield'] .k-pose {
+    transform: translate(-4px, 6px) rotate(-5deg);
+  }
+  .keeper[data-pose='shield'] .k-parm {
+    rotate: -128deg;
+    scale: 1.12;
+    opacity: 1;
+  }
+  .keeper[data-pose='shield'] :is(.k-sleeve-r, .k-hold) {
+    opacity: 0;
+  }
+  .keeper[data-pose='shield'] .k-scythe {
+    translate: -136px 4px;
+    scale: -1 1;
+  }
+  .keeper[data-pose='shield'] .k-lantern {
+    opacity: 0;
+    scale: 0.3;
+  }
+  .keeper[data-pose='shield'] .k-puff {
+    animation: k-puff 0.55s ease-out forwards;
+  }
+  .keeper[data-pose='shield'] .k-neck {
+    rotate: -9deg;
+    translate: 3px 2px;
+  }
+  .keeper[data-pose='shield'] .k-sock {
+    scale: 1 0.3;
+  }
+
+  /* ---------- laptop / read (Phase 7) ----------
+     1. the lantern is lowered to the ground beside him (eased, not dropped) and stays there, glowing;
+     2. the scythe goes under his right arm, staff angled across his back;
+     3. both forearms come forward and the prop appears in a puff. */
+  .keeper .k-props {
+    pointer-events: none;
+  }
+  .keeper .k-fore,
+  .keeper .k-prop {
+    opacity: 0;
+    transform-box: view-box;
+    transform-origin: 110px 164px;
+    scale: 0.3;
+    transition:
+      opacity 0.25s,
+      scale 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .keeper .k-ppuff {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .keeper .k-lantern,
+  .keeper .k-hold {
+    transition:
+      rotate 0.6s var(--ease),
+      translate 0.9s cubic-bezier(0.45, 0, 0.3, 1),
+      opacity 0.35s 0.25s,
+      scale 0.35s 0.25s var(--ease);
+  }
+  .keeper .k-sleeve-l {
+    transition: opacity 0.2s;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) :is(.k-lantern, .k-hold) {
+    translate: -26px 62px;
+    rotate: 0deg;
+    animation: none;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-hold {
+    opacity: 0;
+    transition:
+      translate 0.9s cubic-bezier(0.45, 0, 0.3, 1),
+      opacity 0.2s 0.9s;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-sleeve-l,
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-scythe .k-bone {
+    opacity: 0;
+    transition: opacity 0.2s 0.9s;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-scythe {
+    translate: -30px -22px;
+    rotate: -48deg;
+    transition:
+      rotate 0.6s var(--ease) 0.3s,
+      translate 0.6s var(--ease) 0.3s;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-fore,
+  .keeper[data-pose='laptop'] .k-laptop,
+  .keeper[data-pose='read'] .k-paper {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 1s;
+  }
+  .keeper:is([data-pose='laptop'], [data-pose='read']) .k-ppuff {
+    animation: k-puff 0.55s ease-out 0.95s backwards;
+  }
+  .keeper[data-pose='laptop'] .k-neck {
+    rotate: 6deg;
+    translate: 0 4px;
+  }
+  .keeper[data-pose='read'] .k-neck {
+    rotate: 4deg;
+    translate: 0 5px;
+  }
+  /* typing; the progress bar fills, then the tick */
+  .keeper .k-lap-glow {
+    opacity: 0.16;
+  }
+  .keeper .k-lap-bar {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+  .keeper .k-lap-ok {
+    opacity: 0;
+  }
+  .keeper[data-pose='laptop'] .k-lap-bar {
+    animation: k-load 1.8s cubic-bezier(0.6, 0, 0.4, 1) 1.3s forwards;
+  }
+  .keeper[data-pose='laptop'] .k-lap-code {
+    animation: k-cursor 0.5s steps(1) 1.2s 4;
+  }
+  .keeper[data-pose='laptop'] .k-lap-ok {
+    animation: k-ok 0.3s ease-out 3.1s forwards;
+  }
+  .keeper[data-pose='laptop'] .k-type {
+    animation: k-typing 0.18s ease-in-out 1.2s 10 alternate;
+  }
+  @keyframes k-load {
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes k-ok {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes k-typing {
+    to {
+      translate: 0 1.5px;
     }
   }
 

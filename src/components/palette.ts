@@ -39,7 +39,7 @@ function run(c: Cmd): void {
     return;
   }
   if (c.action) {
-    document.dispatchEvent(new CustomEvent('vesper:open', { detail: { secrets: c.action === 'secrets' } }));
+    document.dispatchEvent(new CustomEvent('vesper:open', { detail: { secrets: c.action === 'secrets', news: c.action === 'news' } }));
     return;
   }
   if (!c.href) return;

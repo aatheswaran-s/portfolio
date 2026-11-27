@@ -89,10 +89,41 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-home={isHome ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      The one allowed inline script (DECISIONS §1, §16), on every page: before first paint it decides intro vs.
+      no intro (homepage only: <html data-home>), applies recruiter view and the visitor's light/dark choice.
+      Keep it byte-for-byte static: the CSP allows it by its SHA-256 hash (npm run check:dist prints it).
+    -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var seen = null;
+        var mode = null;
+        var theme = null;
+        try {
+          seen = localStorage.getItem('aat_seen');
+          mode = localStorage.getItem('aat_mode');
+          theme = localStorage.getItem('aat_theme');
+        } catch (e) {}
+        // recruiter view (src/lib/mode.ts): ?r=1 turns it on, ?r=0 off; it means no intro
+        var r = /[?&]r=([01])(&|$)/.exec(location.search);
+        if (r ? r[1] === '1' : mode === 'recruiter') d.setAttribute('data-mode', 'recruiter');
+        if (d.hasAttribute('data-home') && seen !== '1' && d.getAttribute('data-mode') !== 'recruiter') {
+          // the intro is always dark (src/lib/theme.ts applies a light choice once it's over)
+          d.classList.add('intro-pending');
+          setTimeout(function () {
+            if (!d.classList.contains('intro-on')) d.classList.remove('intro-pending');
+          }, 4000);
+        } else if (theme === 'light') {
+          d.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

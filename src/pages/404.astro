@@ -2,6 +2,7 @@
 /* Themed 404 (brief §9, DECISIONS §2): a terminal line, Vesper, and two ways out. Works without JS. */
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+import BackLink from '../components/BackLink.astro';
 ---
 
 <Base title={`404 — ${site.name}`} description="Target not found." index={false} lurk={false}>
@@ -11,8 +12,8 @@ import { site } from '../data/site';
       <p class="muted">HTTP/1.1 404 Not Found</p>
       <h1 id="nf-title">&gt; target not found. nice recon though.</h1>
       <p class="links">
-        <a href="/">cd ~</a>
-        <a href="/#work">ls case-files</a>
+        <BackLink href="/" cmd="cd ~" hint="back home" />
+        <BackLink href="/#work" cmd="ls case-files" hint="see his work" />
       </p>
     </div>
 
@@ -56,15 +57,8 @@ import { site } from '../data/site';
 
   .links {
     display: flex;
-    gap: var(--s-5);
-  }
-
-  .links a {
-    color: var(--path);
-  }
-
-  .links a:hover {
-    color: var(--path-hover);
+    flex-wrap: wrap;
+    gap: var(--s-3);
   }
 
   .stage {

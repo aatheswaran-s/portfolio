@@ -101,3 +101,22 @@ export const featuredOrder: string[] = [
   'Blue', // EternalBlue, the classic; here for the art
   'Metasploitable', // Metasploit module; here for the art
 ];
+
+/**
+ * Advent of Cyber (Phase 7, owner): all 24 challenges, three years running. From the TryHackMe certificates
+ * (E:\aatheswaran\certificates). Images in src/assets/certs/ (all three; 2023 added by the owner as a JPG).
+ * If an image is ever missing, that card shows the details as text instead.
+ */
+export interface AdventYear {
+  year: number;
+  issued: string;
+  id: string;
+  image: string;
+}
+
+export const adventOfCyber: AdventYear[] = [
+  { year: 2023, issued: '2026-01-09', id: 'THM-TACWIK5BRE', image: 'aoc-2023.jpg' },
+  { year: 2024, issued: '2024-12-28', id: 'THM-RN5Y6P69NU', image: 'aoc-2024.jpg' },
+  { year: 2025, issued: '2025-12-31', id: 'THM-GYKOO8OG3R', image: 'aoc-2025.jpg' },
+];
+

@@ -1,6 +1,6 @@
 ---
+import BackLink from '../../components/BackLink.astro';
 /* Case study page. Title/description come from frontmatter (metaTitle / metaDescription). Full design: Phase 5 part 2. */
-import { Icon } from 'astro-icon/components';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
@@ -21,7 +21,7 @@ const { data } = entry;
   type="article"
 >
   <article class="case">
-    <a class="back mono" href="/#work"><Icon name="lucide:arrow-left" aria-hidden="true" /> cd ..</a>
+    <BackLink href="/#work" cmd="cd .." hint="back to case files" />
     <p class:list={['meta', 'mono', { active: data.status === 'active' }]}>
       case {data.number} · {data.status}
     </p>
@@ -53,23 +53,8 @@ const { data } = entry;
     padding-top: var(--s-7);
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    font-size: var(--fs-small);
-    color: var(--muted);
-    text-decoration: none;
-  }
 
-  .back:hover {
-    color: var(--path-hover);
-  }
 
-  .back [data-icon] {
-    width: 14px;
-    height: 14px;
-  }
 
   .meta {
     margin-top: var(--s-7);
