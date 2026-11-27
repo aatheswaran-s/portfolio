@@ -1,6 +1,6 @@
 # Phase 7: light mode, Vesper upgrades, boxed sections, did you know, polish
 
-**Status:** built and committed on `phase-7` (2026-11-27), waiting for the owner's final test before the merge. Leftovers: [PHASE-8.md](PHASE-8.md). Decisions: DECISIONS §16. Agreed with the owner on 2026-11-27, after testing Phase 6.
+**Status:** done. Owner tested and approved (copy included); merged into `main` on 2026-11-27. Leftovers: [PHASE-8.md](PHASE-8.md). Decisions: DECISIONS §16. Agreed with the owner on 2026-11-27, after testing Phase 6.
 **Model:** Opus. This phase covers a full light theme, Vesper's SVG and behaviour, and a new section.
 **Branch:** `phase-7`, created from `main`.
 **Order:** Phase 7 runs before Phase 5 part 2 (deploy), so the deploy covers the finished site.

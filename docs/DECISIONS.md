@@ -495,3 +495,9 @@ Agreed 2026-11-27 ([PHASE-7.md](PHASE-7.md)), built on `phase-7`. **Where §16 d
 - Not added, on purpose (owner): the second Udemy course, DBMS, Intro to Machine Learning, HP Intro to AI; the "Cybersecurity Specialization" is the Google Cybersecurity Professional Certificate V2 already shown; Cyberthon'25 / Hackverse'25 CTFs (no placing).
 - Certifications headings (owner): Security+ and ACE sit under **industry certifications · proctored exams** (not "license": a license is a legal permit to practise), matching **professional certificate programs** below.
 - **Bug fixed (from Phase 6):** case-page titles stayed scrambled ("+/[<-0/") because `decodeAll` used `forEach(decode)`, which passed the index (0) as the speed, so the decode never advanced. Now each title scrambles for a moment and settles on the real text; a zero/junk speed falls back to 1, and a timeout plus `pagehide` guarantee the real title shows. Recruiter view: no decode at all, names plain. Regression test added.
+
+### Closing Phase 7 (owner, 2026-11-27)
+- Phase 7 tested and approved, **copy included** (skill lines, phish pool, facts, cert/badge/course lines, phone roasts, Vesper's new lines). Merged into `main`.
+- The light-mode eye peeks in the tomb stay on; the 45s lurking headline stays as built.
+- **Phase 8 order:** case studies → server setup built and tested locally → domain + pre-launch tests → photo → go live. No GitHub push or deploy until the photo is in, so the first public version has it. Plan: [PHASE-8.md](PHASE-8.md).
+

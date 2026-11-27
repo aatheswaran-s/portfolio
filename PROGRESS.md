@@ -11,8 +11,8 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
 | 5. Case pages, SEO, security headers, deploy | **Part 1 done; the rest moved to Phase 8** ([docs/PHASE-8.md](docs/PHASE-8.md)). Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
 | 6. Skills section, section entrances, Vesper upgrades, background, type | **done** (owner tested, merged into `main`). Plan: [docs/PHASE-6.md](docs/PHASE-6.md), decisions: DECISIONS §15 | Opus 5.5 | planning chat |
-| 7. Light mode + Vesper in the tomb, "spot the phish", boxed sections, entrances, back buttons, hover explanations, scythe, "did you know", news, message box, certificates | **built + committed on `phase-7`** (2026-11-27). Waiting for the owner's final test + copy approval, then merge into `main`. Plan: [docs/PHASE-7.md](docs/PHASE-7.md), decisions: DECISIONS §16 | Opus 5.5 | phase-7 chat |
-| 8. Finish Phase 7, go live: photo, news + message functions, domain, deploy, launch checks, case pages (replaces "Phase 5 part 2") | planned: [docs/PHASE-8.md](docs/PHASE-8.md) | Sonnet 5.5 (Opus 5.5 for the server functions) | new chat |
+| 7. Light mode + Vesper in the tomb, "spot the phish", boxed sections, entrances, back buttons, hover explanations, scythe, "did you know", news, message box, certificates | **done** (owner tested + approved the copy, merged into `main` 2026-11-27). Plan: [docs/PHASE-7.md](docs/PHASE-7.md), decisions: DECISIONS §16 | Opus 5.5 | phase-7 chat |
+| 8. Case studies → server setup (local) → domain + pre-launch tests → photo → go live (replaces "Phase 5 part 2") | planned: [docs/PHASE-8.md](docs/PHASE-8.md). No push / deploy until the photo is in | Sonnet 5.5 (Opus 5.5 for part 2, the server functions) | new chat |
 
 Switch models with `/model` before sending the start prompt.
 
@@ -396,7 +396,9 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 - The 404's Vesper isn't part of the light-mode hiding (no tomb there); he stays on the page in both themes.
 - The intro's text stays dark-only by design; `holdDark` restores the visitor's choice after it.
 
-**Next:** owner finishes testing Phase 7 → merge into `main` → Phase 8 ([docs/PHASE-8.md](docs/PHASE-8.md), new chat, Sonnet 5.5; Opus 5.5 for the server functions). Committed on `phase-7` 2026-11-27.
+**Done:** committed on `phase-7` (0cf5b94), owner tested and approved (copy included), merged into `main` 2026-11-27. The eye peeks in the tomb stay on; the 45s lurking headline stays as is.
+
+**Next:** Phase 8 ([docs/PHASE-8.md](docs/PHASE-8.md), new chat, Sonnet 5.5; Opus 5.5 for part 2).
 
 **Full check (2026-11-27, end of Phase 7 round 2):** `astro check` 0 errors · 264 tests pass · build + `check-dist` clean (8 headlines from 4 of 5 feeds) · headless Chrome against `preview:headers`: light/dark both ways incl. hiding, crack, chat in light, reload in light; real-mouse skill hover (caption) + Vesper's explanation; facts; back buttons; 404; phone (no horizontal scroll); full intro with the dare (right + wrong pick); laptop on continue; out of the photo; betrayal → home; news in the tomb; header at 1024/1280/1440 with no overflow; reduced motion (no lurking, instant hide/return, nothing hidden but hover-only extras). Zero console errors / CSP violations from the site.
 
@@ -441,10 +443,9 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 
 ---
 
-## Phase 8: finish Phase 7, go live
+## Phase 8: case studies, server setup, then go live
 
-Plan: [docs/PHASE-8.md](docs/PHASE-8.md). Not started.
+Plan: [docs/PHASE-8.md](docs/PHASE-8.md). Not started. Order (owner): case studies → server setup built + tested locally → domain + pre-launch tests → photo → go live. **No GitHub push or deploy until the photo is in.**
 
 **Start prompt (new chat, Sonnet 5.5):**
-> Read CLAUDE.md, docs/DECISIONS.md (§14 and §16), PROGRESS.md and docs/PHASE-8.md. `phase-7` is merged into `main`; create `phase-8` from `main`. Work through PHASE-8.md in order (A → F), stopping after each part for me to test. For part C (the news and message server functions on Vercel) tell me to switch to Opus first. Keep the CSP strict (`npm run build` must pass `check-dist`), and update PROGRESS.md as you go.
-
+> Read CLAUDE.md, docs/DECISIONS.md (§14 and §16), PROGRESS.md and docs/PHASE-8.md. Phase 7 is merged into `main`; create the `phase-8` branch from `main`. Work through PHASE-8.md in its order and stop after each part for me to test. Start with part 1, the case studies (Vantage, Argus, TrustVox): ask me for the content of one case at a time (what it is, the problem, setup, the incident with real logs, what broke, lessons, links), write it up in the site's voice without inventing anything, and show me the page before moving to the next. Before part 2 (the news and message server functions) tell me to switch to Opus. Don't push to GitHub or deploy until I say the photo is in. Keep the CSP strict (`npm run build` must pass `check-dist`) and update PROGRESS.md as you go.
