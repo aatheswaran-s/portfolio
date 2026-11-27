@@ -592,4 +592,10 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 - **Google Search Console** (done in another session, commit `be3daeb`): ownership verified with the HTML tag (`seo.googleSiteVerification`, live on the page, must stay); `sitemap-index.xml` submitted, processing pending; "Request indexing" for the homepage hit Google's daily quota, so retry on 2026-11-29.
 - **securityheaders.com: A+** on https://aatheswaran.vercel.app/ (owner's scan, 2026-11-28; all six headers green). The earlier "R" was the http address, which only redirects.
 - Owner decisions: no mobile-performance work (live mobile Lighthouse 84, desktop 96); the Resend key is not rotated.- **LinkedIn Post Inspector** (owner's scan, 2026-11-28): title, description, image and canonical URL all correct; no redirects. The preview looks soft because the inspector shows LinkedIn's 160 px cached copy; the source is a 1200×630 PNG. "No author / publish date" is only for articles.
+- **Backlinks (owner, 2026-11-28):** done by the owner on LinkedIn, TryHackMe, Credly and GitHub; Search Console indexing requested. Claude added the portfolio link to the GitHub profile README (`aatheswaran-s/aatheswaran-s`, commit af831fa). The `portfolio` repo's website field points to the site.
+
+### Phase 8 closed (2026-11-28)
+Live at https://aatheswaran.vercel.app · securityheaders.com A+ · Lighthouse live: desktop 96/100/100/100, mobile 84/100/100/100 (owner: no mobile work) · Search Console verified, sitemap submitted, indexing requested · message box delivering to Gmail · LinkedIn preview checked.
+**Nothing further is planned.** Only when asked: writeups (switch on `features.writeups` with the first post), 2026 facts for Vesper, Diwali dates after 2030, mobile speed. Next model for any new phase: Sonnet 5.5; Opus 5.5 only for server or CSP work.
+**Still open (owner):** fix the GitHub repos that contradict the case pages (memory: github-repo-fixes).
 

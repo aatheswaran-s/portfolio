@@ -1,6 +1,6 @@
 # Phase 8: case studies, server setup, then go live
 
-**Status:** in progress on `phase-8`. Parts 1–4 built and tested locally (details in PROGRESS.md); part 5 (go live) waits for the owner. Written 2026-11-27; order set by the owner the same day.
+**Status:** closed 2026-11-28. Live at https://aatheswaran.vercel.app (details in PROGRESS.md). Written 2026-11-27; order set by the owner the same day.
 **Replaces:** "Phase 5 part 2". Everything left from Phase 5, plus what Phase 7 handed on.
 **Branch:** `phase-8`, created from `main` (Phase 7 is merged).
 **Model:** Sonnet 5.5 for parts 1, 3, 4 and 5. **Opus 5.5 for part 2** (the server functions and the build guard: the one part with real engineering risk).
@@ -56,12 +56,12 @@ Both run on Vercel next to an otherwise static site, via `@astrojs/vercel`. Ever
 - [x] Push to GitHub (owner confirms repo name + visibility). No secrets in the repo.
 - [x] Deploy to Vercel from `main`; set env vars (message delivery key). Domain connected; `const SITE` updated.
 - [x] **Live headers:** securityheaders.com (target A+), `curl -I https://<domain>/`, DevTools console clean. HSTS `preload` only once the domain is final.
-- [ ] Security pass again on the live URL (headers on every route incl. `/news.json` and `/api/message`, payload round, traversal).
-- [ ] **Google Search Console:** property → HTML tag → `seo.googleSiteVerification` (`src/data/site.ts`) → redeploy → verify → submit `sitemap-index.xml` → request indexing.
+- [x] Security pass again on the live URL (headers on every route incl. `/news.json` and `/api/message`, payload round, traversal).
+- [x] **Google Search Console:** property → HTML tag → `seo.googleSiteVerification` (`src/data/site.ts`) → redeploy → verify → submit `sitemap-index.xml` → request indexing.
 - [x] **Share preview:** LinkedIn Post Inspector on the live URL.
-- [ ] **Lighthouse** on the live URL.
-- [ ] **Backlinks (owner):** site URL on LinkedIn (Contact info + Featured), GitHub (profile website + README), TryHackMe, Credly.
-- [ ] Brief §14 acceptance checklist, last pass.
+- [x] **Lighthouse** on the live URL.
+- [x] **Backlinks (owner):** site URL on LinkedIn (Contact info + Featured), GitHub (profile website + README), TryHackMe, Credly.
+- [x] Brief §14 acceptance checklist, last pass.
 
 ## Later (not planned, only when asked)
 - 2026 facts, once the reporting is consistent (check current sources first).
