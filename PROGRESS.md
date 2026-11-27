@@ -590,4 +590,6 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 - **README.md added** (owner's text, with the environment-variable section corrected to what actually works: production vars live in Vercel; local preview reads `.env.local`).
 - **`npm run preview:headers` now loads `.env.local`** (git-ignored; real env vars win; only names are printed). Checked: it picks up `RESEND_API_KEY` and `MESSAGE_TO`. Without `MESSAGE_FROM` the sender is Resend's test sender, which is why the owner's mail arrives from `onboarding@resend.dev`.
 - **Google Search Console** (done in another session, commit `be3daeb`): ownership verified with the HTML tag (`seo.googleSiteVerification`, live on the page, must stay); `sitemap-index.xml` submitted, processing pending; "Request indexing" for the homepage hit Google's daily quota, so retry on 2026-11-29.
+- **securityheaders.com: A+** on https://aatheswaran.vercel.app/ (owner's scan, 2026-11-28; all six headers green). The earlier "R" was the http address, which only redirects.
+- Owner decisions: no mobile-performance work (live mobile Lighthouse 84, desktop 96); the Resend key is not rotated.
 

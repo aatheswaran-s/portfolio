@@ -53,9 +53,9 @@ Both run on Vercel next to an otherwise static site, via `@astrojs/vercel`. Ever
 - [x] Use the portrait as the JSON-LD `image` in `Base.astro` instead of the OG card.
 
 ## 5. Go live (only after the photo; owner says when)
-- [ ] Push to GitHub (owner confirms repo name + visibility). No secrets in the repo.
-- [ ] Deploy to Vercel from `main`; set env vars (message delivery key). Domain connected; `const SITE` updated.
-- [ ] **Live headers:** securityheaders.com (target A+), `curl -I https://<domain>/`, DevTools console clean. HSTS `preload` only once the domain is final.
+- [x] Push to GitHub (owner confirms repo name + visibility). No secrets in the repo.
+- [x] Deploy to Vercel from `main`; set env vars (message delivery key). Domain connected; `const SITE` updated.
+- [x] **Live headers:** securityheaders.com (target A+), `curl -I https://<domain>/`, DevTools console clean. HSTS `preload` only once the domain is final.
 - [ ] Security pass again on the live URL (headers on every route incl. `/news.json` and `/api/message`, payload round, traversal).
 - [ ] **Google Search Console:** property → HTML tag → `seo.googleSiteVerification` (`src/data/site.ts`) → redeploy → verify → submit `sitemap-index.xml` → request indexing.
 - [ ] **Share preview:** LinkedIn Post Inspector on the live URL.
