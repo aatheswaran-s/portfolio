@@ -18,7 +18,7 @@ const onHome = Astro.url.pathname === '/';
 const base = onHome ? '' : '/';
 
 const groups = [
-  { label: 'About', id: 'about', spy: '#about, section[aria-labelledby="achievements-label"], section[aria-labelledby="offduty-label"]' },
+  { label: 'About', id: 'about', spy: '#about, section[aria-labelledby="achievements-label"], section[aria-labelledby="offduty-label"], #did-you-know' },
   { label: 'Credentials', id: 'certifications', spy: '#certifications, #tryhackme, #skills' },
   { label: 'Work', id: 'work', spy: '#work' },
   { label: 'Experience', id: 'experience', spy: '#experience, #education' },
@@ -45,13 +45,21 @@ const groups = [
     </nav>
 
     <div class="actions">
+      <!-- light / dark (src/lib/theme.ts): shown once no intro is pending or playing; the intro is always dark -->
+      <button type="button" class="ghost theme-toggle" data-theme-toggle hidden aria-pressed="false" aria-label="Switch to light mode">
+        <Icon class="i-sun" name="lucide:sun" aria-hidden="true" />
+        <Icon class="i-moon" name="lucide:moon" aria-hidden="true" />
+      </button>
       <!-- Vesper's lurk switch (wired + shown by the companion, src/components/companion/tomb.ts) -->
-      <button type="button" class="ghost" data-vesper-toggle hidden aria-pressed="false" aria-label="Let Vesper out">
+      <!-- the two mode switches say what they are (owner, Phase 7: icon-only was a guessing game) -->
+      <button type="button" class="ghost labelled" data-vesper-toggle hidden aria-pressed="false" aria-label="Let Vesper out" data-tip="lurk mode: off">
         <Icon name="lucide:ghost" aria-hidden="true" />
+        <span class="tlabel mono" data-vesper-label>lurk: off</span>
         <span class="ghost-dot" aria-hidden="true"></span>
       </button>
-      <button type="button" class="ghost rv-toggle" data-recruiter-toggle aria-pressed="false" aria-label="Recruiter view: off" title="Recruiter view: the short version">
+      <button type="button" class="ghost labelled rv-toggle" data-recruiter-toggle aria-pressed="false" aria-label="Recruiter view: off" title="Recruiter view: the short version" data-tip="recruiter view: off">
         <Icon name="lucide:briefcase" aria-hidden="true" />
+        <span class="tlabel mono" data-recruiter-label>recruiter: off</span>
         <span class="ghost-dot" aria-hidden="true"></span>
       </button>
       <button type="button" class="jump" data-jump aria-label="Jump to a section or page (Ctrl K)" aria-keyshortcuts="Control+K Meta+K">
@@ -76,7 +84,9 @@ const groups = [
             ))
           }
           {hasWriteups && <a href="/writeups">Writeups</a>}
+          <button type="button" class="panel-toggle mono" data-vesper-menu hidden aria-pressed="false">vesper lurking: off</button>
           <button type="button" class="panel-toggle mono" data-recruiter-toggle aria-pressed="false">recruiter view: off</button>
+          <button type="button" class="panel-toggle mono" data-theme-toggle hidden aria-pressed="false"><span data-theme-label>light mode</span></button>
         </nav>
       </details>
     </div>
@@ -100,6 +110,7 @@ const groups = [
     <li data-cmd="cd experience" data-hint="internship, club" data-keywords="jobs work history intern" data-href={`${base}#experience`}></li>
     <li data-cmd="cd education" data-hint="B.Tech CSE, SRMIST" data-keywords="college university cgpa degree" data-href={`${base}#education`}></li>
     <li data-cmd="cd off-duty" data-hint="cricket, football, guitar" data-keywords="hobbies fun sports" data-href={`${base}#off-duty`}></li>
+    <li data-cmd="fortune --cyber" data-hint="did you know? vesper's spare-time facts" data-keywords="facts fact fortune trivia history did you know incidents" data-href={`${base}#did-you-know`}></li>
     <li data-cmd="cd contact" data-hint="email, LinkedIn, GitHub" data-keywords="hire reach mail social" data-href={`${base}#contact`}></li>
     {
       cases.map((c) => (
@@ -112,6 +123,7 @@ const groups = [
     {onHome && <li data-cmd="./intro --replay" data-hint="watch the intro again" data-keywords="replay intro again restart scan" data-action="replay" />}
     <li data-cmd="./recruiter-view" data-hint="the short version, for people hiring" data-keywords="recruiter hr hiring short tldr summary calm" data-action="recruiter"></li>
     <li data-cmd="ask vesper" data-hint="the keeper answers questions" data-keywords="help chat tomb v3sper keeper" data-action="vesper"></li>
+    <li data-cmd="cat /var/news" data-hint="vesper reads today's cyber + tech headlines" data-keywords="news headlines today paper breach cyber tech" data-action="news"></li>
     <li data-cmd="ls ~/.secrets" data-hint="easter eggs you've found" data-keywords="secrets easter eggs achievements" data-action="secrets"></li>
     <li data-cmd={`mail ${site.email}`} data-hint="write to him" data-keywords="email contact hire" data-href={`mailto:${site.email}`}></li>
   </ul>
@@ -137,10 +149,10 @@ const groups = [
     height: var(--header-h);
     margin-inline: auto;
     padding-inline: 14px;
-    background: rgb(10 12 24 / 0.38);
+    background: var(--glass);
     backdrop-filter: blur(14px) saturate(150%);
     -webkit-backdrop-filter: blur(14px) saturate(150%);
-    border: 1px solid rgb(185 204 255 / 0.08);
+    border: 1px solid var(--glass-line);
     border-radius: 14px;
     pointer-events: auto;
     transition:
@@ -185,8 +197,8 @@ const groups = [
   }
 
   .site-header[data-scrolled] .bar {
-    background: rgb(10 12 24 / 0.62);
-    border-color: rgb(185 204 255 / 0.12);
+    background: var(--glass-solid);
+    border-color: var(--glass-line-solid);
   }
 
   /* Vesper's switch: a ghost, lit while he's out lurking */
@@ -225,6 +237,78 @@ const groups = [
   .ghost[aria-pressed='true'] {
     color: var(--path-hover);
     border-color: var(--path);
+  }
+
+  /* labelled mode switches: icon + "lurk: on" / "recruiter: off" */
+  .ghost.labelled {
+    width: auto;
+    grid-auto-flow: column;
+    gap: 6px;
+    padding: 0 12px 0 9px;
+  }
+
+  .tlabel {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  /* too narrow for words: icon only, and the label shows as a tip on hover / focus */
+  @media (max-width: 1239px) {
+    .ghost.labelled {
+      width: 36px;
+      padding: 0;
+    }
+
+    .tlabel {
+      display: none;
+    }
+
+    .ghost.labelled::after {
+      content: attr(data-tip);
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      translate: -50% 4px;
+      padding: 3px 8px;
+      font: 0.72rem var(--font-mono);
+      color: var(--text-2);
+      white-space: nowrap;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.15s,
+        translate 0.15s var(--ease);
+    }
+
+    .ghost.labelled:is(:hover, :focus-visible)::after {
+      opacity: 1;
+      translate: -50% 0;
+    }
+  }
+
+  /* light / dark: the sun shows in dark mode (click for light), the moon in light mode */
+  .theme-toggle .i-moon,
+  :global(html[data-theme='light']) .theme-toggle .i-sun {
+    display: none;
+  }
+
+  :global(html[data-theme='light']) .theme-toggle .i-moon {
+    display: block;
+  }
+
+  .theme-toggle:hover .i-sun {
+    transform: rotate(45deg);
+  }
+
+  .theme-toggle:hover .i-moon {
+    transform: rotate(-20deg);
+  }
+
+  .panel-toggle[hidden] {
+    display: none;
   }
 
   .ghost-dot {
@@ -467,7 +551,8 @@ const groups = [
       display: none;
     }
 
-    .rv-toggle {
+    .rv-toggle,
+    .theme-toggle {
       display: none;
     }
 

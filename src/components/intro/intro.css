@@ -433,22 +433,58 @@ html.intro-on body {
   gap: 0 var(--s-3);
 }
 
-.i-pad {
+.i-phish {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
   margin: var(--s-3) 0;
-  padding: var(--s-6) var(--s-4);
-  font-size: 1.25rem;
-  text-align: center;
-  color: var(--muted);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius);
-  user-select: none;
 }
 
-.i-pad-go {
+.i-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: 10px 14px;
+  font: 0.9375rem var(--font-mono);
+  text-align: left;
   color: var(--text);
-  background: var(--hover-fill);
-  border-style: solid;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    opacity 0.2s;
+}
+
+.i-link .i-key {
+  flex: none;
+  color: var(--muted);
+}
+
+.i-link:hover:not(:disabled),
+.i-link:focus-visible {
   border-color: var(--path);
+  background: var(--hover-fill);
+}
+
+.i-link:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* after the pick: the fake one stands out, a wrong pick is struck through (no --alert: that's for the eyes) */
+.i-link.i-link-fake {
+  opacity: 1;
+  border-color: var(--string);
+  color: var(--string);
+}
+
+.i-link.i-link-wrong {
+  opacity: 0.8;
+  text-decoration: line-through;
 }
 
 /* ---- subject file ---- */

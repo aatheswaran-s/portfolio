@@ -5,12 +5,13 @@
  */
 import type { OSResult } from './probes/os';
 import type { GpuResult } from './probes/gpu';
+import type { PhoneResult } from './probes/phone';
 import { formatDuration, type BatteryInfo } from './probes/battery';
 import { formatMemory } from './probes/hardware';
 import type { BrowserResult } from './probes/browser';
 import { isHomeZone, timeMood, type LocalTime } from './probes/time';
 import type { ReferrerResult } from './probes/referrer';
-import type { Decision, NameTyping, TypingSpeed } from './probes/behaviour';
+import type { Decision, NameTyping } from './probes/behaviour';
 import { classifyVisit, type VisitSnapshot } from './probes/visits';
 
 export type Expr =
@@ -68,6 +69,19 @@ const OS_ROASTS: Partial<Record<OSResult['kind'], [string, number]>> = {
   android: ['android. you like freedom.', 4],
   ios: ['an iphone. the walled garden let you out for a bit.', 4],
 };
+
+/**
+ * Phone model (Phase 7). The brief's line for an old phone, a nod to the expensive ones, and a reminder that
+ * the browser tells every site this. `now` is the visitor's own year.
+ */
+export function phoneFact(p: PhoneResult | null | undefined, year = new Date().getFullYear()): Fact | null {
+  if (!p) return null;
+  const base: Fact = { id: 'phone', cmd: 'getprop ro.product.model', out: [p.code], rows: [['Phone', p.name === p.code ? p.name : `${p.name} (${p.code})`]] };
+  const name = p.name.toLowerCase();
+  if (p.year !== null && year - p.year >= 4) return withRoast(base, `a ${name}. still rocking it? respect.`, 'impressed', 7);
+  if (/ultra|fold|pro xl/i.test(p.name)) return withRoast(base, `a ${name}. that phone costs more than my funeral. and i had a nice one.`, 'surprised', 7);
+  return withRoast(base, `a ${name}. your browser told me that. it tells every site.`, 'smirk', 6);
+}
 
 export function osFact(os: OSResult | null): Fact | null {
   if (!os) return null;
@@ -167,6 +181,8 @@ export function timeFact(t: LocalTime | null): Fact | null {
 
 export interface Machine {
   os: OSResult | null;
+  /** Phase 7: Android phone model, only when known (src/lib/probes/phone.ts). */
+  phone?: PhoneResult | null;
   gpu: GpuResult | null;
   battery: BatteryInfo | null;
   threads: number | null;
@@ -180,13 +196,14 @@ export interface Machine {
  * one or two facts (DECISIONS §9).
  */
 export function machineFact(m: Machine, user: string): { fact: Fact; lines: Line[] } | null {
-  const facts = [osFact(m.os), gpuFact(m.gpu), threadsFact(m.threads), batteryFact(m.battery), browserFact(m.browser), timeFact(m.time)];
+  const facts = [osFact(m.os), phoneFact(m.phone), gpuFact(m.gpu), threadsFact(m.threads), batteryFact(m.battery), browserFact(m.browser), timeFact(m.time)];
   const out: string[] = [];
   const rows: Fact['rows'] = [];
   const add = (key: string, value: string | null | undefined) => {
     if (value) out.push(`${(key + ':').padEnd(10)}${value}`);
   };
   add('OS', m.os?.label);
+  add('Device', m.phone?.name);
   add('GPU', m.gpu?.label);
   add('CPU', m.threads ? `${m.threads} threads` : null);
   add('Memory', m.memory ? formatMemory(m.memory) : null);
@@ -252,26 +269,22 @@ export function hesitationFact(h: { seconds: string } | null): Fact | null {
 }
 
 /**
- * How the name was typed, including speed (the typing test now lives here). Speed only counts when the
- * visitor actually typed it: no speed for paste/autofill.
+ * How the name was typed: pasted, autofilled, backspaces, a long stare. Phase 7 (owner): typing speed is no
+ * longer shown or roasted ("so what"), so a name typed normally gets no line at all.
  */
-export function nameTypingFact(t: NameTyping | null, speed: TypingSpeed | null, name: string): Fact | null {
-  const typed = t?.kind !== 'paste' && t?.kind !== 'autofill';
-  const sp = typed ? speed : null;
-  if (!t && !sp) return null;
+export function nameTypingFact(t: NameTyping | null, name: string): Fact | null {
+  if (!t) return null;
 
   const bits: string[] = [];
-  if (t?.kind === 'paste') bits.push('pasted');
-  if (t?.kind === 'autofill') bits.push('autofilled');
-  if (sp) bits.push(sp.wpm ? `${sp.seconds}s · ~${sp.wpm} wpm` : `${sp.seconds}s`);
-  if (t?.kind === 'backspaces') bits.push(`${t.n} backspace${t.n === 1 ? '' : 's'}`);
-  if (t?.kind === 'stare') bits.push(`after a ${t.seconds}s stare`);
+  if (t.kind === 'paste') bits.push('pasted');
+  if (t.kind === 'autofill') bits.push('autofilled');
+  if (t.kind === 'backspaces') bits.push(`${t.n} backspace${t.n === 1 ? '' : 's'}`);
+  if (t.kind === 'stare') bits.push(`after a ${t.seconds}s stare`);
 
   const out = [`    1  export NAME=${name}`];
-  if (sp) out.push(`real    0m${sp.seconds}s${sp.wpm ? `    (~${sp.wpm} wpm)` : ''}`);
   const base: Fact = { id: 'name-typing', cmd: 'history | tail -1', out, rows: [['Name typed', bits.join(' · ')]] };
 
-  switch (t?.kind) {
+  switch (t.kind) {
     case 'paste':
       return withRoast(base, "pasted it. couldn't even type it.", 'laugh');
     case 'autofill':
@@ -281,8 +294,6 @@ export function nameTypingFact(t: NameTyping | null, speed: TypingSpeed | null, 
     case 'stare':
       return withRoast(base, `stared at the prompt for ${t.seconds}s first. trust issues?`, 'sus');
   }
-  if (sp?.wpm && sp.wpm >= 70) return withRoast(base, `~${sp.wpm} wpm on your own name. you've practised.`, 'surprised');
-  if (sp?.wpm && sp.wpm < 20) return withRoast(base, `~${sp.wpm} wpm. on your own name. take your time.`, 'smirk');
   return base;
 }
 
@@ -402,11 +413,3 @@ export function injectionAlert(now: Date): string[] {
   );
 }
 
-/* ---------- act 3 ---------- */
-
-export function reflexRoast(ms: number): string {
-  if (ms < 180) return `${ms}ms. suspiciously fast. are you a bot?`;
-  if (ms < 300) return `${ms}ms. sharp. i'm impressed, and i'm never impressed.`;
-  if (ms < 500) return `${ms}ms. i've seen faster. i've also seen worse.`;
-  return `${ms}ms. were you making tea?`;
-}

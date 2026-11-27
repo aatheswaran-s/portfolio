@@ -23,29 +23,52 @@
     }
   }
 
+  // Phase 7 (docs/PHASE-7.md §5): items reveal once they're properly on screen (past the bottom quarter),
+  // 1.4× slower with a clearer stagger, and anything left over shows once the page is scrolled to the end.
+  const STAGGER_MS = 110;
+  const STAGGER_MAX = 6;
+
   if (!reducedMotion() && 'IntersectionObserver' in window) {
     const els = Array.from(document.querySelectorAll<HTMLElement>(TARGETS));
+    const left = new Set(els);
+
+    const show = (list: HTMLElement[]) => {
+      // Items entering together (a row of badges, a band) come in one after another, left to right.
+      const pos = new Map(list.map((el) => [el, el.getBoundingClientRect()]));
+      list
+        .sort((a, b) => pos.get(a)!.top - pos.get(b)!.top || pos.get(a)!.left - pos.get(b)!.left)
+        .forEach((el, i) => {
+          el.style.transitionDelay = `${Math.min(i, STAGGER_MAX) * STAGGER_MS}ms`;
+          el.classList.add('in');
+          io.unobserve(el);
+          left.delete(el);
+        });
+    };
 
     const io = new IntersectionObserver(
-      (entries) => {
-        // Items entering together (a row of badges, a band) get a small stagger, left to right.
-        const entering = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
-        const pos = new Map(entering.map((el) => [el, el.getBoundingClientRect()]));
-        entering
-          .sort((a, b) => pos.get(a)!.top - pos.get(b)!.top || pos.get(a)!.left - pos.get(b)!.left)
-          .forEach((el, i) => {
-            el.style.transitionDelay = `${Math.min(i, 5) * 70}ms`;
-            el.classList.add('in');
-            io.unobserve(el);
-          });
-      },
-      // No bottom margin: the last line of the page must still be able to trigger.
-      { threshold: 0.12 },
+      (entries) =>
+        show(
+          entries
+            // the first callback reports any sliver as intersecting: wait until it's really in (or fills the view)
+            .filter((e) => e.isIntersecting && (e.intersectionRatio >= 0.14 || e.intersectionRect.height >= (e.rootBounds?.height ?? innerHeight) * 0.4))
+            .map((e) => e.target as HTMLElement),
+        ),
+      { rootMargin: '0px 0px -25% 0px', threshold: 0.15 },
     );
 
     for (const el of els) {
       el.classList.add('rv');
       io.observe(el);
     }
+
+    // The last lines of the page can never cross the trigger line: at the bottom, reveal whatever is left.
+    const atEnd = () => {
+      if (!left.size) return removeEventListener('scroll', atEnd);
+      const root = document.documentElement;
+      if (innerHeight + scrollY < root.scrollHeight - 4) return;
+      show([...left].filter((el) => el.getBoundingClientRect().top < innerHeight));
+    };
+    addEventListener('scroll', atEnd, { passive: true });
+    requestAnimationFrame(atEnd);
   }
 </script>

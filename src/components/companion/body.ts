@@ -3,7 +3,7 @@
  * fixed host that glides between margin spots, the bottom-left screen edge and his tomb.
  * Text always goes in with textContent.
  */
-import { mountKeeper, type KeeperCtl, type Pose } from '../keeper/keeper';
+import { isAiming, mountKeeper, type KeeperCtl, type Pose } from '../keeper/keeper';
 import type { Expr } from '../../lib/roasts';
 import type { Beat } from '../../lib/vesper/lines';
 import { ASPECT, EDGE, EDGE_RAISED, edgeSpot, flightPath, type Bounds, type Point, hasLane, laneSpot, lanes, sideFor, type Lanes, type Spot } from '../../lib/vesper/geometry';
@@ -31,6 +31,17 @@ export const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
     };
     signal?.addEventListener('abort', stop, { once: true });
   });
+
+/** Dramatic faces get the scythe. */
+const DRAMATIC = new Set<Expr>(['angry', 'sus', 'mischief', 'vigilant']);
+
+/**
+ * Phase 7 (docs/PHASE-7.md §8): pointing at something, he uses the scythe for dramatic lines and about one
+ * in three of the rest; otherwise the bony finger.
+ */
+export function aimPose(beat: Pick<Beat, 'expr'>, random: () => number = Math.random): Pose {
+  return DRAMATIC.has(beat.expr) || random() < 1 / 3 ? 'reap' : 'point';
+}
 
 /** How long a line stays up once typed. */
 const holdFor = (text: string) => Math.min(4200, 1600 + text.length * 28);
@@ -82,6 +93,12 @@ export class Body {
     this.bubble.append(name, this.bubbleText);
 
     document.body.append(this.host, this.bubble);
+    // Phase 7 (owner: long facts were cut off): whenever the bubble grows, keep it fully on screen
+    try {
+      new ResizeObserver(() => this.keepOnScreen()).observe(this.bubble);
+    } catch {
+      /* old browser: the bubble just sits where it's placed */
+    }
     this.keeper = mountKeeper(this.inner);
     this.keeper?.pose('duck');
 
@@ -243,20 +260,68 @@ export class Body {
     if (this.place !== 'edge') return;
     this.apply(edgeSpot(innerWidth, innerHeight, on), 'edge');
     // the arm was aimed from where he started; aim again once he's up
-    if (on) setTimeout(() => this.keeper?.el.dataset.pose === 'point' && this.keeper.pointAt(this.target), 500);
+    if (on) setTimeout(() => isAiming(this.keeper?.el.dataset.pose) && this.keeper?.pointAt(this.target), 500);
+  }
+
+  /**
+   * Phase 7: he rises from BEHIND the hero's photo card (owner: never cover the photo). He sits under the
+   * content layer, so the opaque card hides whatever of him is below its top edge; he ends up peeking over it,
+   * then flies off.
+   */
+  emergeFrom(photo: Element): void {
+    const r = photo.getBoundingClientRect();
+    const w = Math.round(Math.min(130, Math.max(80, r.width * 0.55)));
+    this.host.classList.add('v-instant');
+    this.host.dataset.emerge = '';
+    photo.classList.add('v-portal');
+    this.apply({ x: Math.round(r.left + r.width / 2 - w / 2), y: Math.round(r.top - w * ASPECT * 0.62), w, side: 'left' }, 'margin');
+    this.keeper?.pose('idle');
+    this.keeper?.setExpr('mischief');
+    requestAnimationFrame(() => requestAnimationFrame(() => this.host.classList.remove('v-instant')));
+    setTimeout(() => photo.classList.remove('v-portal'), 1500);
+  }
+
+  endEmerge(): void {
+    delete this.host.dataset.emerge;
+    this.keeper?.setExpr('idle');
+  }
+
+  /** Light mode: gone under the tomb's lid (hidden, can't be clicked). */
+  seal(on: boolean): void {
+    if (on) this.host.dataset.sealed = '';
+    else delete this.host.dataset.sealed;
   }
 
   /* ---------- the bubble ---------- */
+
+  /**
+   * The bubble is anchored above his head and grows upward as the text types. If it would run under the
+   * header (or off the bottom), slide it back onto the screen.
+   */
+  private keepOnScreen(): void {
+    if (this.bubble.hidden) return;
+    const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64) + 22;
+    const b = this.bubble.style;
+    const r = this.bubble.getBoundingClientRect();
+    if (r.top < top) b.bottom = `${Math.max(8, Math.round(innerHeight - top - r.height))}px`;
+    else if (r.bottom > innerHeight - 8) b.bottom = '8px';
+  }
 
   private placeBubble(): void {
     const b = this.bubble.style;
     const s = this.spot;
     const vw = innerWidth;
+    b.display = '';
     if (this.place === 'home') {
-      b.display = 'none';
+      // Phase 7: lines said at home (light mode's "too bright", "…is it safe?") sit above the tomb
+      const t = tombSize(vw);
+      const w = Math.round(Math.min(240, vw - 24));
+      b.width = `${w}px`;
+      b.left = `${Math.max(8, vw - t.right - w)}px`;
+      b.bottom = `${t.h + Math.round(s.w * ASPECT * 0.55)}px`;
+      this.bubble.dataset.side = 'right';
       return;
     }
-    b.display = '';
     const l = this.lanes();
     const lane = this.place === 'edge' ? vw : s.side === 'left' ? l.left : l.right;
     const w = Math.round(Math.min(260, Math.max(140, lane - 14), vw - 24));
@@ -267,6 +332,7 @@ export class Body {
     const headTop = this.place === 'edge' ? s.y - 12 : s.y + s.w * ASPECT * 0.04;
     b.bottom = `${Math.round(innerHeight - headTop + 8)}px`;
     this.bubble.dataset.side = this.place === 'edge' ? 'left' : s.side;
+    this.keepOnScreen();
   }
 
   /* ---------- speaking ---------- */
@@ -299,7 +365,7 @@ export class Body {
       if (my !== this.gen) return;
     }
 
-    let pose: Pose = beat.pose ?? (opts.target ? 'point' : this.place === 'home' ? (k?.el.dataset.pose as Pose) ?? 'peek' : 'idle');
+    let pose: Pose = beat.pose ?? (opts.target ? aimPose(beat) : this.place === 'home' ? (k?.el.dataset.pose as Pose) ?? 'peek' : 'idle');
     // in the phone corner he's already "peeking" over the screen edge; to talk he stands up
     if (this.place === 'edge' && !opts.into && pose === 'peek') pose = 'idle';
     this.target = opts.target ?? null;

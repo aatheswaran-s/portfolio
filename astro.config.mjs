@@ -19,6 +19,7 @@ export default defineConfig({
       filter: (page) => {
         const path = new URL(page).pathname;
         if (path === '/404' || path.startsWith('/404/')) return false;
+        if (path.endsWith('.json')) return false; // /news.json is data for Vesper, not a page
         if (!features.writeups && (path === '/writeups' || path.startsWith('/writeups/'))) return false;
         return true;
       },

@@ -49,6 +49,7 @@ export const CHIPS: readonly { label: string; ask: string }[] = [
   { label: 'résumé', ask: 'résumé' },
   { label: 'contact', ask: 'contact' },
   { label: 'about him', ask: 'about him' },
+  { label: "today's news", ask: 'news' },
   { label: 'tell me a joke', ask: 'tell me a joke' },
   { label: 'who are you?', ask: 'who are you?' },
   { label: 'how did you know all that?', ask: 'how did you know all that?' },
@@ -59,6 +60,13 @@ export const ABOUT =
 
 export const GREETING: Beat = { text: "you rang? ask me anything. within reason. i'm dead, not a search engine.", expr: 'smirk' };
 export const UNKNOWN: Beat = { text: "i'm dead, not psychic. try one of these:", expr: 'sus' };
+/** Phase 7: he rotates through these instead of repeating himself (ctx.misses counts the unknowns so far). */
+export const UNKNOWNS: readonly Beat[] = [
+  UNKNOWN,
+  { text: "that one's beyond me, and i've been around 600 years. these i can do:", expr: 'smirk' },
+  { text: 'no idea. ask me something from the list. i shine there.', expr: 'sus' },
+  { text: 'the dead have limits. mine are listed below.', expr: 'laugh' },
+];
 
 /** Lowercase, accents off, punctuation to spaces (keeps + for security+), single spaces. */
 export function normalize(raw: string): string {
@@ -75,6 +83,10 @@ export function normalize(raw: string): string {
 export interface AskContext {
   name: string | null;
   deck: JokeDeck;
+  /** Phase 7: light mode is on, so he's hiding in the tomb. */
+  light?: boolean;
+  /** Phase 7: unknown questions so far, so the fallback line rotates. */
+  misses?: number;
 }
 
 export function aboutFacts(): string[] {
@@ -101,6 +113,41 @@ type Rule = { topic: string; re: RegExp; reply: (ctx: AskContext) => Omit<Reply,
 /** First match wins, so the specific eggs sit above the broad topics. */
 const RULES: Rule[] = [
   { topic: 'go-home', re: /\bgo home\b|\bgo away\b|\bbanish\b|\bleave me\b/, reply: () => ({ beats: [GO_HOME_BEAT], action: 'home' }) },
+  // Phase 7 (owner: "he's a bit static"): small talk, and he knows when he's hiding from light mode
+  {
+    topic: 'why-hide',
+    re: /\bwhy\b.*\b(hide|hiding|hidden|tomb|inside|in there)\b|\blight mode\b|\btoo bright\b|\bdark mode\b/,
+    reply: (c) => ({
+      beats: [
+        c.light
+          ? { text: "light mode. i'm a creature of the dark. hit the moon up top and i'll come out.", expr: 'sus' }
+          : { text: "i'm not hiding. i'm lurking. there's a difference. mostly attitude.", expr: 'smirk' },
+      ],
+    }),
+  },
+  {
+    topic: 'where',
+    re: /\bwhere (are|r) (you|u)\b|\bwhere did (you|u) go\b|\bwhere s vesper\b/,
+    reply: (c) => ({
+      beats: [
+        c.light
+          ? { text: "in the tomb. it's far too bright out there. switch to dark and i'll show my face.", expr: 'sus' }
+          : { text: 'right here. bottom-right. the stone with my name on it.', expr: 'smirk' },
+      ],
+    }),
+  },
+  {
+    topic: 'doing',
+    re: /\bwhat (are|r) (you|u) doing\b|\bwhat (you|u) doing\b|\bwyd\b/,
+    reply: (c) => ({ beats: [c.light ? { text: 'hiding from your screen brightness. you?', expr: 'sus' } : { text: 'watching you scroll. professionally.', expr: 'smirk' }] }),
+  },
+  {
+    topic: 'how-are-you',
+    re: /\bhow (are|r) (you|u)\b|\bhow s it going\b|\bwhat s up\b|\bwassup\b|\bhow do you do\b/,
+    reply: () => ({ beats: [{ text: 'dead. otherwise fine. you?', expr: 'laugh' }] }),
+  },
+  { topic: 'age', re: /\bhow old\b|\byour age\b/, reply: () => ({ beats: [{ text: '600. give or take a plague.', expr: 'smirk' }] }) },
+  { topic: 'love', re: /\bi (love|like) (you|u)\b/, reply: () => ({ beats: [{ text: "no heart, no lungs. but i'll take it.", expr: 'surprised', then: 'smirk' }] }) },
   {
     topic: 'lurk-off',
     re: /\b(stop|no|dont|don t) (lurk|lurking|following|follow)\b|\blurk(ing)? off\b/,
@@ -160,16 +207,6 @@ const RULES: Rule[] = [
     reply: () => ({ beats: [{ text: "i've been expecting you.", expr: 'angry', eyes: 'flash' }], secret: 'thanos' }),
   },
   {
-    topic: 'hello',
-    re: /^(hi|hey|hello|yo|sup|hola|vanakkam|namaste|good (morning|evening|afternoon))\b/,
-    reply: (c) => ({ beats: [{ text: c.name ? `hello, ${c.name}.` : 'hello, traveller.', expr: 'smirk' }] }),
-  },
-  {
-    topic: 'thanks',
-    re: /^(thanks|thank you|thx|ty|cheers)\b/,
-    reply: () => ({ beats: [{ text: "don't thank me. thank the scythe.", expr: 'smirk' }] }),
-  },
-  {
     topic: 'resume',
     re: /\bresume\b|\bcv\b|\bresum\b/,
     reply: () => ({ beats: [{ text: 'that button. 80% of an offer.', expr: 'surprised' }], target: 'resume' }),
@@ -200,6 +237,12 @@ const RULES: Rule[] = [
     reply: () => ({ beats: [{ text: 'b.tech cse at srm. 9.32. graduating 2027. follow me.', expr: 'smirk' }], target: 'education' }),
   },
   {
+    // Phase 7: the tomb reads the paper itself (tomb.ts); elsewhere (live terminal) he points you there
+    topic: 'news',
+    re: /\bnews\b|\bheadlines?\b|\bnewspaper\b/,
+    reply: () => ({ beats: [{ text: "i keep today's paper in the tomb. open it and ask for the news. i'll read it to you.", expr: 'smirk' }] }),
+  },
+  {
     topic: 'offduty',
     re: /\bhobb(y|ies)\b|\bcricket\b|\bfootball\b|\bguitar\b|\bbowl(er|ing)?\b|\bsports?\b|\bfree time\b|\bfun\b/,
     reply: () => ({ beats: [{ text: 'fast bowler, defender, guitarist. he has a life. unlike me.', expr: 'laugh' }], target: 'offduty' }),
@@ -220,6 +263,20 @@ const RULES: Rule[] = [
     // site.intro is in his own voice ("I work…"); Vesper talks about him
     reply: () => ({ beats: [{ text: ABOUT, expr: 'smirk' }], facts: aboutFacts() }),
   },
+  // greetings and goodbyes last, so "hi, show me projects" still goes to projects
+  // (Phase 4's approved lines, moved below the topics in Phase 7)
+  {
+    topic: 'hello',
+    re: /^(hi|hii+|hey|hello|helo|yo|sup|hola|vanakkam|namaste|good (morning|evening|afternoon))\b/,
+    reply: (c) => ({ beats: [{ text: c.name ? `hello, ${c.name}.` : 'hello, traveller.', expr: 'smirk' }] }),
+  },
+  {
+    topic: 'thanks',
+    re: /^(thanks|thank you|thank u|thx|ty|cheers)\b/,
+    reply: () => ({ beats: [{ text: "don't thank me. thank the scythe.", expr: 'smirk' }] }),
+  },
+  { topic: 'lol', re: /^(lol|lmao|rofl|haha+|hehe+|xd)$/, reply: () => ({ beats: [{ text: 'finally, someone laughs at my jokes.', expr: 'laugh' }] }) },
+  { topic: 'bye', re: /^(bye|goodbye|see ya|see you|cya|later|gn|good night)\b/, reply: () => ({ beats: [{ text: "leaving? i'll be here. i'm always here.", expr: 'sus' }] }) },
   {
     topic: 'help',
     re: /^(help|\?|menu|options)$|\bwhat can (you|i)\b/,
@@ -234,5 +291,5 @@ export function ask(raw: string, ctx: AskContext): Reply {
       if (r.re.test(q)) return { topic: r.topic, known: true, ...r.reply(ctx) };
     }
   }
-  return { topic: 'unknown', known: false, beats: [UNKNOWN] };
+  return { topic: 'unknown', known: false, beats: [UNKNOWNS[(ctx.misses ?? 0) % UNKNOWNS.length]!] };
 }

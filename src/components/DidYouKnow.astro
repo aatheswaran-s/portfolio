@@ -1,0 +1,154 @@
+---
+/*
+ * "Did you know?" (Phase 7, docs/PHASE-7.md §9): one of Vesper's spare-time facts at a time, with a source,
+ * and an "another one" button. Without JS the first fact shows and the button stays hidden.
+ * Data: src/lib/vesper/facts.ts. Text always goes in with textContent (didyouknow.ts).
+ */
+import { Icon } from 'astro-icon/components';
+import SectionLabel from './SectionLabel.astro';
+import { FACTS } from '../lib/vesper/facts';
+
+const first = FACTS[0]!;
+---
+
+<section id="did-you-know" aria-labelledby="dyk-label" data-enter="calm">
+  <SectionLabel id="dyk-label" command="fortune --cyber" meta={`${FACTS.length} facts`} />
+  <div class="dyk" data-dyk>
+    <figure class="fact">
+      <p class="kicker mono" aria-hidden="true">did you know? <span class="by">· vesper's spare-time reading</span></p>
+      <blockquote aria-live="polite" data-dyk-text>{first.text}</blockquote>
+      <figcaption class="mono">
+        <span data-dyk-year>{first.year}</span>
+        <a href={first.source} rel="noopener" target="_blank" data-dyk-source>source <Icon name="lucide:arrow-up-right" aria-hidden="true" /></a>
+      </figcaption>
+    </figure>
+    <button type="button" class="more mono" hidden data-dyk-next>
+      <Icon name="lucide:shuffle" aria-hidden="true" />
+      another one
+    </button>
+  </div>
+</section>
+
+<script>
+  import { initDidYouKnow } from './didyouknow';
+  initDidYouKnow();
+</script>
+
+<style>
+  .dyk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+    padding-top: var(--s-3);
+  }
+
+  .fact {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .kicker {
+    font-size: var(--fs-meta);
+    color: var(--prompt);
+  }
+
+  .by {
+    color: var(--muted);
+  }
+
+  blockquote {
+    margin-top: var(--s-3);
+    max-width: 62ch;
+    font: 500 var(--fs-lead) / 1.45 var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition:
+      opacity 0.25s,
+      translate 0.25s var(--ease);
+  }
+
+  blockquote.swap {
+    opacity: 0;
+    translate: 0 6px;
+  }
+
+  figcaption {
+    display: flex;
+    gap: var(--s-4);
+    margin-top: var(--s-3);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  figcaption a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  figcaption a:hover {
+    color: var(--path-hover);
+  }
+
+  figcaption [data-icon] {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.25s var(--ease);
+  }
+
+  figcaption a:hover [data-icon] {
+    transform: translate(2px, -2px);
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 14px;
+    font-size: var(--fs-small);
+    color: var(--path-hover);
+    background: none;
+    border: 1px solid var(--path);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .more[hidden] {
+    display: none;
+  }
+
+  .more:hover {
+    background: var(--hover-fill);
+  }
+
+  .more [data-icon] {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .more:hover [data-icon] {
+    transform: rotate(180deg);
+  }
+
+  .more:focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    blockquote,
+    blockquote.swap {
+      transition: none;
+      opacity: 1;
+      translate: none;
+    }
+  }
+</style>

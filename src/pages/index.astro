@@ -8,6 +8,7 @@ import CaseFiles from '../components/CaseFiles.astro';
 import Experience from '../components/Experience.astro';
 import Hobbies from '../components/Hobbies.astro';
 import Skills from '../components/Skills.astro';
+import DidYouKnow from '../components/DidYouKnow.astro';
 import Reveal from '../components/Reveal.astro';
 import RecruiterBrief from '../components/RecruiterBrief.astro';
 import { education } from '../data/site';
@@ -16,33 +17,6 @@ import Writeups from '../components/Writeups.astro';
 ---
 
 <Base>
-  <Fragment slot="head">
-    <!--
-      The one allowed inline script (DECISIONS §1): decides intro vs. no intro before first paint.
-      Keep it byte-for-byte static: Phase 5 allows it in the CSP by its SHA-256 hash.
-    -->
-    <script is:inline>
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        var seen = null;
-        var mode = null;
-        try {
-          seen = localStorage.getItem('aat_seen');
-          mode = localStorage.getItem('aat_mode');
-        } catch (e) {}
-        // recruiter view (src/lib/mode.ts): ?r=1 turns it on, ?r=0 off; it means no intro
-        var r = /[?&]r=([01])(&|$)/.exec(location.search);
-        if (r ? r[1] === '1' : mode === 'recruiter') d.setAttribute('data-mode', 'recruiter');
-        if (seen !== '1' && d.getAttribute('data-mode') !== 'recruiter') {
-          d.classList.add('intro-pending');
-          setTimeout(function () {
-            if (!d.classList.contains('intro-on')) d.classList.remove('intro-pending');
-          }, 4000);
-        }
-      })();
-    </script>
-  </Fragment>
   <RecruiterBrief />
   <Hero />
   <Achievements />
@@ -53,6 +27,7 @@ import Writeups from '../components/Writeups.astro';
   <Experience />
   <Experience id="edu-label" anchor="education" command="cat ./education" items={education} enter="append" />
   <Hobbies />
+  <DidYouKnow />
   <Writeups />
   <Intro />
   <Reveal />

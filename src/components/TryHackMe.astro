@@ -7,7 +7,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { Icon } from 'astro-icon/components';
 import SectionLabel from './SectionLabel.astro';
-import { featuredOrder, thmBadges, tryhackme as t } from '../data/tryhackme';
+import { adventOfCyber, featuredOrder, thmBadges, tryhackme as t } from '../data/tryhackme';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/badges/tryhackme/*.{png,svg,webp}', { eager: true });
 const img = (name: string) => files[`../assets/badges/tryhackme/${name}`]?.default;
@@ -57,6 +57,11 @@ const groups = [...new Set(thmBadges.map((b) => b.category))].map((category) => 
   badges: thmBadges.filter((b) => b.category === category),
 }));
 const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+import { THM_WHY } from '../data/explain';
+// Phase 7: Advent of Cyber certificates (src/assets/certs/; a missing image shows the details as text)
+const aocFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/certs/aoc-*.{jpg,png}', { eager: true });
+const aocImg = (name: string) => aocFiles[`../assets/certs/${name}`]?.default;
+const aocDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <section id="tryhackme" aria-labelledby="thm-label" data-enter="print">
@@ -90,7 +95,7 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
         {year} activity · {activeDays} active days
       </p>
       <div class="cal-scroll">
-        <div class="cal" role="img" aria-label={`TryHackMe activity in ${year}: active on ${activeDays} days.`}>
+ <div class:list={['cal', `w${weeks}`]} role="img" aria-label={`TryHackMe activity in ${year}: active on ${activeDays} days.`}>
           <div class="months mono" aria-hidden="true">
             {monthRow.map((m) => <span>{m}</span>)}
           </div>
@@ -109,13 +114,46 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
       </div>
     </div>
 
-    <p class="sub mono">featured badges · hardest first</p>
+    <!-- Phase 7 (owner): three years of Advent of Cyber, all 24 challenges each, as a collage of the certificates -->
+    <div class="aoc" data-explain="advent of cyber, three years running. 24 challenges every december. 72 in total." data-explain-id="thm:aoc" data-explain-name="Advent of Cyber">
+      <div class="aoc-head">
+        <p class="aoc-title">Advent of Cyber <span class="aoc-x mono">{adventOfCyber.length}×</span></p>
+        <p class="aoc-sub mono">every challenge, every year · {adventOfCyber.length * 24} in total · hover a certificate</p>
+      </div>
+      <ul class="aoc-stack" role="list">
+        {
+          adventOfCyber.map((a) => {
+            const src = aocImg(a.image);
+            return (
+              <li tabindex="0" aria-label={`Advent of Cyber ${a.year}: all 24 challenges, issued ${aocDay(a.issued)}, certificate ${a.id}`}>
+                <div class="aoc-card">
+                  {src ? (
+                    <Image src={src} alt="" width={360} class="aoc-img" />
+                  ) : (
+                    <div class="aoc-text">
+                      <span class="mono">certificate of completion</span>
+                      <strong>Advent of Cyber {a.year}</strong>
+                      <span>24 cyber security challenges</span>
+                    </div>
+                  )}
+                </div>
+                <p class="aoc-detail mono">
+                  <span class="y">{a.year}</span> · 24/24 · {aocDay(a.issued)} · {a.id}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+
+    <p class="sub mono">featured badges</p>
     <ul class="badges" role="list">
       {
         featured.map((b) => {
           const src = img(b.image);
           return (
-            <li>
+            <li data-explain={THM_WHY[b.name]} data-explain-id={`thm:${b.name}`} data-explain-name={b.name}>
               {src && <Image src={src} alt="" width={72} height={84} class="bimg" />}
               <span class="bname">{b.name}</span>
               <span class={`rarity mono ${b.rarity}`}>
@@ -254,21 +292,28 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
     padding-bottom: var(--s-1);
   }
 
+  /* Phase 7 (owner: "not aligned"): the weeks stretch to the card's full width, like the stats row above;
+     the month labels share the same columns, so each sits exactly over its week. Phones scroll sideways. */
   .cal {
-    width: max-content;
+    --weeks: 53;
+    width: 100%;
+    min-width: calc(var(--weeks) * 12px);
+  }
+
+  .cal.w54 {
+    --weeks: 54;
   }
 
   .months,
   .days {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 11px;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
     column-gap: 3px;
   }
 
   .months {
     height: 14px;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
   .months span {
@@ -279,11 +324,13 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
   }
 
   .days {
-    grid-template-rows: repeat(7, 11px);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, auto);
     row-gap: 3px;
   }
 
   .days i {
+    aspect-ratio: 1;
     border-radius: 2px;
   }
 
@@ -295,16 +342,183 @@ const snapshot = new Date(`${t.snapshot}T00:00:00Z`).toLocaleDateString('en-GB',
     background: var(--line-soft);
   }
   .l1 {
-    background: rgb(122 162 255 / 0.25);
+    background: color-mix(in srgb, var(--path) 25%, transparent);
   }
   .l2 {
-    background: rgb(122 162 255 / 0.45);
+    background: color-mix(in srgb, var(--path) 45%, transparent);
   }
   .l3 {
-    background: rgb(122 162 255 / 0.7);
+    background: color-mix(in srgb, var(--path) 70%, transparent);
   }
   .l4 {
     background: var(--path);
+  }
+
+  /* ---------- Advent of Cyber: three certificates fanned out; hover / focus one to lift it ---------- */
+  .aoc {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: center;
+    margin: var(--s-6) 0;
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .aoc-title {
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .aoc-x {
+    margin-left: 4px;
+    color: var(--prompt);
+  }
+
+  .aoc-sub {
+    margin-top: var(--s-2);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .aoc-stack {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-height: 220px;
+    padding: var(--s-2) 0 34px;
+    list-style: none;
+  }
+
+  .aoc-stack li {
+    position: relative;
+    width: min(46%, 300px);
+    margin-inline: -7%;
+    outline: none;
+    transition:
+      transform 0.35s var(--ease),
+      z-index 0s 0.15s;
+  }
+
+  .aoc-stack li:nth-child(1) {
+    transform: rotate(-7deg) translateY(8px);
+    z-index: 1;
+  }
+
+  .aoc-stack li:nth-child(2) {
+    transform: rotate(0deg) translateY(-4px);
+    z-index: 2;
+  }
+
+  .aoc-stack li:nth-child(3) {
+    transform: rotate(7deg) translateY(10px);
+    z-index: 1;
+  }
+
+  .aoc-stack li:is(:hover, :focus-visible) {
+    z-index: 5;
+    transform: rotate(0deg) translateY(-14px) scale(1.12);
+    transition: transform 0.35s var(--ease);
+  }
+
+  .aoc-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    transition: border-color 0.2s;
+  }
+
+  .aoc-stack li:is(:hover, :focus-visible) .aoc-card {
+    border-color: var(--path);
+  }
+
+  .aoc-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 2023 has no image yet: a small text certificate in the same proportions */
+  .aoc-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    aspect-ratio: 1400 / 850;
+    padding: var(--s-3);
+    text-align: center;
+    background: #232a31;
+    color: #e7e6ef;
+    font-size: 0.8rem;
+  }
+
+  .aoc-text .mono {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: #9aa3ad;
+  }
+
+  .aoc-text strong {
+    font-size: 1rem;
+    color: #9fd336;
+  }
+
+  .aoc-detail {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    translate: -50% 4px;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    color: var(--text-2);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      translate 0.2s var(--ease);
+  }
+
+  .aoc-detail .y {
+    color: var(--prompt);
+  }
+
+  .aoc-stack li:is(:hover, :focus-visible) .aoc-detail {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  @media (hover: none) {
+    .aoc-detail {
+      position: static;
+      translate: none;
+      opacity: 1;
+      margin-top: 6px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .aoc-stack {
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s-4);
+    }
+
+    .aoc-stack li,
+    .aoc-stack li:nth-child(n) {
+      width: min(100%, 320px);
+      margin: 0;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .aoc {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* badges */

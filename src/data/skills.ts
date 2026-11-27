@@ -21,6 +21,11 @@ export interface Skill {
   icon?: string;
   /** Official logo file in src/assets/logos/<mark>.png (tools Simple Icons doesn't have). */
   mark?: 'wazuh' | 'suricata' | 'nmap' | 'scapy';
+  /**
+   * Phase 7: a very basic explanation, for someone who has never heard of it. Shown in the radar caption
+   * (`Nmap · network scanner…`) and said by Vesper on a held hover. Owner approves the list (WHAT below).
+   */
+  what: string;
 }
 
 export interface SkillGroup {
@@ -39,9 +44,92 @@ export interface SkillDomain {
   groups: [SkillGroup, SkillGroup, SkillGroup];
 }
 
-const s = (name: string, logo?: string, icon?: string): Skill => ({ name, ...(logo ? { logo } : {}), ...(icon ? { icon } : {}) });
-const l = (name: string, icon: string): Skill => ({ name, icon });
-const m = (name: string, mark: NonNullable<Skill['mark']>): Skill => ({ name, mark });
+/** Lowercase, in Vesper's voice, one short line each (Phase 7, docs/PHASE-7.md §7). */
+export const WHAT: Record<string, string> = {
+  // offensive
+  'Burp Suite': 'a proxy between your browser and a site. you get to poke at every request.',
+  'OWASP Top 10': 'the ten most common ways web apps get broken.',
+  'SQL injection': 'sneaking database commands in through a form field.',
+  'Access control flaws': "seeing or doing things your account shouldn't be allowed to.",
+  'API and token handling': 'how apps pass login tokens around, and how those tokens leak.',
+  'CWE reporting': 'naming a bug by its standard weakness number, so devs know what to fix.',
+  Nmap: 'network scanner. finds hosts and open ports.',
+  Metasploit: "a toolkit of ready-made exploits, to test what's really exploitable.",
+  Scapy: 'a python tool for building and sending hand-made network packets.',
+  'Port and service enumeration': "listing what's listening on a machine, and which versions.",
+  'Vulnerability scanning': 'automated checks for known weaknesses.',
+  'Kali Linux': 'a linux made for security testing. the tools come preinstalled.',
+  'Ethical hacking': 'breaking in with permission, then writing down how to stop it.',
+  'CTF workflows': 'capture the flag: security puzzles, solved against the clock.',
+  // defensive
+  Wazuh: 'open-source SIEM. collects logs, raises alerts.',
+  Suricata: 'watches network traffic and flags known attack patterns.',
+  SIEM: "one place that gathers every log and shouts when something's off.",
+  'Log analysis': 'reading logs to work out what actually happened.',
+  'Intrusion detection': "spotting an attack while it's happening.",
+  'Threat hunting': 'looking for attackers before any alert goes off.',
+  'Incident response': 'the plan for when it already happened: contain, clean up, learn.',
+  'Malware analysis': 'taking a bad program apart to see what it does.',
+  Wireshark: 'records network traffic so you can read it packet by packet.',
+  'VirusTotal API': 'checks a file or link against dozens of antivirus engines at once.',
+  'MITRE ATT&CK': 'a big public map of how real attackers operate.',
+  'Threat intel': "what's known about attackers: their tools, targets and habits.",
+  'Network security': 'keeping the paths between machines locked down.',
+  'Access control': 'who gets in, and what they can touch once inside.',
+  Firewalls: 'rules that decide which traffic gets through.',
+  'Cryptography and PKI': "encryption, plus the certificates that prove who's who.",
+  'Risk assessment': 'what could go wrong, how likely it is, and how bad.',
+  'Vulnerability management': 'finding weaknesses, ranking them, fixing them. on repeat.',
+  // cloud
+  'Compute Engine': 'virtual machines on google cloud.',
+  GKE: "google's managed kubernetes. runs containers at scale.",
+  'App Engine': 'upload your code and google runs it. no servers to manage.',
+  'Cloud Storage': "google's file storage, for anything of any size.",
+  Firestore: 'a cloud database that syncs to apps in real time.',
+  'Cloud Functions': 'small bits of code that run when something happens.',
+  'Pub/Sub': 'a message queue: one service shouts, the others listen.',
+  'Cloud SQL': 'managed mysql and postgres on google cloud.',
+  'Load balancing': 'spreading traffic over many servers so none falls over.',
+  IAM: 'who can do what, on which cloud resource.',
+  'Service accounts': 'identities for programs, not people.',
+  'Cloud KMS': "google's vault for encryption keys.",
+  'VPC networks and peering': 'private networks in the cloud, and joining them together.',
+  'Secure network design': "laying out a network so one breach doesn't open everything.",
+  Terraform: 'infrastructure as code. cloud setup in text files.',
+  'Kubernetes and kubectl': 'runs containers across many machines. kubectl is how you talk to it.',
+  'Cloud Monitoring': "graphs and alerts for what's running in google cloud.",
+  'Cloud-native architecture': 'apps built from small services that scale on their own.',
+  // full-stack
+  React: 'a javascript library for building interfaces out of components.',
+  'Next.js': 'a react framework: routing, server rendering, the lot.',
+  TypeScript: 'javascript with types. catches mistakes before they run.',
+  JavaScript: 'the language every browser speaks.',
+  'Tailwind CSS': 'styling with small utility classes, right in the markup.',
+  'shadcn/ui': 'ready-made react components you copy in and own.',
+  'React Flow': 'a library for drawing node-and-arrow diagrams in react.',
+  Recharts: 'charts for react.',
+  'Node.js': 'javascript on the server.',
+  Python: 'the language for scripts, tools and data. readable on purpose.',
+  FastAPI: 'a quick python framework for building APIs.',
+  'REST APIs': 'the standard way apps ask each other for data over http.',
+  SSE: 'server-sent events: the server pushes live updates to the page.',
+  PostgreSQL: 'a powerful open-source SQL database.',
+  Supabase: 'postgres with logins, storage and APIs built in.',
+  SQLite: 'a whole database in a single file.',
+  'Row-level security': 'the database itself decides which rows each user can see.',
+  Docker: 'packs an app and everything it needs into one container.',
+  Jenkins: 'an automation server: builds, tests and ships code on every change.',
+  Git: 'version control. every change tracked, every mistake undoable.',
+  GitHub: 'where git repos live, plus code review and automation.',
+  Linux: "the open-source OS that runs most of the internet's servers.",
+  Bash: 'the linux shell, and the scripts you write in it.',
+  pnpm: 'a fast, disk-saving javascript package manager.',
+};
+
+const what = (name: string): string => WHAT[name] ?? '';
+const s = (name: string, logo?: string, icon?: string): Skill => ({ name, what: what(name), ...(logo ? { logo } : {}), ...(icon ? { icon } : {}) });
+const l = (name: string, icon: string): Skill => ({ name, what: what(name), icon });
+const m = (name: string, mark: NonNullable<Skill['mark']>): Skill => ({ name, what: what(name), mark });
 
 export const skillDomains: SkillDomain[] = [
   {

@@ -19,6 +19,8 @@ export function decode(el: HTMLElement, speed = 1): void {
   if (el.dataset.decoding) return; // mid-decode: the text on screen is glyphs, never read it back
   const text = el.dataset.text ?? el.textContent ?? '';
   if (!text.trim()) return;
+  // Phase 7 bug fix: a speed of 0 (or junk) never advanced, so the title stayed scrambled for good
+  if (!Number.isFinite(speed) || speed <= 0) speed = 1;
   try {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || isRecruiter()) return;
   } catch {
@@ -29,19 +31,28 @@ export function decode(el: HTMLElement, speed = 1): void {
   el.setAttribute('aria-label', text);
   const total = Math.ceil((text.length * 1.6 + 10) / speed);
   let frame = 0;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    el.textContent = text;
+    el.removeAttribute('aria-label');
+    delete el.dataset.decoding;
+  };
   const step = () => {
-    if (frame >= total) {
-      el.textContent = text;
-      el.removeAttribute('aria-label');
-      delete el.dataset.decoding;
-      return;
-    }
+    if (finished) return;
+    if (frame >= total) return finish();
     el.textContent = scrambleFrame(text, frame++ * speed);
     requestAnimationFrame(step);
   };
+  // safety net: whatever happens to animation frames (hidden tab, a page change mid-decode), the real
+  // title is on screen within a couple of seconds
+  setTimeout(finish, Math.min(3000, total * 34 + 400));
+  addEventListener('pagehide', finish, { once: true });
   step();
 }
 
+/** Every `[data-decode]` once. (Not `.forEach(decode)`: forEach's index would become the speed.) */
 export function decodeAll(selector = '[data-decode]'): void {
-  document.querySelectorAll<HTMLElement>(selector).forEach(decode);
+  document.querySelectorAll<HTMLElement>(selector).forEach((el) => decode(el));
 }

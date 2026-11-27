@@ -15,10 +15,16 @@ const WHAT: Record<string, string> = {
     'Vendor-neutral proof of core security skills: threats, secure architecture, incident response, governance.',
   'Associate Cloud Engineer Certification':
     'Deploys and runs workloads on Google Cloud: IAM, networking, compute, monitoring.',
+  // Phase 7 (owner): full programs, not small courses
+  'Google Cloud Cybersecurity Certificate':
+    'A multi-course Google Cloud program for cloud security analysts: risk and compliance, identity and access, threat detection and response.',
+  'Google Cybersecurity Professional Certificate V2':
+    "Google's multi-course professional certificate: security frameworks, Linux, SQL, networks, SIEM tools, Python and incident response.",
 };
 const DISPLAY: Record<string, string> = {
   'CompTIA Security+ ce Certification': 'CompTIA Security+',
   'Associate Cloud Engineer Certification': 'Google Cloud Associate Cloud Engineer',
+  'Google Cybersecurity Professional Certificate V2': 'Google Cybersecurity Professional Certificate',
 };
 
 const month = (iso: string | null) =>
@@ -26,19 +32,58 @@ const month = (iso: string | null) =>
 
 const order = ['CompTIA Security+ ce Certification', 'Associate Cloud Engineer Certification'];
 const certs = credentials.filter((c) => c.kind === 'certification').sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-const rest = credentials.filter((c) => c.kind !== 'certification');
+const programs = credentials.filter((c) => c.kind === 'program');
+const rest = credentials.filter((c) => c.kind !== 'certification' && c.kind !== 'program');
+const certImgs = import.meta.glob<{ default: ImageMetadata }>('../assets/certs/*.{jpg,png}', { eager: true });
+const certImg = (name: string) => certImgs[`../assets/certs/${name}`]?.default;
 const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certification$/, '');
+import { CRED_WHAT, COURSE_WHAT } from '../data/explain';
+import { courses } from '../data/credentials';
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <section id="certifications" aria-labelledby="certs-label" data-enter="verify">
-  <SectionLabel id="certs-label" command="cat ./certifications" meta={`${certs.length} certs · ${rest.length} badges`} />
+  <SectionLabel id="certs-label" command="cat ./certifications" meta={`${certs.length} certs · ${programs.length} programs · ${rest.length} badges · ${courses.length} courses`} />
 
+  <!-- owner, Phase 7: the paid, proctored exams get their own heading (not "license": that's a legal permit) -->
+  <p class="sub mono first">industry certifications <span class="sub-note">· proctored exams</span></p>
   <ul class="certs" role="list">
     {
       certs.map((c) => {
         const src = img(c.image);
         return (
-          <li class="cert">
+          <li class="cert" data-explain={CRED_WHAT[c.name]} data-explain-id={`cred:${c.name}`} data-explain-name={DISPLAY[c.name] ?? c.name}>
+            {src && <Image src={src} alt={`${DISPLAY[c.name] ?? c.name} badge`} width={112} height={112} class="badge" />}
+            <div class="body">
+              <h3>{DISPLAY[c.name] ?? c.name}</h3>
+              <p class="issuer mono">
+                {c.issuer}
+                <Icon name="lucide:badge-check" class="vcheck" aria-hidden="true" />
+              </p>
+              {WHAT[c.name] && <p class="what">{WHAT[c.name]}</p>}
+              <p class="meta mono">
+                <span>issued {month(c.issued)}</span>
+                {c.expires && <span>valid until {month(c.expires)}</span>}
+                <a href={c.verify} rel="noopener" target="_blank">
+                  verify on Credly
+                  <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <!-- Phase 7 (owner): the two Google professional certificates are full programs, not small courses -->
+  <p class="sub mono">professional certificate programs</p>
+  <ul class="certs programs" role="list">
+    {
+      programs.map((c) => {
+        const src = img(c.image);
+        return (
+          <li class="cert" data-explain={CRED_WHAT[c.name]} data-explain-id={`cred:${c.name}`} data-explain-name={DISPLAY[c.name] ?? c.name}>
             {src && <Image src={src} alt={`${DISPLAY[c.name] ?? c.name} badge`} width={112} height={112} class="badge" />}
             <div class="body">
               <h3>{DISPLAY[c.name] ?? c.name}</h3>
@@ -68,7 +113,7 @@ const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certificat
       rest.map((c) => {
         const src = img(c.image);
         return (
-          <li>
+          <li data-explain={CRED_WHAT[c.name]} data-explain-id={`cred:${c.name}`} data-explain-name={short(c.name)}>
             <a href={c.verify} rel="noopener" target="_blank" title={`${c.name}, ${c.issuer}. Verify on Credly`}>
               {src && <Image src={src} alt="" width={56} height={56} />}
               <span>{short(c.name)}</span>
@@ -78,9 +123,119 @@ const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certificat
       })
     }
   </ul>
+
+  <!-- Phase 7: courses outside Credly, each with its certificate and the issuer's own verify link -->
+  <p class="sub mono">courses</p>
+  <ul class="courses" role="list">
+    {
+      courses.map((c) => {
+        const src = certImg(c.image);
+        return (
+          <li data-explain={COURSE_WHAT[c.name]} data-explain-id={`course:${c.name}`} data-explain-name={c.name}>
+            {src && <Image src={src} alt={`${c.name} certificate`} width={168} class="thumb" />}
+            <div>
+              <h3>{c.name}</h3>
+              <p class="issuer mono">{c.issuer}</p>
+              <p class="meta mono">
+                <span>{c.detail}</span>
+                <span>{day(c.issued)}</span>
+                <a href={c.verify} rel="noopener" target="_blank">
+                  verify
+                  <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+                </a>
+              </p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
 </section>
 
 <style>
+  /* Phase 7: courses with their certificate thumbnail */
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .courses li {
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: center;
+    padding: var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition:
+      border-color 0.2s,
+      background-color 0.25s var(--ease);
+  }
+
+  .courses li:hover {
+    border-color: var(--path);
+    background: var(--row-hover);
+  }
+
+  .courses .thumb {
+    width: 168px;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--line-soft);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .courses li:hover .thumb {
+    transform: rotate(-2deg) scale(1.04);
+  }
+
+  .courses h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .courses .issuer {
+    margin-top: 2px;
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .courses .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--s-3);
+    margin-top: var(--s-2);
+    font-size: var(--fs-meta);
+    color: var(--muted);
+  }
+
+  .courses .meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--path);
+    text-decoration: none;
+  }
+
+  .courses .meta a:hover {
+    color: var(--path-hover);
+  }
+
+  .courses .meta [data-icon] {
+    width: 12px;
+    height: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .courses li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .certs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -167,6 +322,14 @@ const short = (n: string) => n.replace(/ Skill Badge$/, '').replace(/ Certificat
     margin: var(--s-5) 0 var(--s-3);
     font-size: var(--fs-meta);
     color: var(--muted);
+  }
+
+  .sub.first {
+    margin-top: var(--s-4);
+  }
+
+  .sub-note {
+    opacity: 0.75;
   }
 
   .strip {

@@ -45,8 +45,10 @@ const { lurk = true } = Astro.props;
   import { initNav } from '../nav';
   import { initFlair } from '../flair';
   import { initMode } from '../../lib/mode';
+  import { initTheme } from '../../lib/theme';
 
   initMode();
+  initTheme();
   initExtras();
   initNav();
   initFlair();

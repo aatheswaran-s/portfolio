@@ -11,6 +11,7 @@ import type { Store } from '../../lib/storage';
 import type { ReferrerResult } from '../../lib/probes/referrer';
 import type { VisitSnapshot } from '../../lib/probes/visits';
 import type { Target } from '../../lib/vesper/answers';
+import { holdDark } from '../../lib/theme';
 
 const html = document.documentElement;
 const reducedMotion = () => {
@@ -57,6 +58,8 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
     ui.bubble.interject(l.text, l.expr);
   });
 
+  // the intro is always dark, even on "replay intro" in light mode (Phase 7)
+  const releaseTheme = holdDark();
   html.classList.add('intro-on');
   html.classList.remove('intro-pending');
   parts.forEach((el) => (el.inert = true));
@@ -70,7 +73,7 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
     referrer,
     tabs,
     ffBlocked: false,
-    b: { choice: null, decisionMs: null, recruiterHoverMs: 0, typing: null, speed: null, nameRaw: '' },
+    b: { choice: null, decisionMs: null, recruiterHoverMs: 0, typing: null, nameRaw: '' },
     name: '',
     refused: false,
   };
@@ -110,11 +113,20 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
   tabs.stop();
   store.markSeen();
   if (outcome?.name) store.setName(outcome.name);
+  // they played the whole thing as a visitor: switching to recruiter view later feels like betrayal to Vesper
+  if (outcome?.kind === 'done' && !outcome.recruiter) {
+    try {
+      localStorage.setItem('aat_played', '1');
+    } catch {
+      /* fine */
+    }
+  }
 
   parts.forEach((el) => (el.inert = false));
   ui.root.classList.add('i-out');
   const remove = () => {
     ui.root.remove();
+    releaseTheme();
     html.classList.remove('intro-on');
   };
   if (reducedMotion()) remove();

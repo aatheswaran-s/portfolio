@@ -9,9 +9,10 @@ Decisions live in [docs/DECISIONS.md](docs/DECISIONS.md). The original brief is 
 | 2. Intro engine + readable reveal (+ certifications, TryHackMe) | **done** | Opus 5.5 | phase-2 chat |
 | 3. Keeper character (Vesper) | **done** (merged into `main`) | Opus 5.5 | phase-3 chat |
 | 4. Live terminal, Vesper lurking + tomb chatbot, extras | **done** (owner tested, merged into `main`) | Opus 5.5 | phase-4 chat |
-| 5. Case pages, SEO, security headers, deploy | **HALF DONE, not finished.** Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
+| 5. Case pages, SEO, security headers, deploy | **Part 1 done; the rest moved to Phase 8** ([docs/PHASE-8.md](docs/PHASE-8.md)). Part 1 done + owner tested + merged into `main` (SEO, CSP + headers, security.txt). **Part 2 NOT done, on hold until Phase 6:** case pages, domain, deploy, live headers, Search Console, backlinks, Lighthouse (see "Phase 5 leftovers" below) | Opus 5.5 | phase-5 chat |
 | 6. Skills section, section entrances, Vesper upgrades, background, type | **done** (owner tested, merged into `main`). Plan: [docs/PHASE-6.md](docs/PHASE-6.md), decisions: DECISIONS §15 | Opus 5.5 | planning chat |
-| 7. Light mode + Vesper in the tomb, "spot the phish" (replaces the reflex test), boxed sections, entrance timing, back buttons, hover explanations, scythe pointing, "did you know" | planned, not started: see [docs/PHASE-7.md](docs/PHASE-7.md). Runs before Phase 5 part 2 | Opus | new chat |
+| 7. Light mode + Vesper in the tomb, "spot the phish", boxed sections, entrances, back buttons, hover explanations, scythe, "did you know", news, message box, certificates | **built + committed on `phase-7`** (2026-11-27). Waiting for the owner's final test + copy approval, then merge into `main`. Plan: [docs/PHASE-7.md](docs/PHASE-7.md), decisions: DECISIONS §16 | Opus 5.5 | phase-7 chat |
+| 8. Finish Phase 7, go live: photo, news + message functions, domain, deploy, launch checks, case pages (replaces "Phase 5 part 2") | planned: [docs/PHASE-8.md](docs/PHASE-8.md) | Sonnet 5.5 (Opus 5.5 for the server functions) | new chat |
 
 Switch models with `/model` before sending the start prompt.
 
@@ -246,7 +247,9 @@ Switch models with `/model` before sending the start prompt.
 - Writeups: adding the first post in dev needs a dev-server restart (the quiet loader doesn't watch an empty folder).
 - `scripts/check-dist.mjs` reads the writeups flag from `site.ts` with a regex: keep `writeups: true|false` as a plain literal.
 
-### Phase 5 part 2: ON HOLD until Phase 6 is done
+### Phase 5 part 2: moved into Phase 8 ([docs/PHASE-8.md](docs/PHASE-8.md))
+
+**Phase 8 replaces this list** (2026-11-27). The checklist below is kept for history; tick things off in PHASE-8.md.
 
 **Phase 5 is only half done.** Part 1 was tested by the owner and merged into `main` on 2026-11-27. Everything in the list below is still open; Phase 5 is finished only when it's all ticked.
 
@@ -260,6 +263,8 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 - [ ] **Google Search Console:** add property (URL prefix) → HTML tag → paste the token into `seo.googleSiteVerification` in `src/data/site.ts` → redeploy → Verify → Sitemaps: submit `sitemap-index.xml` → URL inspection: Request indexing on the homepage.
 - [ ] **Backlinks (owner):** put the site URL on LinkedIn (Contact info + Featured), GitHub (profile website + README), TryHackMe, Credly.
 - [ ] **Share preview:** paste the live URL into LinkedIn's Post Inspector to check the OG card (og.png approved by the owner 2026-11-27).
+- [ ] **Live news for Vesper (owner agreed 2026-11-27, Phase 7 round 2):** turn `/news.json` into a Vercel serverless function with `@astrojs/vercel` (every page stays static, only this route runs on the server), cached at the CDN for ~1h with stale-while-revalidate, so headlines are never more than about an hour old and no rebuilds are needed. Drop the per-feed timeout to ~5s (Hobby function limit ~10s). Point `scripts/check-dist.mjs` at the adapter's output so the CSP guard still covers every page. Visitors still only call our own domain. Once it works, the daily-rebuild workflow (`.github/workflows/daily-news.yml`) can go.
+- [ ] **Message box endpoint (owner asked, Phase 7 round 7):** `/api/message` as a Vercel function next to the news one: re-validate with `checkMessage` (src/lib/message.ts), rate-limit per IP (e.g. 1 a minute, never stored), deliver to the owner's inbox (an email API such as Resend with a secret key in Vercel env, or a private store), never log message bodies. The footer form already posts there.
 - [ ] **Lighthouse** (brief §12): Performance ≥ 95, Accessibility 100, Best Practices 100, SEO 100.
 - [ ] Portrait: once `src/assets/portrait.jpg` exists, use it as JSON-LD `image` instead of the OG card.
 - [ ] Brief §14 acceptance checklist, last pass.
@@ -349,3 +354,97 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 - Headless screenshots can't show motion; the animations need a look in a real browser.
 
 **Next:** Phase 7 ([docs/PHASE-7.md](docs/PHASE-7.md), new chat, Opus), then Phase 5 part 2 (deploy).
+
+---
+
+## Phase 7: Light mode, spot the phish, boxed sections, Vesper upgrades, did you know
+
+**Built 2026-11-27 on `phase-7` (from `main`), not committed yet.** Plan: [docs/PHASE-7.md](docs/PHASE-7.md). Decisions: DECISIONS §16.
+
+**Done:**
+- **Light mode** (`src/lib/theme.ts`, light tokens in `tokens.css`): sun/moon in the header (phone: menu item), shown once no intro is up; remembered in `aat_theme`; applied before paint on every page. The no-flash script moved from `index.astro` to `Base.astro` (one script, one hash, every page): **new hash in vercel.json**. The intro stays dark, also on replay. Canvas, header glass, tomb, calendar, grain and pale skill logos all follow the theme. Contrast checked (all text ≥ 4.5:1).
+- **Vesper and the light:** `shield` pose, "too bright. going under.", home, duck, the lid slides shut; sealed while light is on (chat answers from inside, ghost switch disabled with a reason). Back to dark: lid shifts, red eyes in the crack look left/right, lid off, peek and scan, "…is it safe?", back to lurking if time is left. Crack peeks every 25–50s in light (`CRACK_PEEKS`, built ON, owner to confirm). Reduced motion: instant.
+- **Spot the phish** (`src/lib/phish.ts`, `flow.ts`): replaces the reflex test; "two acts and a bonus"; the dare with `try me (y)` / `skip. show me his work. (n)`; 3 links, keys 1/2/3, one fake per round from 16, never the same fake twice in a row; verdict + why; dossier row. Typing speed removed from the name line. `/how-did-i-know` updated.
+- **Off-duty copy:** `Defender · #4`, `big CR7 fan. siuuu.`, "divisions cricket"; new CR7 Vesper line.
+- **Boxed sections** (homepage + footer contact), **entrances** later + 1.4× slower + bottom fallback + hover replays, **back buttons** (`BackLink.astro`).
+- **Skill explanations** (74 `what` lines, caption + Vesper on a held hover), **scythe pointing** (`reap` pose), **did you know** (`DidYouKnow.astro`, `didyouknow.ts`, `src/lib/vesper/facts.ts`, 24 facts with sources; Vesper says them after "read everything").
+- **Bug fixed (Phase 6):** a hovered skill chip went invisible (`.hot` CSS clash).
+- **Tests:** `tests/phase7.test.ts` (phish rounds, facts, theme, scythe angle clamp, all 74 explanations, pale logos, copy). 261 tests pass, `astro check` 0 errors, `npm run build` + `check-dist` clean.
+- **Checked in headless Chrome against `preview:headers`** (1440×900 and 390×844): theme switch both ways (pose, line, lid, sealed, stored, reload in light before paint), chat in light, crack, back to dark, a held skill hover → Vesper explains it pointing, "another one", the full intro with the dare and a pick, back buttons, 404, no horizontal scroll on the phone. Zero CSP violations from the site.
+
+**What to test in a real browser:**
+1. `npm run build`, then `npm run preview:headers` → http://localhost:4322. Fresh visit (`localStorage.clear()`): play the intro, take the dare, try a right and a wrong pick (and a replay later: a different fake).
+2. After the intro, flip the sun in the header: watch him get blinded and hide; wait ~30–50s for the crack peek; open the tomb chat in light; flip back to dark for the "is it safe?" sequence. Reload in light: no dark flash.
+3. Scroll the homepage slowly: boxes, later and slower entrances, hover the items (tick pop, dot ping).
+4. Hover a skill: the caption explains it; hold for a second while he lurks and he flies over and says it (sometimes with the scythe).
+5. Scroll to the bottom and keep the tab open: after the "read everything" line he starts dropping facts. Press "another one".
+6. Back buttons on `/how-did-i-know`, a case page and a bad URL. Phone: menu → light mode.
+
+**Round 2 (owner feedback, same chat):** DECISIONS §16 "Round 2".
+- Vesper climbs out of the hero photo and starts lurking; the betrayal lines when someone who played the intro switches to recruiter view; `R.I.P / vesper` on the tomb; labelled `lurk: on` / `recruiter: off` switches (tips when narrow, phone menu items); the laptop "access" moment on `continue`; the newspaper (build-time `/news.json`, chip + Ctrl+K `cat /var/news`, one headline while lurking); the lantern-down / scythe-tucked prop poses.
+- Bug found on the way: a regex written through a shell heredoc lost its `\b` again (backspace characters). Fixed; `src/` scanned clean.
+- 264 tests pass (news parser incl. hostile input added), `astro check` 0 errors, build + `check-dist` clean. Checked in headless Chrome: intro → continue → laptop + line, emergence from the photo, betrayal → home, news read in the tomb with links, no header overflow at 1024 / 1280 / 1440, no console errors.
+- **After deploy (Phase 5 part 2):** create a Vercel Deploy Hook and add it as the GitHub secret `VERCEL_DEPLOY_HOOK`, so the news refreshes daily.
+
+**Waiting on the owner (approve or change):**
+- the 74 skill explanations (`WHAT` in `src/data/skills.ts`), the phish pool (`src/lib/phish.ts`), the 24 facts (`src/lib/vesper/facts.ts`), the CR7 Vesper line, and whether the crack peek stays (`CRACK_PEEKS`).
+
+**Not done / known issues:**
+- No 2025–2026 facts yet (the plan says check current sources first).
+- Headless Chrome never sets `:hover` from synthetic mouse moves, so the held-hover explanation was checked by faking `:hover`; please try it with a real mouse.
+- Vesper's own colours (ink, crimson skull) don't change in light mode; he only shows there while hiding, which reads fine on light.
+- The 404's Vesper isn't part of the light-mode hiding (no tomb there); he stays on the page in both themes.
+- The intro's text stays dark-only by design; `holdDark` restores the visitor's choice after it.
+
+**Next:** owner finishes testing Phase 7 → merge into `main` → Phase 8 ([docs/PHASE-8.md](docs/PHASE-8.md), new chat, Sonnet 5.5; Opus 5.5 for the server functions). Committed on `phase-7` 2026-11-27.
+
+**Full check (2026-11-27, end of Phase 7 round 2):** `astro check` 0 errors · 264 tests pass · build + `check-dist` clean (8 headlines from 4 of 5 feeds) · headless Chrome against `preview:headers`: light/dark both ways incl. hiding, crack, chat in light, reload in light; real-mouse skill hover (caption) + Vesper's explanation; facts; back buttons; 404; phone (no horizontal scroll); full intro with the dare (right + wrong pick); laptop on continue; out of the photo; betrayal → home; news in the tomb; header at 1024/1280/1440 with no overflow; reduced motion (no lurking, instant hide/return, nothing hidden but hover-only extras). Zero console errors / CSP violations from the site.
+
+**Security pass (2026-11-27, owner asked: "no loopholes"):**
+- Code: no `innerHTML` / `eval` / `document.write` / `on*` handlers in site code (only in the git-ignored raw TryHackMe saves, never published); every visitor- or storage-derived string goes in with textContent; URL and storage inputs are whitelisted or cleaned (`?r=`, `?season=`, theme, mode, name via `firstName`, secrets ids, facts ids, phish id).
+- Dependencies: `npm audit` 0 vulnerabilities. No source maps, secrets or `.env` files in the repo or `dist/`.
+- Headers (served locally from vercel.json): strict CSP with one hashed script, HSTS, nosniff, Referrer-Policy, X-Frame-Options DENY, COOP, Permissions-Policy, on every route incl. `/news.json`. Path traversal, `/.git/config` and source paths → 404.
+- Live attacks in Chrome with `<img onerror>` / `<svg onload>` payloads through the 404 path, the intro name, the live terminal, the tomb chat, the Ctrl+K bar, `?season=` / `?r=`, and poisoned localStorage / sessionStorage: 0 scripts ran, 0 elements injected, 0 CSP violations; the name payload raises the injection alert and isn't stored.
+- **Hardened:** news links must stay on their feed's own site (a hijacked feed can't point a headline at a phishing page); news links open with `noopener noreferrer`. Test added (271 tests).
+- Re-check after deploy: securityheaders.com (A+), `curl -I` on the live domain (Phase 5 part 2).
+
+## Pending (everything left, in order)
+
+**A. Finish Phase 7**
+1. Owner tests Phase 7 in a real browser (steps under "What to test" above).
+2. Owner approves or edits the copy: the 74 skill explanations (`src/data/skills.ts`), the cert + badge lines (`src/data/explain.ts`), the phone roasts (`phoneFact` in `src/lib/roasts.ts`), the phish pool (`src/lib/phish.ts`), the 30 facts (`src/lib/vesper/facts.ts`), and the new Vesper lines: CR7, "too bright. going under." / "…is it safe?", the tomb's light-mode greeting, the betrayal pair, "hmm. lemme give you access." / "done. you're in. don't touch anything.", "extra, extra.", the two did-you-know pointers.
+3. Owner decides the crack peek in light mode: keep or drop (`CRACK_PEEKS` in `director.ts`).
+4. Commit `phase-7`, merge into `main`.
+
+**B. Phase 5 part 2: deploy (Sonnet 5.5; details in the leftovers checklist above)**
+5. Case study pages: Vantage, Argus, TrustVox (needs the owner's content).
+6. Domain decision, then change `const SITE` in `astro.config.mjs`.
+7. Deploy to Vercel.
+8. Live news: `/news.json` as a cached Vercel function (or, as the fallback, the Deploy Hook secret `VERCEL_DEPLOY_HOOK` for the daily rebuild).
+9. Check the live headers (securityheaders.com A+); HSTS preload only once the domain is final.
+10. Google Search Console: verify, submit the sitemap, request indexing.
+11. Backlinks: site URL on LinkedIn, GitHub, TryHackMe, Credly.
+12. LinkedIn Post Inspector: check the share card.
+13. Lighthouse: Performance ≥ 95, Accessibility / Best Practices / SEO 100.
+14. Brief §14 acceptance checklist, last pass.
+
+**C. Later / optional**
+15. ~~2025 facts~~ done (6 added, checked against sources; DECISIONS §16 round 3). 2026: wait until the reporting is consistent.
+16. ~~Hover explanations for certifications and TryHackMe badges~~ done (`src/data/explain.ts`, owner to approve the lines).
+17. Writeups: switch on with the first post (`features.writeups`).
+18. Diwali dates after 2030 (`lines.ts`). ~~Android phone-model line~~ done (`src/lib/probes/phone.ts`); iPhone model can't be read honestly, so it's not shown.
+
+**D. Last: the photo (owner brings it this evening)**
+19. Pick and crop from the shoot → `src/assets/portrait.jpg` (the hero picks it up; Vesper then climbs out of the real photo). Originals in `src/assets/photos/`, never in `public/`.
+20. Check the published image carries no GPS/EXIF data.
+21. Use the portrait as the JSON-LD `image` instead of the OG card.
+
+---
+
+## Phase 8: finish Phase 7, go live
+
+Plan: [docs/PHASE-8.md](docs/PHASE-8.md). Not started.
+
+**Start prompt (new chat, Sonnet 5.5):**
+> Read CLAUDE.md, docs/DECISIONS.md (§14 and §16), PROGRESS.md and docs/PHASE-8.md. `phase-7` is merged into `main`; create `phase-8` from `main`. Work through PHASE-8.md in order (A → F), stopping after each part for me to test. For part C (the news and message server functions on Vercel) tell me to switch to Opus first. Keep the CSP strict (`npm run build` must pass `check-dist`), and update PROGRESS.md as you go.
+

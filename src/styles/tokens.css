@@ -27,6 +27,26 @@
   --dom-cloud: #e9eefc;
   --dom-fs: #b48cff;
 
+  /* Phase 7: surfaces that used to be hard-coded, so light mode can swap them */
+  --glass: rgb(10 12 24 / 0.38); /* header bar */
+  --glass-solid: rgb(10 12 24 / 0.62);
+  --glass-line: rgb(185 204 255 / 0.08);
+  --glass-line-solid: rgb(185 204 255 / 0.12);
+  --box: rgb(10 12 24 / 0.4); /* boxed homepage sections: a faint tint, no blur */
+  --box-line: rgb(185 204 255 / 0.07);
+  --stone: #12152c; /* Vesper's tomb */
+  --stone-edge: #2a2f4d;
+  --stone-ink: #04040a;
+  --redact: #000; /* the declassify bar */
+  --chip-dot: #2a2f4d;
+  --grain-opacity: 0.07;
+  /* the live radar canvas (background.ts): r, g, b triplets so alpha can vary per frame */
+  --radar-sweep: 122, 162, 255;
+  --radar-blip: 139, 226, 139;
+  --radar-label-rgb: 124, 128, 160;
+  --radar-label: #2c3260;
+  --radar-tick: #20264a;
+
   /* type */
   --font-mono: 'Fragment Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --font-display: 'Martian Mono Variable', 'Fragment Mono', ui-monospace, monospace;
@@ -58,3 +78,54 @@
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/*
+ * Light mode (Phase 7). Dark stays the default for everyone; the header's sun/moon switch sets
+ * <html data-theme="light">, remembered in localStorage `aat_theme` (src/lib/theme.ts) and applied before
+ * paint by the head script. Every pair below was checked for contrast against --bg and --panel
+ * (text ≥ 4.5:1, --muted ≥ 4.5:1, domain colours ≥ 3:1 as chip borders and headings).
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #eef0f7;
+  --panel: #ffffff;
+  --line: #cdd2e3;
+  --line-soft: #dde1ee;
+  --ring: #d3d8ea;
+  --dot: #c3c9de;
+  --text: #11132a;
+  --text-2: #363b5c;
+  --muted: #565b7e;
+  --prompt: #1d7434;
+  --path: #2b52c4;
+  --path-hover: #1a3891;
+  --alert: #e2402f; /* still only the observing dot + Vesper's eyes */
+  --hover-fill: #e3e8fb;
+  --row-hover: #e8ebf6;
+  --string: #855311;
+
+  --dom-off: #c0244c;
+  --dom-def: #2b52c4;
+  --dom-cloud: #2f6787; /* ice white disappears on light: a cold slate blue instead */
+  --dom-fs: #6d3fd0;
+
+  --glass: rgb(255 255 255 / 0.55);
+  --glass-solid: rgb(255 255 255 / 0.8);
+  --glass-line: rgb(30 40 90 / 0.1);
+  --glass-line-solid: rgb(30 40 90 / 0.14);
+  --box: rgb(255 255 255 / 0.55);
+  --box-line: rgb(30 40 90 / 0.1);
+  --stone: #d9dcea;
+  --stone-edge: #a7acc4;
+  --stone-ink: #5a5f7c;
+  --redact: #11132a;
+  --chip-dot: #b9bfd6;
+  --grain-opacity: 0.05;
+  --radar-sweep: 43, 82, 196;
+  --radar-blip: 29, 116, 52;
+  --radar-label-rgb: 86, 91, 126;
+  --radar-label: #a3a9c4;
+  --radar-tick: #bcc2d9;
+}
+

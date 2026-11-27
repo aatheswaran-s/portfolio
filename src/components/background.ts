@@ -15,7 +15,7 @@ const DRIFT_MS = 8000; // one grid cell of drift, same as the CSS `drift`
 const SWEEP_MS = 7000; // one turn, same as the CSS `sweep`
 const SPAN = TAU * 0.18; // the sweep's wedge
 const RINGS = [700, 350, 150]; // radii, same as the CSS rings (1400 / 700 / 300 px across)
-const BLIPS = ['vantage', 'argus', 'trustvox', 'certs', 'thm', 'skills', 'exp', 'edu', 'off-duty'];
+const BLIPS = ['vantage', 'argus', 'trustvox', 'certs', 'thm', 'skills', 'exp', 'edu', 'off-duty', 'fortune'];
 const FRAME_MS = 1000 / 30;
 
 interface Blip {
@@ -34,12 +34,28 @@ export function initBackground(): void {
   if (!host || !canvas || !ctx) return;
   started = true;
 
-  const css = getComputedStyle(document.documentElement);
-  const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const BG = v('--bg', '#07080f');
-  const DOT = v('--dot', '#1a1e36');
-  const RING = v('--ring', '#141833');
-  const LABEL = '#2c3260';
+  // colours come from the tokens, re-read whenever the theme changes (Phase 7: light mode)
+  let BG = '#07080f';
+  let DOT = '#1a1e36';
+  let RING = '#141833';
+  let LABEL = '#2c3260';
+  let TICK = '#20264a';
+  let SWEEP = '122, 162, 255';
+  let BLIP = '139, 226, 139';
+  let BLIP_LABEL = '124, 128, 160';
+  const readColours = () => {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+    BG = v('--bg', BG);
+    DOT = v('--dot', DOT);
+    RING = v('--ring', RING);
+    LABEL = v('--radar-label', LABEL);
+    TICK = v('--radar-tick', TICK);
+    SWEEP = v('--radar-sweep', SWEEP);
+    BLIP = v('--radar-blip', BLIP);
+    BLIP_LABEL = v('--radar-label-rgb', BLIP_LABEL);
+  };
+  readColours();
 
   let reduced = false;
   let fine = false;
@@ -132,7 +148,7 @@ export function initBackground(): void {
           if (d < 130) b = Math.max(b, 0.7 * (1 - d / 130));
         }
         if (b > 0.02) {
-          ctx.fillStyle = `rgba(122, 162, 255, ${(0.1 + b * 0.55).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${SWEEP}, ${(0.1 + b * 0.55).toFixed(3)})`;
           ctx.fillRect(x - 1, y - 1, 2.4, 2.4);
         } else {
           ctx.fillStyle = DOT;
@@ -145,7 +161,7 @@ export function initBackground(): void {
     const n = 24;
     for (let i = 0; i < n; i++) {
       const a0 = angle - SPAN + (SPAN * i) / n;
-      ctx.fillStyle = `rgba(122, 162, 255, ${((0.15 * (i + 1)) / n).toFixed(4)})`;
+      ctx.fillStyle = `rgba(${SWEEP}, ${((0.15 * (i + 1)) / n).toFixed(4)})`;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, RINGS[0]!, a0, a0 + SPAN / n + 0.003);
@@ -164,7 +180,7 @@ export function initBackground(): void {
 
     // ticks + range labels on the middle ring
     const mid = RINGS[1]!;
-    ctx.strokeStyle = '#20264a';
+    ctx.strokeStyle = TICK;
     ctx.beginPath();
     for (let d = 0; d < 360; d += 5) {
       const a = (d * Math.PI) / 180;
@@ -196,19 +212,19 @@ export function initBackground(): void {
       const s = since(b.a);
       const br = reduced ? 0.6 : Math.max(0, 1 - s / (TAU * 0.8));
       if (br <= 0.01) continue;
-      ctx.fillStyle = `rgba(139, 226, 139, ${(br * 0.85).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${BLIP}, ${(br * 0.85).toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(x, y, 2.6, 0, TAU);
       ctx.fill();
       if (!reduced && s < 0.9) {
-        ctx.strokeStyle = `rgba(139, 226, 139, ${(0.5 * (1 - s / 0.9)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${BLIP}, ${(0.5 * (1 - s / 0.9)).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, 3 + s * 16, 0, TAU);
         ctx.stroke();
       }
       // labels only in the side margins, never behind the text column
       if (br > 0.25 && (x < colL - 70 || x > colR + 8)) {
-        ctx.fillStyle = `rgba(124, 128, 160, ${(br * 0.55).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${BLIP_LABEL}, ${(br * 0.55).toFixed(3)})`;
         ctx.fillText(b.name, x + 8, y);
       }
     }
@@ -244,6 +260,10 @@ export function initBackground(): void {
   addEventListener('resize', () => {
     size();
     if (reduced) draw();
+  });
+  document.addEventListener('aat:theme-applied', () => {
+    readColours();
+    draw();
   });
 
   if (reduced) return;

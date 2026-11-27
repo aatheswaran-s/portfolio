@@ -4,6 +4,7 @@ import { site, socials } from '../data/site';
 ---
 
 <footer id="contact" class="wrap site-footer">
+  <div class="box">
   <p class="label mono"><span class="sh-user">$</span> ./contact</p>
 
   <div class="contact">
@@ -46,6 +47,42 @@ import { site, socials } from '../data/site';
     </ul>
   </div>
 
+  <!-- Phase 7 (owner): feedback or an anonymous tip. Name and email optional. src/lib/message.ts + message.ts -->
+  <details class="note">
+    <summary class="mono">
+      <Icon name="lucide:message-square-plus" aria-hidden="true" />
+      leave a message
+      <span class="note-hint">feedback, a tip, anything. anonymous is fine.</span>
+    </summary>
+    <form class="note-form" action="/api/message" method="post" data-message-form novalidate>
+      <div class="note-row">
+        <label>
+          <span class="mono">name <em>(optional)</em></span>
+          <input name="name" type="text" maxlength="60" autocomplete="name" />
+        </label>
+        <label>
+          <span class="mono">email <em>(optional, if you want a reply)</em></span>
+          <input name="email" type="email" maxlength="120" autocomplete="email" />
+        </label>
+      </div>
+      <label>
+        <span class="mono">message</span>
+        <textarea name="message" rows="4" maxlength="1500" required></textarea>
+      </label>
+      <!-- honeypot for bots: hidden from people and screen readers -->
+      <label class="hp" aria-hidden="true">website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+      <div class="note-send">
+        <button type="submit" class="mono">
+          <Icon name="lucide:send" aria-hidden="true" />
+          send
+        </button>
+        <span class="note-status mono" data-message-status aria-live="polite"></span>
+      </div>
+      <p class="note-fine mono">leave name and email empty to stay anonymous. only what you type here is sent, and only when you press send.</p>
+    </form>
+  </details>
+  </div>
+
   <div class="bottom mono">
     <span>{site.signoff}</span>
     <a class="how" href="/how-did-i-know">how did i know?</a>
@@ -53,16 +90,181 @@ import { site, socials } from '../data/site';
   </div>
 </footer>
 
+<script>
+  import { initMessage } from './message';
+  initMessage();
+</script>
+
 <style>
   .site-footer {
-    margin-top: var(--s-9);
+    margin-top: var(--s-7);
     padding-bottom: var(--s-6);
   }
 
+  /* ---------- leave a message (Phase 7) ---------- */
+  .note {
+    margin-top: var(--s-5);
+    border-top: 1px dashed var(--line);
+    padding-top: var(--s-4);
+  }
+
+  .note summary {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    font-size: var(--fs-small);
+    color: var(--path-hover);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .note summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .note summary [data-icon] {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .note summary:hover [data-icon],
+  .note[open] summary [data-icon] {
+    transform: rotate(-10deg) scale(1.1);
+  }
+
+  .note summary:focus-visible {
+    outline: 2px solid var(--path);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .note-hint {
+    color: var(--muted);
+    font-size: var(--fs-meta);
+  }
+
+  .note-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    max-width: 720px;
+    margin-top: var(--s-4);
+  }
+
+  .note-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--s-3);
+  }
+
+  .note-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .note-form label > span {
+    font-size: var(--fs-meta);
+    color: var(--text-2);
+  }
+
+  .note-form em {
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  .note-form :is(input, textarea) {
+    width: 100%;
+    padding: 9px 12px;
+    font: var(--fs-small) / 1.5 var(--font-mono);
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+
+  .note-form :is(input, textarea):focus {
+    outline: none;
+    border-color: var(--path);
+  }
+
+  .note-form .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .note-send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .note-send button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 16px;
+    font-size: var(--fs-small);
+    color: var(--path-hover);
+    background: none;
+    border: 1px solid var(--path);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .note-send button:hover:not(:disabled) {
+    background: var(--hover-fill);
+  }
+
+  .note-send button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .note-send [data-icon] {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.25s var(--ease);
+  }
+
+  .note-send button:hover [data-icon] {
+    transform: translate(2px, -2px);
+  }
+
+  .note-status {
+    font-size: var(--fs-meta);
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .note-status[data-kind='ok'] {
+    color: var(--prompt);
+  }
+
+  .note-status[data-kind='err'] {
+    color: var(--string);
+  }
+
+  .note-fine {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
   .label {
+    padding-top: var(--s-5);
     font-size: var(--fs-small);
     color: var(--muted);
-    margin-bottom: var(--s-4);
+    margin-bottom: var(--s-2);
   }
 
   .contact {
@@ -71,8 +273,7 @@ import { site, socials } from '../data/site';
     align-items: center;
     justify-content: space-between;
     gap: var(--s-5);
-    padding-block: var(--s-6);
-    border-block: 1px solid var(--line);
+    padding-block: var(--s-5) 0;
   }
 
   .mailbox {

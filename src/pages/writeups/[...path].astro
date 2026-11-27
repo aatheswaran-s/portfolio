@@ -1,4 +1,5 @@
 ---
+import BackLink from '../../components/BackLink.astro';
 /*
  * /writeups (list) and /writeups/<id> (post), brief §8. While writeups are off (src/lib/writeups.ts),
  * getStaticPaths returns nothing, so neither route exists in the build or the sitemap.
@@ -31,7 +32,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
   entry && Content ? (
     <Base title={`${entry.data.title} — writeup by ${site.name}`} description={entry.data.summary} type="article">
       <article class="page">
-        <a class="back mono" href="/writeups">cd ..</a>
+        <BackLink href="/writeups" cmd="cd .." hint="back to writeups" />
         <p class="meta mono">
           <time datetime={entry.data.date.toISOString()}>{fmt(entry.data.date)}</time>
           {entry.data.tags.length > 0 && ` · ${entry.data.tags.join(' · ')}`}
@@ -46,7 +47,7 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
   ) : (
     <Base title={`Writeups — ${site.name}`} description={`Labs, CTFs and detection notes by ${site.name}.`}>
       <article class="page">
-        <a class="back mono" href="/">cd ~</a>
+        <BackLink href="/" cmd="cd ~" hint="back home" />
         <h1>Writeups</h1>
         <ol class="list" role="list">
           {posts.map(({ id, data }) => (
@@ -76,10 +77,6 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
     padding-block: var(--s-7) var(--s-6);
   }
 
-  .back {
-    font-size: var(--fs-small);
-    color: var(--path);
-  }
 
   .meta,
   time {

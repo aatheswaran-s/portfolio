@@ -60,10 +60,27 @@ export function initSkills(): void {
     hot!.setAttribute('cx', blip.getAttribute('cx') ?? '-50');
     hot!.setAttribute('cy', blip.getAttribute('cy') ?? '-50');
     hot!.setAttribute('class', `hot on d-${active}`);
-    const chip = root!.querySelector(`.chip[data-skill="${id}"]`);
-    const group = chip?.closest('.group')?.querySelector('h4')?.textContent ?? '';
-    cap!.textContent = `${chip?.textContent?.trim() ?? ''}${group ? ` · ${group.toLowerCase()}` : ''}`;
+    const chip = root!.querySelector<HTMLElement>(`.chip[data-skill="${id}"]`);
+    // Phase 7: the caption explains it (`Nmap · network scanner…`), with or without Vesper
+    cap!.textContent = `${chip?.dataset.name ?? ''}${chip?.dataset.what ? ` · ${chip.dataset.what}` : ''}`;
   }
+
+  // Held hover (~700ms) on a chip or its blip: Vesper explains it, if he's out lurking (director.ts decides)
+  let holdTimer = 0;
+  let holding: string | null = null;
+  const hold = (id: string | null, el: Element | null) => {
+    if (id === holding) return;
+    holding = id;
+    clearTimeout(holdTimer);
+    if (!id || !el) return;
+    holdTimer = window.setTimeout(() => {
+      const chip = root!.querySelector<HTMLElement>(`.chip[data-skill="${id}"]`);
+      if (!chip?.dataset.what || holding !== id) return;
+      document.dispatchEvent(
+        new CustomEvent('vesper:explain', { detail: { id, name: chip.dataset.name ?? '', what: chip.dataset.what, el } }),
+      );
+    }, 700);
+  };
 
   tabs.hidden = false;
   select(active);
@@ -95,6 +112,10 @@ export function initSkills(): void {
   root.addEventListener('pointerover', (e) => {
     const el = (e.target as Element).closest<HTMLElement | SVGElement>('[data-skill]');
     highlight(el?.dataset.skill ?? null);
+    hold(el?.dataset.skill ?? null, el);
   });
-  root.addEventListener('pointerleave', () => highlight(null));
+  root.addEventListener('pointerleave', () => {
+    highlight(null);
+    hold(null, null);
+  });
 }

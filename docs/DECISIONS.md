@@ -3,7 +3,7 @@
 Everything agreed after the original brief ([portfolio-build-prompt.md](../portfolio-build-prompt.md)).
 Where this file and the brief disagree, **this file wins**. Each phase chat should read this first.
 
-Last updated: 2026-11-27 (Phase 5 part 1: SEO, CSP + headers, writeups held back, see §14).
+Last updated: 2026-11-27 (Phase 7: light mode, spot the phish, boxed sections, did you know, see §16).
 
 ---
 
@@ -413,3 +413,85 @@ Agreed 2026-11-27 in a planning chat. The owner approved a live demo: https://cl
   | Off-duty | `sleepy` |
 
 - `reading` exists for writeups, but has no trigger while writeups are off.
+
+---
+
+## 16. Phase 7: light mode, spot the phish, boxed sections, Vesper upgrades, did you know
+
+Agreed 2026-11-27 ([PHASE-7.md](PHASE-7.md)), built on `phase-7`. **Where §16 disagrees with §3, §9 or §12–15, §16 wins.**
+
+### Light mode
+- Dark is the default for everyone. The sun/moon switch (Lucide `sun` / `moon`) sits in the header, and in the phone menu as "light mode"; it shows only when no intro is pending or playing. The intro is always dark: "replay intro" in light mode goes dark for the intro and back after (`holdDark` in `src/lib/theme.ts`).
+- State: `<html data-theme="light">`, remembered in localStorage `aat_theme`. Light tokens in `tokens.css` under `:root[data-theme='light']`, every text colour checked at ≥ 4.5:1 on every light surface. Formerly hard-coded colours (header glass, tomb, radar canvas, sweep, blips, calendar, declassify bar, grain) are tokens now; the canvas re-reads them on `aat:theme-applied`.
+- Ice-white cloud becomes a slate blue on light (`#2f6787`). Pale brand logos (luminance > 0.3: JavaScript, React, Linux, the light GCP blues, Supabase, Tailwind) get a CSS darkening filter on light only (`logoPale` in `brands.ts`).
+- **The no-flash head script moved to `Base.astro`** (every page, one hash): it applies the stored theme before paint everywhere; the intro check runs only on the homepage (`<html data-home>`). Recruiter view is now also applied before paint on every page. New hash in vercel.json; `tests/csp.test.ts` reads Base.astro.
+- **Vesper hides from the light:** switching to light, his eyes flash, he raises an arm across his face (new `shield` pose) saying "too bright. going under.", flies home, ducks, and a stone lid slides shut over the tomb. While light is on he never comes out (lurking, guiding and the ghost switch are off; the ghost says why). The chat still works: "too bright out there. i'll answer from in here. ask away."
+- **Back to dark:** the lid shifts a few pixels, his red eyes look left and right in the crack, the lid slides off, he rises halfway (`peek`, scanning), stands up and says "…is it safe?", then carries on lurking if he has lurk time left.
+- **Crack peeks (open question, built ON, owner to confirm):** in light mode the lid lifts a crack every 25–50s and his eyes look out for ~2s. One switch: `CRACK_PEEKS` in `director.ts`.
+- Reduced motion: he simply vanishes or appears; no crack peeks.
+
+### Intro: "spot the phish" replaces the reflex test
+- The programme reads `1. your machine · 2. how you behaved · + a bonus, if you dare`; acts are `act 1/2`, `act 2/2`, then `bonus · spot the phish`. Vesper: "wanna see if you've got a brain?" with `try me (y)` / `skip. show me his work. (n)`.
+- Three login links as plain buttons (full URL as the text, keys 1/2/3), exactly one fake, drawn from a pool (`src/lib/phish.ts`: 12 real sign-in URLs, 16 fakes over three tricks: lookalike letters, the real name as a subdomain, wrong ending). The last round's fake id is kept in localStorage `aat_phish` so a returning visitor gets another. 20s without an answer: "too slow. in real life, that's fine. slow is safe."
+- After the pick: a line (respect or roast), then why it's fake. Dossier: `Phish test  spotted it / took the bait / no answer`. Nothing is sent.
+- **Typing speed dropped** from the name (owner: the "so what" line): no seconds, no wpm, no speed roasts. Paste / autofill / backspaces / stare stay.
+- `/how-did-i-know`: "Reflexes" replaced by "Phish test"; the "kept in your browser" list now names the theme and the last phish.
+
+### Page
+- **Off-duty:** football `Defender · #4`, `big CR7 fan. siuuu.`; cricket "divisions cricket" (site.ts + Vesper's line). New Vesper line (owner to approve): "a cr7 fan. he does the siuuu after every closed ticket."
+- **Boxed sections:** every homepage section except the hero (and the recruiter brief, which has its own panel) sits in a translucent box: `--box` tint, `--box-line` hairline, 16px radius, the `$ command` inside, 48px between boxes (smaller on phones). The footer's contact block too. No backdrop blur, no shadows. Homepage only (`html[data-home]`).
+- **Entrances:** trigger once an item is past the bottom quarter of the screen (`rootMargin 0 0 -25% 0`, ~15% visible), 1.4× slower (base fade 1s, every `entrances.css` timing ×1.4), stagger 110ms up to 6 items; at the bottom of the page anything left reveals. Small hover replays: the verify tick pops, the experience dot pings, the radar's lock brackets twitch, education rows nudge.
+- **Back buttons** (`BackLink.astro`): a pill with Lucide `arrow-left`, the command and a muted hint (`cd ~ back home`, `cd .. back to case files`, `ls case-files see his work`). Still a plain `<a>`. On `/how-did-i-know`, case pages, writeups and the 404.
+
+### Vesper
+- **Skill explanations:** every skill has a `what` line (74, `WHAT` in `src/data/skills.ts`, owner to approve). The radar caption shows `Name · what` on hover, with or without Vesper; screen readers get it inside the chip. While he lurks, a ~700ms hover makes him fly over and say it, once per skill per visit, skipped if the cursor moved on.
+- **Scythe pointing:** new `reap` pose: the scythe swings round the grip to aim its staff at the target (`--reap`, clamped 24°–150° so the blade never crosses his face, mirrored in the right margin). Used for dramatic faces (angry, sus, mischief, vigilant) and about one in three other pointing lines.
+- **Did you know:** new section `$ fortune --cyber` after off-duty: one fact at a time with year and a source link, "another one" (shuffled, incidents first, no repeats until it wraps). 24 facts in `src/lib/vesper/facts.ts` (owner to approve). After the "read everything" moment he says a fact every 20–30s until he leaves, never one already shown this visit (sessionStorage `aat_facts`, ids only). No 2025–2026 events yet: they need checking against current sources first. Header About group, Ctrl+K `fortune --cyber`, and a radar blip cover it.
+
+### Fixed on the way
+- Hovering a skill chip made it invisible: the radar ring's scoped `.hot { opacity: 0 }` also matched `.chip.hot` (Phase 6 bug). Now `circle.hot`.
+
+### Round 2 (owner, same day, after seeing Phase 7)
+- **Out of the photo:** on the homepage, once the hero's photo has faded in (~1.5s), Vesper climbs out of it (the frame flashes blue, he rises and grows out of it) and flies off to lurk. Off-screen photo, other pages, reduced motion: the old slide-in.
+- **Betrayal:** someone who played the intro to the end (localStorage `aat_played`, set only then) and later turns recruiter view on gets "wait. you played my whole game… and now you're a recruiter?" then "betrayal. this isn't fair. i'm going to my tomb." and he goes home. Once per visit. Everyone else still gets "oh. a recruiter. i'll behave."
+- **Tomb:** `R.I.P`, a short rule, then `vesper` under it.
+- **Labelled switches:** the ghost reads `lurk: on/off`, the briefcase `recruiter: on/off` (1240px and wider). Narrower: icon only, with the same words as a tip on hover/focus. The phone menu has `vesper lurking: on/off` next to `recruiter view: on/off`.
+- **Laptop on continue:** after the live terminal's `continue` (the full intro only; the recruiter lane is unchanged) he sets the lantern down, tucks the scythe under his arm, pulls a laptop out of a puff, types, a progress bar fills and ticks: "hmm. lemme give you access." → "done. you're in. don't touch anything."
+- **Props pose rule** (`laptop`, `read` in `Keeper.astro`): the lantern is lowered to the ground beside him (eased, ~0.9s, then it stays there glowing), the scythe goes under his right arm, both forearms come forward, and the prop appears in a puff.
+- **Newspaper (news mode):** headlines from BleepingComputer, The Hacker News, The Record, Krebs on Security and Ars Technica, **fetched at build time** into the site's own `/news.json` (`src/lib/news.ts`, `src/pages/news.json.ts`). Visitors never contact a news site (CSP stays `connect-src 'self'`, no third party sees them). Up to 8 headlines, fresh (72h) first, round-robin by source; titles cleaned and shown with textContent; links https only. A feed that fails is skipped; no feeds = "the paper didn't come today."
+  - In the tomb: a `today's news` chip (or ask "news"): he reads the top 3 with the newspaper out, each with a `source, today ↗` link. Ctrl+K: `cat /var/news`.
+  - While lurking: once per visit, after 45s, "extra, extra." and the top headline.
+  - Daily: `.github/workflows/daily-news.yml` calls a Vercel Deploy Hook at 06:00 IST (needs the `VERCEL_DEPLOY_HOOK` secret after deploy; does nothing until then).
+
+### Round 3 (owner: "do the C part": newer facts, hover explanations, phone models)
+- **Phone model (Android only), built** (`src/lib/probes/phone.ts`, the brief's `getprop ro.product.model`; replaces the deferred note in §13). Chromium on Android reports the model via `getHighEntropyValues(['model'])`. Shown only for a Samsung code in a fixed table (S10 → S25, Note10/20, Z Fold2–6, Z Flip3–6, A52–A55; the region letters are ignored), or a plain name the phone reports itself (Pixel, OnePlus, Nothing Phone, Redmi, POCO, Xiaomi, moto, realme). Unknown codes are skipped. Intro act 1: `Device:` in the neofetch block, `Phone  Galaxy S23 Ultra (SM-S918B)` in the dossier. Lines: 4+ years old "a {phone}. still rocking it? respect." · Ultra / Fold / Pro XL "that phone costs more than my funeral. and i had a nice one." · otherwise "your browser told me that. it tells every site." `/how-did-i-know` has a Phone row.
+- **iPhone model: not possible.** Safari never reports which iPhone it is; only screen size hints, and several models share each size, so it would be a guess (golden rule). iPhones get no model line.
+- **More facts:** 6 from 2025, checked against current sources (FBI IC3, AWS's post-event summary, The Register, The Hacker News, Wikipedia, Microsoft): Bybit ($1.5B, FBI → North Korea), the npm chalk/debug phishing compromise, the CVE program's funding scare, the Jaguar Land Rover shutdown, the AWS us-east-1 DynamoDB DNS outage, Windows 10 end of support. 30 facts now. **2026 left out on purpose:** the reporting found was inconsistent (single sources, claimed breaches, conflicting figures).
+- **Hover explanations for certifications + TryHackMe badges** (`src/data/explain.ts`, owner approves): every Credly credential and every featured badge has a line; markup opts in with `data-explain`. Same rules as the skills: held hover ~700ms while he lurks, once per item per visit, skipped if the cursor moved on.
+
+
+### Round 4 (owner, while testing)
+- **TryHackMe calendar** stretches to the card's full width (53/54 week columns, square cells), with the month labels on the same columns, so it lines up with the stats row. Phones scroll it sideways inside its own box.
+- **Out of the photo, behind it:** Vesper rises from *behind* the photo card (under the content layer) and peeks over its top edge before flying off, so the photo is never covered.
+
+### Round 5 (owner, while testing)
+- **Hero:** `$ whoami` above the name; the photo card sits beside the name block, vertically centred (one ID block). The name shrinks with its column to stay on one line (container query). The visitor greeting (`$ echo "hi, <visitor>"` + replay intro) moved to the bottom of the hero as a session line under a dashed rule, so it never reads as part of his name. Phones: photo, name, session, stacked.
+- **No floating fingers:** the gripping fingers only show where there's an edge to grip (the tomb, the phone corner), never in a margin. "still scrolling?" uses `lean` instead of `peek`.
+- **Bubble stays on screen:** long lines (facts) used to grow up under the header; the bubble now slides back into view whenever it grows.
+- **Chat less static:** small talk answers (where are you / why hide / what are you doing / how are you / how old / i love you / lol / bye), aware of light mode; the "i'm dead, not psychic" fallback rotates through 4 lines; greetings and thanks (Phase 4's approved lines, unchanged) moved below the topics so "hi, show me projects" goes to the projects.
+- **Light mode tomb, no lid** (owner: the floating slab looked silly): a dark slit opens in the stone's face while he hides; on a peek his red eyes appear in it and look left and right. Back to dark: eyes in the slit, it closes, he rises from behind the stone, "…is it safe?".
+
+### Round 6 (owner: "don't want facts said randomly")
+- **Fun facts only at the bottom:** Vesper never volunteers a fact while people are reading. Only once the visitor has scrolled to the very end (contact) and sits there without input for 5s does he say "fun fact: …", then another every 14–20s while they stay. Scrolling back up stops him mid-sentence. He does it while lurking or from his tomb after his lurk time is over (most people reach the bottom after 2.5 minutes), but never in light mode, recruiter view, or if he was switched off. No repeats in a visit; facts already shown in the `fortune --cyber` box are skipped.
+- **No pointing at the contact section** any more (its pool is empty); the contact line survives only as the chat's "contact" answer (`CONTACT_GUIDE`).
+
+### Round 7 (owner: badges, certificates, a message box)
+- TryHackMe: the featured badges heading is just "featured badges" (no "hardest first").
+- **Advent of Cyber 3×** card in the TryHackMe section (`adventOfCyber` in `tryhackme.ts`): the three certificates (2023, 2024, 2025; all 24 challenges each, 72 in total) fanned as a collage; hover or tab onto one and it lifts, with year · 24/24 · date · certificate ID. Images self-hosted in `src/assets/certs/` (all three; a missing image would fall back to a text card).
+- Achievements: ShellSmash CTF reads "7th place finish"; Vesper's line is respect now ("7th place at shellsmash ctf. out of a whole room of hackers. respect."), not "still tried".
+- **Google Cloud Cybersecurity Certificate and Google Cybersecurity Professional Certificate are programs** (kind `program`), shown as full rows under "professional certificate programs", not in the small badge strip.
+- **Courses** row (credentials.ts `courses`, with certificate thumbnails and the issuer's verify link): Stanford Online · Coursera "Cryptography I" (Dan Boneh, 5 Mar 2025), Udemy "Learn Ethical Hacking From Scratch 2024" (Zaid Sabih, 15.5 hours, 28 Jun 2024). Vesper explains each on a held hover.
+- **Leave a message** in the footer's contact box (a `<details>`, works without JS): name optional, email optional (only if they want a reply), message required; honeypot; lengths capped; validation in `src/lib/message.ts`. Posts to the site's own `/api/message`. **The endpoint comes with the deploy** (Phase 5 part 2); until then the form says it goes live at launch and shows the email. `/how-did-i-know` says this is the one thing that can leave the page, only on send.
+- Not added, on purpose (owner): the second Udemy course, DBMS, Intro to Machine Learning, HP Intro to AI; the "Cybersecurity Specialization" is the Google Cybersecurity Professional Certificate V2 already shown; Cyberthon'25 / Hackverse'25 CTFs (no placing).
+- Certifications headings (owner): Security+ and ACE sit under **industry certifications · proctored exams** (not "license": a license is a legal permit to practise), matching **professional certificate programs** below.
+- **Bug fixed (from Phase 6):** case-page titles stayed scrambled ("+/[<-0/") because `decodeAll` used `forEach(decode)`, which passed the index (0) as the speed, so the decode never advanced. Now each title scrambles for a moment and settles on the real text; a zero/junk speed falls back to 1, and a timeout plus `pagehide` guarantee the real title shows. Recruiter view: no decode at all, names plain. Regression test added.

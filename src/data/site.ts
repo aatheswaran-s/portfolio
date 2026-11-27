@@ -125,8 +125,8 @@ export const education = [
 
 /** Off the clock. Shown near the bottom of the homepage, after education. */
 export const hobbies = [
-  { figure: 'Cricket', label: 'Fast bowler', detail: 'division cricket' },
-  { figure: 'Football', label: 'Defender', detail: '' },
+  { figure: 'Cricket', label: 'Fast bowler', detail: 'divisions cricket' },
+  { figure: 'Football', label: 'Defender · #4', detail: 'big CR7 fan. siuuu.' },
   { figure: 'Guitar', label: 'Plays for fun', detail: '' },
 ];
 
@@ -135,6 +135,6 @@ export const achievements = [
   { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '295-day best streak' },
   { figure: 'IEEE', label: 'Paper accepted at ICRETM', detail: 'Published Feb 2027' },
   { figure: '9.32', label: 'CGPA', detail: 'B.Tech CSE, SRMIST' },
-  { figure: '7th', label: 'ShellSmash CTF', detail: '' },
+  { figure: '7th', label: 'ShellSmash CTF', detail: '7th place finish' },
   { figure: 'Most liked', label: 'Defy 2025 hackathon', detail: 'Devfolio community vote' },
 ];

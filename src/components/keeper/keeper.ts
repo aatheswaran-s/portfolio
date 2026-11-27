@@ -12,7 +12,10 @@ export type EyeState = 'normal' | 'dark' | 'flash';
  * peek: head + fingers over the panel edge · duck: gone behind the edge (fingers stay) ·
  * lean: leaning in to read · hide: nervous, crouched behind the edge
  */
-export type Pose = 'away' | 'idle' | 'block' | 'point' | 'peek' | 'duck' | 'lean' | 'hide';
+export type Pose = 'away' | 'idle' | 'block' | 'point' | 'peek' | 'duck' | 'lean' | 'hide' | 'reap' | 'shield' | 'laptop' | 'read';
+
+/** Poses that aim at a target (`pointAt`): the bony finger, or the scythe (Phase 7). */
+export const isAiming = (p: string | null | undefined): boolean => p === 'point' || p === 'reap';
 
 export type Mood = 'calm' | 'menacing' | 'funny' | 'nervous';
 
@@ -56,6 +59,15 @@ export function armAngle(dx: number, dy: number): number {
   return Math.round(Math.min(80, Math.max(-70, deg)));
 }
 
+/**
+ * Scythe rotation for `reap` (Phase 7). At rest the staff points straight up from the grip (about -94°);
+ * rotating clockwise swings the blade away from his face, so the angle is clamped to 24°–150°: up-right to
+ * down-right. A target behind him gets the furthest reach, like `armAngle`.
+ */
+export function reapAngle(dx: number, dy: number): number {
+  return Math.min(150, Math.max(24, armAngle(dx, dy) + 94));
+}
+
 export interface KeeperCtl {
   el: HTMLElement;
   setExpr(e: Expr): void;
@@ -82,6 +94,7 @@ const reduced = () => {
 // Where the eyes and the scythe grip sit in the SVG (fractions of the viewBox 0 -12 220 284).
 const EYES = { x: 110 / 220, y: (70 + 12) / 284 };
 const SHOULDER = { x: 150 / 220, y: (122 + 12) / 284 };
+const GRIP = { x: 179.6 / 220, y: (152 + 12) / 284 };
 
 let mounts = 0;
 
@@ -138,7 +151,7 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
   let frame = 0;
 
   const target = (): { x: number; y: number } | null => {
-    if (pose === 'point') {
+    if (isAiming(pose)) {
       const row = pointed();
       if (row) {
         const r = row.getBoundingClientRect();
@@ -220,11 +233,17 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
 
   /* ---------- the bony finger aims at whatever he's pointing at ---------- */
   const aim = () => {
-    if (pose !== 'point' || !el.isConnected) return;
+    if (!isAiming(pose) || !el.isConnected) return;
     try {
       const row = pointed();
       if (!row) return;
       const r = row.getBoundingClientRect();
+      if (pose === 'reap') {
+        const g = at(GRIP);
+        const gx = (r.left + r.width / 3 - g.x) * (flipped() ? -1 : 1);
+        el.style.setProperty('--reap', `${reapAngle(gx, r.top + r.height / 2 - g.y)}deg`);
+        return;
+      }
       const s = at(SHOULDER);
       const dx = (r.left + r.width / 3 - s.x) * (flipped() ? -1 : 1);
       // minus the 3° the whole body leans while pointing
@@ -295,12 +314,12 @@ export function mountKeeper(host: HTMLElement): KeeperCtl | null {
       pose = p;
       el.setAttribute('data-pose', p);
       setMood();
-      if (p === 'point') requestAnimationFrame(() => (aim(), schedule()));
+      if (isAiming(p)) requestAnimationFrame(() => (aim(), schedule()));
       else schedule();
     },
     pointAt: (t) => {
       pointEl = t;
-      if (pose === 'point') requestAnimationFrame(() => (aim(), schedule()));
+      if (isAiming(pose)) requestAnimationFrame(() => (aim(), schedule()));
     },
   };
   return ctl;
