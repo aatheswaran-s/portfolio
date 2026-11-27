@@ -58,7 +58,7 @@ Both run on Vercel next to an otherwise static site, via `@astrojs/vercel`. Ever
 - [x] **Live headers:** securityheaders.com (target A+), `curl -I https://<domain>/`, DevTools console clean. HSTS `preload` only once the domain is final.
 - [ ] Security pass again on the live URL (headers on every route incl. `/news.json` and `/api/message`, payload round, traversal).
 - [ ] **Google Search Console:** property → HTML tag → `seo.googleSiteVerification` (`src/data/site.ts`) → redeploy → verify → submit `sitemap-index.xml` → request indexing.
-- [ ] **Share preview:** LinkedIn Post Inspector on the live URL.
+- [x] **Share preview:** LinkedIn Post Inspector on the live URL.
 - [ ] **Lighthouse** on the live URL.
 - [ ] **Backlinks (owner):** site URL on LinkedIn (Contact info + Featured), GitHub (profile website + README), TryHackMe, Credly.
 - [ ] Brief §14 acceptance checklist, last pass.
