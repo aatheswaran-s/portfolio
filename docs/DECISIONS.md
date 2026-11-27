@@ -3,7 +3,7 @@
 Everything agreed after the original brief ([portfolio-build-prompt.md](../portfolio-build-prompt.md)).
 Where this file and the brief disagree, **this file wins**. Each phase chat should read this first.
 
-Last updated: 2026-11-27 (Phase 7: light mode, spot the phish, boxed sections, did you know, see §16).
+Last updated: 2026-11-27 (Phase 8: case pages, photo, server functions, see §17).
 
 ---
 
@@ -501,3 +501,35 @@ Agreed 2026-11-27 ([PHASE-7.md](PHASE-7.md)), built on `phase-7`. **Where §16 d
 - The light-mode eye peeks in the tomb stay on; the 45s lurking headline stays as built.
 - **Phase 8 order:** case studies → server setup built and tested locally → domain + pre-launch tests → photo → go live. No GitHub push or deploy until the photo is in, so the first public version has it. Plan: [PHASE-8.md](PHASE-8.md).
 
+---
+
+## 17. Phase 8: case pages, photo, server functions
+
+Agreed 2026-11-27 ([PHASE-8.md](PHASE-8.md)), built on `phase-8`. **Where §17 disagrees with earlier sections, §17 wins.**
+
+### Case pages (part 1)
+- Written from the owner's notes, nothing invented. No demo video anywhere (owner): `demo` removed from the cases schema. No screenshots, images or video on the case pages for now (owner).
+- Each case page ends with a "view the code on GitHub" link. Repos live under `github.com/aatheswaran-s` (the GitHub account was renamed from FANATICAL-SCOUT; `aatheswaran-s` is right).
+- No raw Wazuh/Suricata log on the Vantage page (owner: the alerts live in Wazuh); the list of rule IDs that fired is the evidence.
+- Sysmon, VirusTotal (Vantage) and the Grok API (TrustVox) stay (owner).
+
+### Intro pace
+- Vesper's intro lines stay up long enough to read (owner: "too fast"): each line holds for its read time (700ms + 40ms a character, max 3.5s) before the next one replaces it; bubble typing 18–30ms a character. Answering or typing ends the hold at once, so replies are never delayed; clicking to fast-forward still works.
+
+### Photo (part 4, done early)
+- Main portrait: the formal, arms-crossed studio photo. **Light mode = the sunglasses photo** (owner), except in recruiter view, which always shows the formal one. Both are 4:5 crops matched by eye line and head size. The card stays black and white with colour on hover (owner kept it).
+- The formal portrait is the JSON-LD `Person.image`; the OG share card is unchanged.
+- Crop shows the crossed arms, hands and cuffs (owner, to judge in the browser).
+
+### Header and contact (owner)
+- Once scrolled, the header bar is near-opaque and a band fades the page out above it, so headlines never read through or show above the bar.
+- "let's talk" and "leave a message" are bordered buttons, like "another one".
+
+### Server functions (part 2)
+- `@astrojs/vercel` adapter. **Every page is still prerendered;** only `/news.json` and `/api/message` run as one Vercel function (Node 24, `maxDuration` 10s). `check-dist` fails the build if anything else becomes on-demand or a page stops being a static file.
+- **Security headers are copied into `.vercel/output/config.json`** as its first routes by a small integration (`vercelSecurityHeaders()` in `astro.config.mjs`, `src/lib/vercelHeaders.ts`), because whether Vercel applies `vercel.json` headers on top of a Build Output isn't clearly documented. `vercel.json` stays the one place the headers are written; `check-dist` verifies the copy. They apply to every response, functions and the 404 included.
+- **News:** fetched by the function per request (5s per feed, all in parallel), CDN-cached `s-maxage=3600, stale-while-revalidate=86400`; an empty paper only 5 minutes, so a bad moment retries soon. Off-site links are still dropped. The daily-rebuild workflow is deleted (a rebuild no longer refreshes anything).
+- **Message box:** `POST /api/message` → Resend's email API (key in `RESEND_API_KEY`, never in the repo; `MESSAGE_TO` defaults to the site email, `MESSAGE_FROM` to Resend's test sender until a domain is verified). Only what the visitor typed is sent; message bodies are never logged. Same-origin only (Origin / Sec-Fetch-Site), JSON only, 8 KB max. Honeypot → pretend success. One message a minute per IP: the IP is hashed with a random per-instance salt, kept in memory for the minute, never stored, logged or sent; plus 20 messages per 10 minutes per instance overall. Answers 200 / 400 / 403 / 413 / 415 / 429 / 502 / 503; the form shows "the message box is resting right now. email me instead" for 404/405/503.
+- `/how-did-i-know` says so: the message line now adds "To stop spam, the server keeps a scrambled form of your IP address in memory for one minute. It's never saved, logged or sent with the message." (**copy for the owner to approve**)
+- `npm run preview:headers` now serves the real Vercel output: it follows `config.json` route by route and runs the built function, so pages, headers and both functions can be tested together locally.
+- `path-to-regexp` (build-time dependency of the adapter) pinned to the patched 6.3.0 via `overrides`; `npm audit` is clean.

@@ -13,7 +13,6 @@ const cases = defineCollection({
     summary: z.string(),
     stack: z.array(z.string()).default([]),
     github: z.url().optional(),
-    demo: z.url().optional(),
     /** <title> for the case page (≈60 chars). Falls back to "<title> case study — <name>". */
     metaTitle: z.string().max(70).optional(),
     /** Meta description (≈155 chars). Falls back to the summary. */

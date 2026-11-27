@@ -8,6 +8,10 @@ import { site } from '../data/site';
 // Until then the card shows the monogram, so the layout never has a hole.
 const found = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', { eager: true });
 const portrait = Object.values(found)[0]?.default;
+// Phase 8 (owner): in light mode he puts his sunglasses on (it's bright). Dark mode and recruiter view keep the
+// formal one. Lazy + display:none, so the sunglasses photo only downloads when it's shown.
+const foundLight = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait-light.{jpg,jpeg,png,webp}', { eager: true });
+const portraitLight = portrait ? Object.values(foundLight)[0]?.default : undefined;
 ---
 
 <!--
@@ -29,10 +33,15 @@ const portrait = Object.values(found)[0]?.default;
   </div>
 
   <figure class="idcard">
-    <div class="photo">
+    <div class:list={['photo', { 'has-shades': portraitLight }]}>
       {
         portrait ? (
-          <Image src={portrait} alt={`Portrait of ${site.name}`} widths={[220, 440]} sizes="220px" loading="eager" />
+          <>
+            <Image class="formal" src={portrait} alt={`Portrait of ${site.name}`} widths={[220, 440]} sizes="220px" loading="eager" />
+            {portraitLight && (
+              <Image class="shades" src={portraitLight} alt={`Portrait of ${site.name} in sunglasses`} widths={[220, 440]} sizes="220px" loading="lazy" />
+            )}
+          </>
         ) : (
           <span class="monogram" aria-hidden="true">{site.monogram}</span>
         )
@@ -227,6 +236,19 @@ const portrait = Object.values(found)[0]?.default;
 
   .idcard:hover .photo img {
     filter: none;
+  }
+
+  /* light mode: sunglasses on. Recruiter view always gets the formal photo. */
+  .photo .shades {
+    display: none;
+  }
+
+  :global(html[data-theme='light']:not([data-mode='recruiter'])) .has-shades .formal {
+    display: none;
+  }
+
+  :global(html[data-theme='light']:not([data-mode='recruiter'])) .has-shades .shades {
+    display: block;
   }
 
   .monogram {

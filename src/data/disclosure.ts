@@ -139,7 +139,7 @@ export const never: string[] = [
   'No IP address lookups, no geolocation. "Where" is only your own time zone.',
   'No fingerprint is built, stored or sent. Every line is computed in your browser and dies with the page.',
   'No analytics, no third-party scripts, no cookies.',
-  'The one thing that can leave this page: a message you write in the footer’s "leave a message" box, and only when you press send. Just what you typed; name and email are optional.',
+  'The one thing that can leave this page: a message you write in the footer’s "leave a message" box, and only when you press send. Just what you typed; name and email are optional. To stop spam, the server keeps a scrambled form of your IP address in memory for one minute. It’s never saved, logged or sent with the message.',
   'The only things kept (in your own browser): whether you saw the intro, your first name, visit count and last-visit time, the secrets you’ve found, light or dark mode, which fake link the phish dare last showed you, and whether you played the intro to the end. Clear site data and they’re gone.',
   'Ask Vesper and the terminal are scripted: nothing you type leaves the page.',
 ];

@@ -1,7 +1,7 @@
 /**
  * The footer's "leave a message" form (Phase 7). Validates with src/lib/message.ts, posts JSON to the site's own
- * /api/message (connect-src 'self'), and reports back with textContent. Until the endpoint exists (it comes
- * with the deploy) a 404/405 tells the visitor the box isn't live yet and points to the email.
+ * /api/message (connect-src 'self', Phase 8: src/lib/server/message.ts), and reports back with textContent.
+ * If the endpoint is missing or down, the visitor is pointed to the email instead.
  */
 import { checkMessage } from '../lib/message';
 import { site } from '../data/site';
@@ -46,8 +46,8 @@ export function initMessage(): void {
       if (res.ok) {
         form.reset();
         say(check.data.name || check.data.email ? 'sent. thank you, he reads every one.' : 'sent, anonymously. thank you.', 'ok');
-      } else if (res.status === 404 || res.status === 405) {
-        say(`the message box goes live when the site launches. until then: ${site.email}`, 'err');
+      } else if (res.status === 404 || res.status === 405 || res.status === 503) {
+        say(`the message box is resting right now. email me instead: ${site.email}`, 'err');
       } else if (res.status === 429) {
         say('easy. one message a minute.', 'err');
       } else {

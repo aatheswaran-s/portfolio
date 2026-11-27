@@ -1,5 +1,5 @@
 /**
- * Today's paper for Vesper: the site's own /news.json (built from RSS feeds at build time, src/lib/news.ts).
+ * Today's paper for Vesper: the site's own /news.json (a cached server function that reads RSS feeds, src/lib/server/news.ts).
  * Same-origin only; one fetch per page, cached. Nothing about the visitor is sent.
  */
 import { validNews, type NewsItem } from '../../lib/news';

@@ -103,6 +103,7 @@ export async function liveTerminal(ui: UI, seq: Sequencer, go: HTMLButtonElement
       'submit',
       (e) => {
         e.preventDefault();
+        seq.userActed();
         const raw = input.value;
         input.value = '';
         // echo the line above the prompt, like a real shell

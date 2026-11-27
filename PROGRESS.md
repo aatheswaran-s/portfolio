@@ -445,7 +445,79 @@ The order changed (owner, 2026-11-27): Phase 6 ([docs/PHASE-6.md](docs/PHASE-6.m
 
 ## Phase 8: case studies, server setup, then go live
 
-Plan: [docs/PHASE-8.md](docs/PHASE-8.md). Not started. Order (owner): case studies → server setup built + tested locally → domain + pre-launch tests → photo → go live. **No GitHub push or deploy until the photo is in.**
+Plan: [docs/PHASE-8.md](docs/PHASE-8.md). **In progress on `phase-8`** (created from `main` 2026-11-27). Order (owner): case studies → server setup built + tested locally → domain + pre-launch tests → photo → go live. **No GitHub push or deploy until the photo is in.**
 
 **Start prompt (new chat, Sonnet 5.5):**
 > Read CLAUDE.md, docs/DECISIONS.md (§14 and §16), PROGRESS.md and docs/PHASE-8.md. Phase 7 is merged into `main`; create the `phase-8` branch from `main`. Work through PHASE-8.md in its order and stop after each part for me to test. Start with part 1, the case studies (Vantage, Argus, TrustVox): ask me for the content of one case at a time (what it is, the problem, setup, the incident with real logs, what broke, lessons, links), write it up in the site's voice without inventing anything, and show me the page before moving to the next. Before part 2 (the news and message server functions) tell me to switch to Opus. Don't push to GitHub or deploy until I say the photo is in. Keep the CSP strict (`npm run build` must pass `check-dist`) and update PROGRESS.md as you go.
+
+### Part 1: case studies (written, waiting for the owner's review)
+
+The owner sent all three write-ups at once (2026-11-27), so all three were written in one pass instead of one at a time.
+
+**Done**
+- `vantage.md`, `argus.md`, `trustvox.md` written from the owner's notes, nothing invented. Each has a summary, the problem, setup with an ASCII diagram (a `text` code block: Prism, CSP-safe), the incident/demo, what broke, and lessons.
+- Argus: summary, stack and meta rewritten to match the README (dropped "plain English"; added Argon2, Jinja2, Bootstrap). TrustVox: roles and security points merged from the README; added Tailwind; the 9 checks shown as a table in a code block.
+- Demo video removed from the site (owner): `demo` dropped from the cases schema. Nothing rendered it.
+- Case page: a "view the code on GitHub" link at the end when `github` is set (Simple Icons GitHub + Lucide arrow); prose styles for lists, bold text and inline code.
+- Vantage keeps the lab IPs (private VMware NAT `192.168.198.0/24`, not reachable from outside).
+- `npm run check` (0 errors), `npm test` (279 passed), `npm run build` + check-dist ok.
+
+**Round 2 (owner answers, 2026-11-27)**
+- GitHub links taken from the repos under `aatheswaran-s` (the account was renamed from FANATICAL-SCOUT): Vantage `VANTAGE`, Argus, TrustVox.
+- No raw logs: the owner's alerts live in Wazuh, and `docs/detections/ssh-bruteforce.md` in the VANTAGE repo is empty, so the alert list stands as the evidence. The placeholders are gone.
+- Sysmon, VirusTotal and Grok stay (owner). The Vantage diagram now shows Windows 10 + Sysmon and the VirusTotal lookups (from the VANTAGE README).
+- No screenshots, images or video on the case pages (owner).
+- TrustVox: both the client and admin portals have approvals in the repo, so the page just says feedback "gets accepted".
+
+**Owner's repos disagree with the case pages (owner to fix on GitHub):**
+- VANTAGE README + `suricata-ids and working.md` say Suricata sees traffic between all VMs; lesson 2 says that was wrong. The README also says Active Response blocks the attacker, but the incident shows the brute force succeeding.
+- Argus repo description still mentions the SDN controller panel (deleted, lesson 4) and Cytoscape.js (the page says React Flow).
+- `ssh-bruteforce.md` is empty.
+
+**Not done:** device checks (desktop + phone, light + dark, reduced motion, back button) and the owner's review of each page.
+
+### Side fixes during part 1 (owner asks, 2026-11-27)
+- **Recruiter view from the intro:** owner thought the header switch didn't turn on. Tested in headless Chromium (build + dev, 1440 and 1100 wide): it turns on ~0.2s before the intro closes, is saved, and Vesper stays home. Not a bug (owner confirmed).
+- **Intro pace (owner: "too fast to follow what Vesper says"):** every bubble line now stays up for its read time before the next one replaces it (`Bubble.say` holds; `readTime` = 700ms + 40ms/char, max 3.5s, was 450 + 20/char, max 2s). Bubble typing 18–30ms/char (was 10–20). Clicking an answer or typing a command ends the hold (`seq.userActed()`), so replies are never delayed; fast-forward still divides it by 4. Measured: chained lines now stay up 2.5–3.7s. Tests: +2 (281).
+- **Kaspersky on the owner's machine** injects a script into every page (localhost too) and rewrites the CSP in the browser. Its blocked inline styles show as console errors; they are not the site's (server CSP is clean). Ignore `kaspersky-labs.com` errors in part 3 testing, or turn off its web protection while testing.
+
+### Part 4 (photo), done early: the owner had the photos on 2026-11-27
+- Two studio photos (no EXIF/GPS in either). Originals: `src/assets/photos/formal.jpg`, `shades.jpg`.
+- Crops (4:5, 880×1100, matched by eye line and head size so the swap doesn't jump): `src/assets/portrait.jpg` (formal, arms crossed) and `src/assets/portrait-light.jpg` (sunglasses). No EXIF in either.
+- **Light mode = sunglasses** (owner picked it): `Hero.astro` renders both; CSS shows the sunglasses one under `html[data-theme=light]`, except in recruiter view (always formal). The sunglasses photo is `loading="lazy"` + `display:none`, so dark-mode visitors never download it. Served sizes: 5–18 KB webp.
+- JSON-LD `Person.image` is now the formal portrait (880px jpg via `getImage`), the OG card stays the share image.
+- Checked in headless Chromium: dark → formal, light → sunglasses, light + recruiter → formal.
+- **Owner to decide before the push:** `src/assets/photos/` (full-size originals) will be in the git repo. If the repo is public, add it to `.gitignore`; the site only needs the two crops.
+- Line endings: Python edits on Windows had written CRLF into 9 files (broke the Base.astro CSP-hash test); converted back to LF.
+
+### Part 2: server functions (built + tested locally, 2026-11-27, Opus 5.5)
+
+**Done**
+- `@astrojs/vercel@11.0.22`. Every page still prerendered; `/news.json` and `/api/message` are the only on-demand routes (one function, Node 24, 10s).
+- Security headers copied from `vercel.json` into `.vercel/output/config.json` as its first routes (`vercelSecurityHeaders()` in `astro.config.mjs`), so they're guaranteed on every response incl. the functions and the 404.
+- `check-dist` now checks the deployed folder (`.vercel/output/static`), the header routes, that nothing else runs as a function, and that every page is a static file. Tested by breaking the config on purpose: it fails.
+- `/news.json`: live feeds per request (5s per feed, parallel), CDN cache 1h + stale 1 day (empty paper: 5 min). Daily-rebuild workflow deleted.
+- `/api/message`: Resend delivery, same-origin + JSON + 8 KB only, honeypot, 1/min per IP (salted hash, memory only, 1 minute) + 20 per 10 min per instance, never logs bodies. 503 until `RESEND_API_KEY` is set; the form then says "the message box is resting right now. email me instead".
+- `/how-did-i-know`: one sentence added about the 1-minute scrambled IP (**owner to approve the copy**, DECISIONS §17).
+- `npm run preview:headers` now runs the real Vercel output locally: routes from `config.json`, static files, and the built function.
+- `path-to-regexp` pinned to 6.3.0 (overrides); `npm audit`: 0 vulnerabilities.
+- Tests: `tests/server.test.ts` (+18: off-site links dropped, feed failures, cache headers, every message status, rate limit, no IP in the email, no body in logs, subject injection, header routes). 299 total. Check 0 errors. Build + check-dist ok.
+- Checked live on the local preview: headers on every route (page, 308, 404, both functions), news from the real feeds (8 headlines, 4 sources), the form end to end (503 → "resting" message), no CSP violations from the site.
+
+**Known**
+- The rate limit is per warm instance (serverless memory isn't shared): a speed bump, not a wall. Fine for a portfolio; a shared store (e.g. Upstash) would be the upgrade if spam ever shows up.
+- Feeds sometimes carry sponsored posts (e.g. a BleepingComputer Black Friday deal showed up). Could filter "deal"/"% off" titles if the owner wants.
+- `/_image` and `/_server-islands` are Astro's own routes in the function; nothing on the site uses them.
+
+**Requirements before go-live (owner)**
+1. **Vercel account** (free Hobby plan), signed up with the GitHub account `aatheswaran-s`.
+2. **GitHub repo:** name, and public or private. If public, keep `src/assets/photos/` (full-size originals) out of it.
+3. **Resend account** (free tier) → API key → in Vercel as env var `RESEND_API_KEY` (Production). Until a domain is verified in Resend, the test sender only delivers to the email the Resend account was made with, so sign up with the site's email (or set `MESSAGE_TO`). After the domain is set up: verify it in Resend and set `MESSAGE_FROM` (e.g. `Portfolio <hello@your-domain>`).
+4. **The domain** (part 3).
+5. Test locally first, with your key: `$env:RESEND_API_KEY='re_…'; npm run build; npm run preview:headers`, then send a message from the footer.
+
+### Owner tweaks after part 2 (2026-11-27)
+- **Header while scrolling:** text read through the glass bar and showed in the gap above it. Once scrolled, the bar is near-opaque (`--glass-solid` 0.9 dark / 0.92 light, blur 20px) and a band fades the page out above it (`.site-header::before`, ends inside the bar, never covers content below it).
+- **Buttons:** `$ mail -s "let's talk" aatheswaran` and "leave a message" are bordered buttons now (same look as "another one"), with Lucide `send` / `message-square-plus`.
+- **Photo, hands visible:** the formal crop zoomed out to show the crossed arms, hands, cuffs and sleeve buttons. The sunglasses crop widened to the photo's full width to stay close (eyes on the same line; the head is ~8% bigger there, the photo is too narrow to match exactly). No EXIF. Owner to judge; the previous crop boxes are in git history of this note: formal (241, 34, 1392, 1473), shades (36, 76, 1497, 1902).
+

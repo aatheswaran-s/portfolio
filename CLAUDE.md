@@ -14,7 +14,7 @@ Personal portfolio for a final-year CSE student focused on blue-team / defensive
 - Git: `main` holds finished phases. Each phase works on its own branch (`phase-2`, `phase-3`, …), created from `main`. Commit when the owner asks; merge into `main` only after the owner has tested the phase and says it's good.
 
 ## Stack
-- Astro 7 + TypeScript (strict), static output, deployed on Vercel.
+- Astro 7 + TypeScript (strict), deployed on Vercel with `@astrojs/vercel`: every page prerendered; only `/news.json` and `/api/message` run as a function (`src/lib/server/`).
 - Plain CSS with custom properties. No Tailwind, no UI kit.
 - Fonts self-hosted with `@fontsource`: Fragment Mono, Martian Mono (variable, `wdth` axis), Familjen Grotesk.
 - Interactive parts are small client scripts. Homepage content is plain server-rendered HTML.
@@ -22,7 +22,7 @@ Personal portfolio for a final-year CSE student focused on blue-team / defensive
 ## Commands
 - `npm run dev`: dev server at http://localhost:4321 (`npm run dev -- --host` to open it on a phone on the same Wi-Fi)
 - `npm run build`: `astro build` + `scripts/check-dist.mjs` (fails on any inline script not allowed by the CSP hash in `vercel.json`)
-- `npm run preview` / `npm run preview:headers` (serves `dist/` on :4322 with `vercel.json`'s headers, to test the CSP)
+- `npm run preview:headers`: serves the Vercel build (`.vercel/output`) on :4322 the way Vercel will: `config.json` routes + security headers, static pages, and the real `/news.json` + `/api/message` function (env vars from the shell, e.g. `$env:RESEND_API_KEY`). `astro preview` doesn't work with the Vercel adapter.
 - `npm run check:dist`: print inline-script hashes (paste into `vercel.json` if the no-flash script in `index.astro` changes)
 - `npm run check`: Astro + TypeScript type check
 - `npm test`: Vitest unit tests (`tests/`). Run from PowerShell or `E:\PORTFOLIO`; a lowercase `/e/` path in Git Bash makes Vitest load twice and fail.
@@ -40,7 +40,7 @@ src/
   data/          site.ts: name, links, certifications, copy in one place
   pages/         routes
 public/          favicon, résumé (robots.txt, og.png, security.txt are endpoints in src/pages/)
-scripts/         check-dist.mjs (build guard), serve-dist.mjs (local headers)
+scripts/         check-dist.mjs (build guard), serve-dist.mjs (local Vercel-like server)
 vercel.json      CSP + security headers
 ```
 

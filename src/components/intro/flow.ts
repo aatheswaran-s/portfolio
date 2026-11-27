@@ -117,6 +117,7 @@ function waitFor<T>(seq: Sequencer, setup: (done: (v: T) => void, signal: AbortS
     };
     seq.signal.addEventListener('abort', onAbort, { once: true });
     setup((v) => {
+      seq.userActed();
       seq.signal.removeEventListener('abort', onAbort);
       local.abort();
       resolve(v);

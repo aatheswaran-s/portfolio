@@ -9,6 +9,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Keeper from '../components/keeper/Keeper.astro';
 import Companion from '../components/companion/Companion.astro';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { site, socials, seo } from '../data/site';
 import { credentials } from '../data/credentials';
 
@@ -30,6 +32,12 @@ const type = Astro.props.type ?? (isHome ? 'profile' : 'website');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const home = new URL('/', Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
+// The person's image for search engines: the formal portrait once it exists (PHASE-8 §4), else the OG card.
+const portraitFile = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp}', { eager: true }),
+)[0]?.default;
+const portraitImg = portraitFile ? await getImage({ src: portraitFile, width: 880, format: 'jpg' }) : null;
+const personImage = portraitImg ? new URL(portraitImg.src, Astro.site).href : ogImage;
 const ogAlt = `${site.name}: blue-team & cloud security. CompTIA Security+, Google Cloud ACE, TryHackMe top 1%.`;
 
 // The names Google should match: the two certifications that carry weight (DECISIONS §11).
@@ -61,7 +69,7 @@ const jsonLd = {
       jobTitle: 'Cybersecurity student (blue team, cloud security)',
       description: site.description,
       url: home,
-      image: ogImage,
+      image: personImage,
       email: `mailto:${site.email}`,
       address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
       alumniOf: {

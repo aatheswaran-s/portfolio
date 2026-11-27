@@ -111,6 +111,22 @@ describe('Sequencer', () => {
     expect(done).toBe(true);
   });
 
+  it('leaves a line up longer the longer it is, capped (Phase 8: readable pace)', () => {
+    const seq = new Sequencer();
+    const short = seq.readTime('oh. a recruiter.');
+    const long = seq.readTime("i'll behave. promise. there's a 20-second version of my little game.");
+    expect(short).toBeGreaterThanOrEqual(1000);
+    expect(long).toBeGreaterThan(short);
+    expect(seq.readTime('x'.repeat(500))).toBe(3500);
+  });
+
+  it('counts the visitor acting', () => {
+    const seq = new Sequencer();
+    seq.userActed();
+    seq.userActed();
+    expect(seq.acts).toBe(2);
+  });
+
   it('abort rejects pending waits', async () => {
     vi.useFakeTimers();
     const seq = new Sequencer();
