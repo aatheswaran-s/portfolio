@@ -35,7 +35,7 @@ export const seo = {
    * Google Search Console "HTML tag" verification: paste only the content="…" value here, e.g. 'AbC123…'.
    * Empty = no tag rendered. (A DNS TXT record on the domain works too and needs no code at all.)
    */
-  googleSiteVerification: '',
+  googleSiteVerification: 'mqCjdnhp51cdbar-v8-93Ae1n6n2BFHoiHg1om8FbAg',
   knowsAbout: [
     'Blue team',
     'Security operations (SOC)',
