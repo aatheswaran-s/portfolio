@@ -24,6 +24,21 @@ const STATIC = join(OUT, 'static');
 const PORT = Number(process.env.PORT) || 4322;
 const HOST = process.argv.includes('--host') ? '0.0.0.0' : '127.0.0.1';
 
+// Local convenience: read KEY=value lines from .env.local (git-ignored) into the environment for the functions.
+// Real environment variables win. Only the names are printed, never the values.
+try {
+  const loaded = [];
+  for (const line of readFileSync(join(ROOT, '.env.local'), 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/i.exec(line);
+    if (!m || line.trim().startsWith('#') || process.env[m[1]] !== undefined) continue;
+    process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    loaded.push(m[1]);
+  }
+  if (loaded.length) console.log(`.env.local → ${loaded.join(', ')}`);
+} catch {
+  /* no .env.local: fine */
+}
+
 if (!existsSync(join(OUT, 'config.json'))) {
   console.error('No .vercel/output/config.json. Run `npm run build` first.');
   process.exit(1);

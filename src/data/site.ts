@@ -133,7 +133,7 @@ export const hobbies = [
 /** From the résumé. The homepage achievements row (Phase 2) renders these. */
 export const achievements = [
   { figure: 'Top 1%', label: 'TryHackMe worldwide', detail: '295-day best streak' },
-  { figure: 'IEEE', label: 'Paper accepted at ICRETM', detail: 'Published Feb 2027' },
+  { figure: 'IEEE', label: 'Paper accepted at ICRETM', detail: 'To be published Feb 2027' },
   { figure: '9.32', label: 'CGPA', detail: 'B.Tech CSE, SRMIST' },
   { figure: '7th', label: 'ShellSmash CTF', detail: '7th place finish' },
   { figure: 'Most liked', label: 'Defy 2025 hackathon', detail: 'Devfolio community vote' },

@@ -585,3 +585,9 @@ The owner sent all three write-ups at once (2026-11-27), so all three were writt
 - Lighthouse on https://aatheswaran.vercel.app (run from the laptop, Kaspersky blocked): **mobile** perf 84 · a11y 100 · best-practices 100 · SEO 100 (FCP/LCP 3.1 s, TBT 40 ms, CLS 0.011); **desktop** perf 96 · 100 · 100 · 100. Mobile performance is under the ≥ 95 target (FCP 3.1 s on the simulated slow phone; five render-blocking CSS files + three fonts are the likely cost). PageSpeed Insights' free daily quota was used up; securityheaders.com wouldn't answer automated requests (owner: open https://securityheaders.com/?q=aatheswaran.vercel.app).
 - Not done yet: Search Console, LinkedIn Post Inspector, backlinks, the owner's repo fixes (see memory: github-repo-fixes).
 
+### 2026-11-28 follow-ups (owner)
+- **IEEE paper wording:** the achievement card said "Published Feb 2027" for a paper that is still to come. Now "To be published Feb 2027" (`src/data/site.ts`); the label "Paper accepted at ICRETM" is unchanged.
+- **README.md added** (owner's text, with the environment-variable section corrected to what actually works: production vars live in Vercel; local preview reads `.env.local`).
+- **`npm run preview:headers` now loads `.env.local`** (git-ignored; real env vars win; only names are printed). Checked: it picks up `RESEND_API_KEY` and `MESSAGE_TO`. Without `MESSAGE_FROM` the sender is Resend's test sender, which is why the owner's mail arrives from `onboarding@resend.dev`.
+- **Google Search Console** (done in another session, commit `be3daeb`): ownership verified with the HTML tag (`seo.googleSiteVerification`, live on the page, must stay); `sitemap-index.xml` submitted, processing pending; "Request indexing" for the homepage hit Google's daily quota, so retry on 2026-11-29.
+
