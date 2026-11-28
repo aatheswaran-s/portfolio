@@ -302,9 +302,15 @@ export function initBackground(): void {
   }
   host.classList.add('live');
 
+  // Pinch-zooming fires resize many times a second; re-allocating the full-screen canvas each time made it stutter,
+  // so wait until the zoom settles (the canvas just stays stretched by CSS meanwhile).
+  let resizeTimer = 0;
   addEventListener('resize', () => {
-    size();
-    if (reduced) draw();
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      size();
+      if (reduced) draw();
+    }, 160);
   });
   document.addEventListener('aat:theme-applied', () => {
     readColours();

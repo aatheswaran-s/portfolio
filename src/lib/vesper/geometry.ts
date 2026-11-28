@@ -172,7 +172,9 @@ export function flightPath(
   out[last] = { ...b, rot: 0 };
   for (let i = 1; i < last; i++) {
     const vx = out[i + 1]!.x - out[i - 1]!.x;
-    out[i]!.rot = Math.round(clamp(vx * 0.35, -9, 9) * 10) / 10;
+    // lean into the travel, most in mid-flight and upright at take-off and landing (he's not sliding, he's flying)
+    const bell = Math.pow(Math.sin((i / last) * Math.PI), 0.6);
+    out[i]!.rot = Math.round(clamp(vx * 0.6, -15, 15) * bell * 10) / 10;
   }
 
   let len = 0;

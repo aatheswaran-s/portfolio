@@ -71,7 +71,7 @@ function toasts(): void {
   });
   document.addEventListener('click', (e) => {
     const a = (e.target as Element | null)?.closest?.('a[href]');
-    if (a && a.getAttribute('href') === site.resume) toast("résumé downloaded. that's 80% of an offer.");
+    if (a && a.getAttribute('href') === site.resume) toast("résumé downloaded. good call.");
   });
 }
 

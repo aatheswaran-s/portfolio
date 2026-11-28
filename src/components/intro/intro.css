@@ -51,8 +51,12 @@ html.intro-on body {
 
 .i-hint {
   margin-right: auto;
-  font-size: var(--fs-meta);
-  color: var(--muted);
+}
+
+.i-hint:disabled {
+  cursor: default;
+  color: var(--path-hover);
+  border-color: var(--path);
 }
 
 .i-skip {

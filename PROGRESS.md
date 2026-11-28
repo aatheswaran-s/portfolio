@@ -617,3 +617,10 @@ Google's results showed a generic globe: the site only had `favicon.svg` (no `.i
 ### Google indexing status (owner's Search Console, 2026-11-29)
 Sitemap: Success, 5 discovered pages. `/cases/argus` is indexed; `/cases/vantage` and `/how-did-i-know` are "Discovered – currently not indexed" (normal for a new site; Google has queued them); `/cases/trustvox` is "unknown to Google" for now. Owner already requested indexing for each; don't repeat. To help discovery, a "Case study" link was added to the top of the **VANTAGE** (5362405) and **TrustVox** (e1db777) READMEs. **Argus README deliberately not touched**: the GitHub copy is the old July snapshot and the newer local branch is unpushed; add the case-study link when that is pushed. Re-check Search Console in about a week.
 
+
+
+### Polish after go-live (owner, 2026-11-29)
+- **Intro:** "speed up x4" is now a dedicated button (was: click anywhere); the visitor panel reads "visitor file" (recruiter lane: "recruiter file"), no case number, so "0001" stays the owner's (homepage portrait).
+- **Vesper:** longer robe, torn at the hem; robe ripples (always a little, faster in flight and streaming behind him, `--trail` set in `body.ts`); the flight leans into the travel, strongest mid-flight, capped 15 degrees. Flight paths and timings untouched. New lines: résumé "one page. his whole story. go on, download it.", cloud "the cloud. he makes sure only the right people get in." (the old 80% line is gone everywhere).
+- **Pinch-zoom lag fixed:** the background canvas and Vesper's relayout now wait 160 ms after the last resize event instead of running on every one.
+- Tests: 300 pass. Not re-measured with Lighthouse (transform-only animations, no new script).

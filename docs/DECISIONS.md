@@ -119,7 +119,7 @@ All output uses `textContent`. Up arrow recalls history.
 ## 6. Keeper on the homepage (companion)
 
 - Small keeper fixed bottom-right with a bubble. Greets on arrival ("welcome in, {name}. i'll be around.").
-- Hovering a case row gets a line: Vantage "a whole SOC. in his house. he attacks himself for fun." · Argus "a port scanner that explains itself. unlike most people." · TrustVox "reviews that pay you. in tokens. i get paid in fear." · Résumé "that button is 80% of an offer." · contact links "go on. say hi. i'll be watching the inbox."
+- Hovering a case row gets a line: Vantage "a whole SOC. in his house. he attacks himself for fun." · Argus "a port scanner that explains itself. unlike most people." · TrustVox "reviews that pay you. in tokens. i get paid in fear." · Résumé "one page. his whole story. go on, download it." · contact links "go on. say hi. i'll be watching the inbox."
 - Idle 30s: "still reading? good."
 - Click him for a small menu: show me his work / how did you know all that? / banish keeper ("i'll be back. i always am."). A `summon keeper` link in the footer brings him back.
 

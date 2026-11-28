@@ -292,6 +292,7 @@ async function recruiter(ctx: Ctx): Promise<Outcome> {
   ui.term.setUser('recruiter');
   ui.center.replaceChildren(ui.term.el);
   ui.dossier.reset();
+  ui.dossier.setTitle('recruiter');
   ui.dossier.set('Name', 'a recruiter');
   ui.term.observing(true);
   ui.keeper?.pose('idle');

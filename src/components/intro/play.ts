@@ -86,16 +86,14 @@ export async function play(store: Store, visit: VisitSnapshot, referrer: Referre
     },
     { signal: listeners.signal },
   );
-  // Clicking anywhere that isn't a control fast-forwards ×4.
-  ui.root.addEventListener(
+  // Fast-forward ×4 is a dedicated button, so a stray click never triggers it.
+  ui.hint.addEventListener(
     'click',
-    (e) => {
-      if (ctx.ffBlocked || ui.stage.dataset.mode !== 'scan') return;
-      if ((e.target as Element).closest('button, input, a, label, form')) return;
-      if (seq.speed === 1) {
-        seq.fastForward();
-        ui.hint.textContent = 'speed ×4';
-      }
+    () => {
+      if (ctx.ffBlocked || ui.stage.dataset.mode !== 'scan' || seq.speed !== 1) return;
+      seq.fastForward();
+      ui.hint.textContent = 'speed ×4 on';
+      ui.hint.disabled = true;
     },
     { signal: listeners.signal },
   );

@@ -209,7 +209,7 @@ const RULES: Rule[] = [
   {
     topic: 'resume',
     re: /\bresume\b|\bcv\b|\bresum\b/,
-    reply: () => ({ beats: [{ text: 'that button. 80% of an offer.', expr: 'surprised' }], target: 'resume' }),
+    reply: () => ({ beats: [{ text: 'one page. his whole story. worth the click.', expr: 'surprised' }], target: 'resume' }),
   },
   {
     topic: 'skills',

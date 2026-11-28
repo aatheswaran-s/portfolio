@@ -316,7 +316,7 @@ describe('wandering flight', () => {
         expect(f.x).toBeLessThanOrEqual(box.maxX);
         expect(f.y).toBeGreaterThanOrEqual(box.minY);
         expect(f.y).toBeLessThanOrEqual(box.maxY);
-        expect(Math.abs(f.rot)).toBeLessThanOrEqual(9);
+        expect(Math.abs(f.rot)).toBeLessThanOrEqual(15);
       }
     }
   });

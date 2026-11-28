@@ -155,8 +155,13 @@ export class Director {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) this.kick(300);
     });
+    // debounced: pinch-zooming fires resize many times a second
+    let resizeTimer = 0;
     addEventListener('resize', () => {
-      if (!this.busy) this.body.relayout();
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (!this.busy) this.body.relayout();
+      }, 160);
     });
     document.addEventListener(THEME_EVENT, (e) => {
       const light = !!(e as CustomEvent<{ light: boolean }>).detail?.light;

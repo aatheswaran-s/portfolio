@@ -63,11 +63,13 @@
 
           <path class="k-wisps" d="M56 246c-4 10 2 16-4 22m46-22c-2 10 4 16 0 24m42-22c4 10-2 14 4 22m24-30c4 10-2 16 4 22" fill="none" stroke="#2A2F4D" stroke-width="2" opacity=".7"></path>
 
-          <!-- robe -->
-          <path d="M66 112c-14 28-22 78-30 124l14-8 8 16 14-14 12 20 12-16 14 18 14-18 12 16 12-20 14 14 8-16 14 8c-8-46-16-96-30-124Z" fill="#12152C" stroke-width="2.5"></path>
-          <path d="M66 112c-14 28-22 78-30 124l14-8 8 16 14-14 12 20c-4-50-6-100 0-132Z" fill="url(#k-ht2)" stroke="none"></path>
-          <path d="M90 140c-2 40-4 70-6 108m46-108c2 40 4 70 6 108" fill="none" stroke-width="1.5" opacity=".8"></path>
-          <path d="M156 118c12 28 19 72 26 114" fill="none" stroke="#7AA2FF" stroke-width="2" opacity=".8"></path>
+          <!-- robe: long, torn at the hem; the .k-robe group ripples (always a little, faster in flight) -->
+          <g class="k-robe">
+            <path d="M66 112c-14 28-24 80-34 130L38 256 46 244 52 266 62 248 68 258 78 242 84 270 94 250 100 262 110 244 118 268 126 246 134 260 142 242 150 270 158 248 166 264 174 244 182 258 188 242c-8-46-18-98-34-130Z" fill="#12152C" stroke-width="2.5"></path>
+            <path d="M66 112c-14 28-24 80-34 130L38 256 46 244 52 266 62 248 68 258 78 242 84 270c-4-56-6-104-2-158Z" fill="url(#k-ht2)" stroke="none"></path>
+            <path d="M90 140c-2 42-4 76-6 120m46-120c2 42 4 76 6 120" fill="none" stroke-width="1.5" opacity=".8"></path>
+            <path d="M156 118c12 28 20 76 28 124" fill="none" stroke="#7AA2FF" stroke-width="2" opacity=".8"></path>
+          </g>
 
           <!-- right sleeve (scythe arm) -->
           <path class="k-sleeve-r" d="M150 124c10 4 20 12 28 26l-12 8c-6-8-12-14-20-18Z" fill="#171B38" stroke-width="2"></path>
@@ -269,6 +271,7 @@
   .keeper .k-head,
   .keeper .k-panel,
   .keeper .k-grip,
+  .keeper .k-robe,
   .keeper .k-wisps {
     transform-box: view-box;
   }
@@ -304,6 +307,10 @@
     transition:
       rotate 0.3s var(--ease),
       translate 0.3s var(--ease);
+  }
+  .keeper .k-robe {
+    transform-origin: 110px 112px;
+    animation: k-robe 4.5s ease-in-out infinite;
   }
   .keeper .k-wisps {
     transform-origin: 110px 246px;
@@ -1013,6 +1020,20 @@
     0%,
     100% {
       transform: rotate(-5deg);
+    }
+  }
+  @keyframes k-robe {
+    50% {
+      transform: skewX(-2.5deg) scaleY(1.01);
+    }
+  }
+  @keyframes k-robe-fly {
+    /* --trail (set by body.ts): -1..1, the way he's heading; the hem streams the other way, with a flutter on top */
+    from {
+      transform: skewX(calc(var(--trail, 0) * -9deg - 4deg)) scaleY(1.02);
+    }
+    to {
+      transform: skewX(calc(var(--trail, 0) * -9deg + 4deg)) scaleY(1.05);
     }
   }
   @keyframes k-sway {

@@ -190,7 +190,7 @@ export function arrivalBeat(name: string | null, returning: boolean): Beat {
   return { text: name ? `welcome in, ${name}. i'll be around.` : "welcome in. i'll be around.", expr: 'smirk' };
 }
 
-export const RESUME_BEAT: Pointer = { text: 'that button is 80% of an offer.', expr: 'surprised', at: '.site-header .resume' };
+export const RESUME_BEAT: Pointer = { text: 'one page. his whole story. go on, download it.', expr: 'surprised', at: '.site-header .resume' };
 export const SCROLL_BEAT: Beat = { text: "still scrolling? impressed, aren't you.", expr: 'smirk', pose: 'lean' };
 export const IDLE_BEAT: Beat = { text: 'still reading? good.', expr: 'sus', pose: 'lean' };
 
@@ -237,7 +237,7 @@ export const CASE_HOVER: Record<string, Beat> = {
 export const SKILL_DOMAIN_BEATS: Record<'off' | 'def' | 'cloud' | 'fs', Pointer> = {
   off: { text: 'ah. the fun side.', expr: 'mischief', at: '#sk-panel-off h3' },
   def: { text: 'my side of the fence.', expr: 'vigilant', at: '#sk-panel-def h3' },
-  cloud: { text: "someone else's computer. still mine to guard.", expr: 'dreamy', at: '#sk-panel-cloud h3' },
+  cloud: { text: 'the cloud. he makes sure only the right people get in.', expr: 'dreamy', at: '#sk-panel-cloud h3' },
   fs: { text: 'he builds his own tools. respect.', expr: 'focused', at: '#sk-panel-fs h3' },
 };
 

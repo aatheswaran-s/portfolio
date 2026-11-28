@@ -37,6 +37,15 @@
   cursor: pointer;
 }
 
+/* in flight: the robe whips about and he bobs faster (transform-only animations, only while he moves) */
+.v-host[data-flying] .k-robe {
+  animation: k-robe-fly 0.42s ease-in-out infinite alternate;
+}
+
+.v-host[data-flying] .k-float {
+  animation-duration: 1.2s;
+}
+
 .v-host[data-place='home'] {
   z-index: 40;
   pointer-events: auto;

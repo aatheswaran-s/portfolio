@@ -161,7 +161,7 @@ New `data-expr` values. Keep the existing contract (`data-expr`, `data-pose`, `d
 - **Train him on the skills section** like the other sections, using the companion's per-section behaviour from Phase 4. He reacts when a domain is selected, using its expression plus a line:
   - offensive: "ah. the fun side."
   - defensive: "my side of the fence."
-  - cloud: "someone else's computer. still mine to guard."
+  - cloud: "the cloud. he makes sure only the right people get in."
   - full-stack: "he builds his own tools. respect."
 - **Check every expression is routed and working everywhere:** homepage companion, tomb, 404, and the recruiter view hiding him. Test with reduced motion too.
 - He still never covers text.

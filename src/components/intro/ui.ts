@@ -100,15 +100,22 @@ export class Dossier {
   readonly el: HTMLElement;
   private list: HTMLElement;
   private rows = new Map<string, HTMLElement>();
+  private title = h('span', { text: 'visitor file' });
 
   constructor() {
     this.list = h('dl', { class: 'i-rows' });
     this.el = h(
       'aside',
-      { class: 'i-dossier', 'aria-label': 'Subject file' },
-      h('div', { class: 'i-dossier-head' }, h('span', { text: 'subject file' }), h('span', { class: 'i-muted', text: 'case 0001' })),
+      { class: 'i-dossier', 'aria-label': 'Visitor file' },
+      h('div', { class: 'i-dossier-head' }, this.title),
       this.list,
     );
+  }
+
+  /** "visitor file" by default; the recruiter lane calls this with 'recruiter'. */
+  setTitle(who: 'visitor' | 'recruiter'): void {
+    this.title.textContent = `${who} file`;
+    this.el.setAttribute('aria-label', `${who[0]!.toUpperCase()}${who.slice(1)} file`);
   }
 
   reset(): void {
@@ -223,7 +230,7 @@ export interface UI {
   stage: HTMLElement;
   center: HTMLElement;
   skip: HTMLButtonElement;
-  hint: HTMLElement;
+  hint: HTMLButtonElement;
   keeper: KeeperCtl | null;
   term: Terminal;
   dossier: Dossier;
@@ -247,7 +254,7 @@ export function buildUI(seq: Sequencer): UI {
   const stage = h('div', { class: 'i-stage', 'data-mode': 'landing' }, keeperCol, center, dossier.el);
 
   const skip = h('button', { class: 'i-skip', type: 'button', text: 'skip intro' });
-  const hint = h('p', { class: 'i-hint', 'aria-hidden': 'true', text: 'click anywhere to speed up', hidden: true });
+  const hint = h('button', { class: 'i-skip i-hint', type: 'button', text: 'speed up ×4', hidden: true });
   const root = h(
     'section',
     { class: 'intro', 'aria-label': 'Intro' },

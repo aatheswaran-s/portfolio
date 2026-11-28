@@ -177,6 +177,9 @@ export class Body {
         this.moveMs = ms;
         // mid-flight he's behind the content; settled in his margin he can be poked
         this.host.dataset.flying = '';
+        // which way the robe streams: behind him, mirrored with him when he faces left from the right margin
+        const heading = Math.max(-1, Math.min(1, (spot.x - from.x) / 150)) * (spot.side === 'right' ? -1 : 1);
+        this.host.style.setProperty('--trail', heading.toFixed(2));
         const landed = () => delete this.host.dataset.flying;
         this.anim.addEventListener('finish', landed);
         this.anim.addEventListener('cancel', landed);
