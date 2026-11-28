@@ -355,14 +355,30 @@ function nameField(id: string): NameField {
     spellcheck: 'false',
     autocapitalize: 'words',
     enterkeyhint: 'go',
+    placeholder: 'type your first name',
+  });
+  // Keep the field visible above the on-screen keyboard.
+  input.addEventListener('focus', () => {
+    setTimeout(() => {
+      try {
+        input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } catch {
+        /* ignore */
+      }
+    }, 250);
   });
   const form = h(
     'form',
     { class: 'i-line i-nameform' },
     h('label', { for: id, class: 'sr-only', text: 'Your first name' }),
     promptSpans('visitor'),
-    h('span', { 'aria-hidden': 'true', text: 'export NAME=' }),
-    input,
+    h('span', { class: 'i-nameprompt', 'aria-hidden': 'true', text: 'export NAME=' }),
+    h(
+      'span',
+      { class: 'i-namebox' },
+      input,
+      h('button', { type: 'submit', class: 'i-namego', 'aria-label': 'Submit name', text: 'enter ↵' }),
+    ),
   );
   return { form, input };
 }
@@ -374,7 +390,7 @@ function adoptName(ctx: Ctx, name: string): void {
   ctx.ui.term.setUser(name.toLowerCase() || 'visitor');
 }
 
-async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
+async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue' | 'skip'> {
   const { ui, seq } = ctx;
   const term = ui.term;
   ui.setMode('scan');
@@ -388,7 +404,7 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
 
   term.comment('# identify yourself. first name is enough.');
   const { form, input } = nameField('i-name');
-  const hint = h('p', { class: 'i-out i-muted i-press', text: 'press enter' });
+  const hint = h('p', { class: 'i-out i-muted i-press', text: 'type on the line, then press enter or tap the button. you can leave it empty.' });
   term.append(form, hint);
   input.focus({ preventScroll: true });
   void ui.bubble.say("name. first one's enough. i'll work out the rest.", 'smirk').catch(() => {});
@@ -459,7 +475,7 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
   });
 
   ui.dossier.point('Name', false);
-  input.replaceWith(h('span', { class: 'i-typed', text: raw }));
+  (input.parentElement ?? input).replaceWith(h('span', { class: 'i-typed', text: raw }));
   hint.remove();
   ctx.b.nameRaw = raw;
   ctx.b.typing = {
@@ -482,7 +498,17 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue'> {
   if (!name && !injected) {
     ctx.refused = true;
     ui.keeper?.pose('idle');
-    await line(ctx, "fine. keep your secrets. i'll call you visitor. for now.", 'sus');
+    await ui.bubble.say("no name? fine. keep your secrets. but there's a little game here. wanna play anyway?", 'sus');
+    const yes = button('play anyway (y)', 'i-btn i-btn-primary');
+    const no = button('skip. show me the portfolio. (n)');
+    const row = h('div', { class: 'i-choices' }, yes, no);
+    term.append(row);
+    yes.focus({ preventScroll: true });
+    const play = await choose(ctx, [yes, true, 'y'], [no, false, 'n']);
+    row.remove();
+    term.out([play ? '> play anyway' : '> skip. show me the portfolio.'], 'i-muted');
+    if (!play) return 'skip';
+    await line(ctx, "good. i'll call you visitor. for now.", 'smirk');
   }
 
   const egg = EGGS[lower];
@@ -513,7 +539,7 @@ async function lastChanceForName(ctx: Ctx): Promise<void> {
     no.addEventListener('click', () => done(null), { signal });
   });
   no.remove();
-  input.replaceWith(h('span', { class: 'i-typed', text: raw ?? '' }));
+  (input.parentElement ?? input).replaceWith(h('span', { class: 'i-typed', text: raw ?? '' }));
   const name = raw ? firstName(raw) : '';
   ui.keeper?.pose('idle');
   if (name && name.toLowerCase() !== 'recruiter') {
@@ -718,7 +744,9 @@ async function verdict(ctx: Ctx): Promise<Target | null> {
 export async function runFlow(ctx: Ctx): Promise<Outcome> {
   const choice = await landing(ctx);
   if (choice === 2) return { ...(await recruiter(ctx)), recruiter: true };
-  if ((await nameScreen(ctx)) === 'recruiter') return { ...(await recruiter(ctx)), recruiter: true };
+  const named = await nameScreen(ctx);
+  if (named === 'recruiter') return { ...(await recruiter(ctx)), recruiter: true };
+  if (named === 'skip') return { kind: 'fast', name: '' };
   await reveal(ctx);
   await bonusDare(ctx);
   if (ctx.refused) await lastChanceForName(ctx);
