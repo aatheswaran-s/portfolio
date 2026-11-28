@@ -50,4 +50,22 @@ const { command, id, meta } = Astro.props;
     height: 1px;
     background: var(--line);
   }
+
+  /* Phones: a long summary (e.g. certifications) used to run past the screen edge and widen the whole page.
+     Let it wrap onto its own line under the command instead. */
+  @media (max-width: 560px) {
+    .has-meta {
+      flex-wrap: wrap;
+    }
+
+    .out {
+      flex: 1 1 100%;
+      margin-left: 0;
+      white-space: normal;
+    }
+
+    .out::before {
+      display: none;
+    }
+  }
 </style>

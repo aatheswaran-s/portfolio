@@ -77,7 +77,8 @@ function build(): HTMLDialogElement {
   input.type = 'text';
   input.autocomplete = 'off';
   input.spellcheck = false;
-  input.placeholder = 'cd work, cat resume.pdf, ask vesper…';
+  // shorter on phones, where the long one is cut off
+  input.placeholder = matchMedia('(max-width: 560px)').matches ? 'cd work, ask vesper…' : 'cd work, cat resume.pdf, ask vesper…';
   input.setAttribute('role', 'combobox');
   input.setAttribute('aria-expanded', 'true');
   input.setAttribute('aria-controls', 'pal-list');

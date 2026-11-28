@@ -624,3 +624,13 @@ Sitemap: Success, 5 discovered pages. `/cases/argus` is indexed; `/cases/vantage
 - **Vesper:** longer robe, torn at the hem; robe ripples (always a little, faster in flight and streaming behind him, `--trail` set in `body.ts`); the flight leans into the travel, strongest mid-flight, capped 15 degrees. Flight paths and timings untouched. New lines: résumé "one page. his whole story. go on, download it.", cloud "the cloud. he makes sure only the right people get in." (the old 80% line is gone everywhere).
 - **Pinch-zoom lag fixed:** the background canvas and Vesper's relayout now wait 160 ms after the last resize event instead of running on every one.
 - Tests: 300 pass. Not re-measured with Lighthouse (transform-only animations, no new script).
+
+### Mobile pass (owner, 2026-11-29)
+Tested at 390 and 360 px with Chrome mobile emulation (touch, `isMobile`) against the production build. Not yet tried on a real phone or an iPhone (keyboard behaviour, 16px no-zoom).
+- **Name field** (intro): inline after `export NAME=` with a blinking block cursor (`caret-shape: block`) and a small `enter ↵` button, so phones have a way to submit. On phones the field wraps to its own row and gets a faint dashed underline plus 44 px height. The button and field are removed together on submit (the button used to stay on screen). Field scrolls into view on focus.
+- **Empty name:** Vesper now asks "play anyway (y) / skip, show me the portfolio (n)" instead of carrying on. Skip closes the intro.
+- **Page wider than the phone (fixed):** the certifications section label's no-wrap summary ran past the screen edge; `SectionLabel.astro` now wraps its meta under the command on phones.
+- **Tap targets:** on `pointer: coarse`, links get an invisible bigger hit area and buttons (`.replay`, `.copy`, `.i-skip`, `.i-btn`, `.i-link`) are at least 44 px tall (`global.css`).
+- **Live terminal `help`** reflowed into short lines (it wrapped raggedly on phones). Palette placeholder is shorter on phones.
+- Checked and fine: landing, recruiter lane entry, phish game, last-chance name prompt, live terminal, command palette, hamburger menu, companion toggle, case pages, `/how-did-i-know`, 404, homepage (no sideways scroll at 360 and 390).
+- The dev server restarts itself mid-session on this machine ("Vite module runner has been closed"); test intro flows against `npm run build` + `npm run preview:headers` instead.
