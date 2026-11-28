@@ -138,7 +138,12 @@ const jsonLd = {
     {!index && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#07080F" />
     <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Icons (Phase 8): the .ico carries 16/32/48 px, because Google's favicon crawler wants a multiple of 48 and is far
+         more reliable with .ico/.png than with an SVG alone; browsers use the SVG. All made from public/favicon.svg. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     {seo.googleSiteVerification && <meta name="google-site-verification" content={seo.googleSiteVerification} />}
 
