@@ -389,18 +389,17 @@ html.intro-on body {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--s-2) 0;
 }
 
 .i-nameprompt {
   margin-right: 0.5ch;
 }
 
-/* A visible underlined field with its own submit button, so it works on a phone with no Enter key in sight. */
+/* Inline after the prompt, like a real shell. The enter button is for phones with no Enter key in sight. */
 .i-namebox {
   display: flex;
-  flex: 1 1 100%;
-  align-items: flex-end;
+  flex: 1 1 14ch;
+  align-items: baseline;
   gap: var(--s-3);
   min-width: 0;
 }
@@ -408,30 +407,21 @@ html.intro-on body {
 .i-input {
   flex: 1;
   min-width: 0;
-  padding: 10px 2px 6px;
+  padding: 0;
   font: inherit;
   font-size: max(16px, 1em); /* 16px+ stops iOS zooming the page on focus */
   color: var(--text);
   caret-color: var(--path);
+  caret-shape: block; /* blinking block cursor where supported */
   background: transparent;
   border: 0;
-  border-bottom: 2px solid var(--muted);
   border-radius: 0;
-}
-
-.i-input::placeholder {
-  color: var(--muted);
-}
-
-.i-input:focus,
-.i-input:focus-visible {
   outline: none;
-  border-bottom-color: var(--path);
 }
 
 .i-namego {
-  padding: 10px 14px;
-  font: 0.875rem var(--font-mono);
+  padding: 2px 10px;
+  font: 0.8rem var(--font-mono);
   color: var(--path-hover);
   white-space: nowrap;
   background: none;

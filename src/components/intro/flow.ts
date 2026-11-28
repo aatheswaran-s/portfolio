@@ -355,7 +355,6 @@ function nameField(id: string): NameField {
     spellcheck: 'false',
     autocapitalize: 'words',
     enterkeyhint: 'go',
-    placeholder: 'type your first name',
   });
   // Keep the field visible above the on-screen keyboard.
   input.addEventListener('focus', () => {
@@ -404,7 +403,7 @@ async function nameScreen(ctx: Ctx): Promise<'recruiter' | 'continue' | 'skip'> 
 
   term.comment('# identify yourself. first name is enough.');
   const { form, input } = nameField('i-name');
-  const hint = h('p', { class: 'i-out i-muted i-press', text: 'type on the line, then press enter or tap the button. you can leave it empty.' });
+  const hint = h('p', { class: 'i-out i-muted i-press', text: 'press enter, or tap the button' });
   term.append(form, hint);
   input.focus({ preventScroll: true });
   void ui.bubble.say("name. first one's enough. i'll work out the rest.", 'smirk').catch(() => {});
