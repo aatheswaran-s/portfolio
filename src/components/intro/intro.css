@@ -385,20 +385,64 @@ html.intro-on body {
   border-left: 2px solid var(--path);
 }
 
+.i-nameform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) 0;
+}
+
+.i-nameprompt {
+  margin-right: 0.5ch;
+}
+
+/* A visible underlined field with its own submit button, so it works on a phone with no Enter key in sight. */
+.i-namebox {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-end;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
 .i-input {
-  width: min(100%, 24ch);
-  padding: 0;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 2px 6px;
   font: inherit;
+  font-size: max(16px, 1em); /* 16px+ stops iOS zooming the page on focus */
   color: var(--text);
   caret-color: var(--path);
   background: transparent;
   border: 0;
+  border-bottom: 2px solid var(--muted);
   border-radius: 0;
 }
 
+.i-input::placeholder {
+  color: var(--muted);
+}
+
+.i-input:focus,
 .i-input:focus-visible {
   outline: none;
-  box-shadow: 0 1px 0 var(--path);
+  border-bottom-color: var(--path);
+}
+
+.i-namego {
+  padding: 10px 14px;
+  font: 0.875rem var(--font-mono);
+  color: var(--path-hover);
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--path);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.i-namego:hover,
+.i-namego:focus-visible {
+  background: var(--hover-fill);
 }
 
 .i-press {
