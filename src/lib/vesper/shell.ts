@@ -39,10 +39,15 @@ export interface ShellEnv {
 
 const HELP: OutLine[] = [
   { text: 'commands:' },
-  { text: '  ls [-la]        cat <file>      whoami       history' },
-  { text: '  nmap            ping keeper     date         uptime' },
-  { text: '  fortune         coffee          sudo hire-me clear' },
-  { text: '  man how-did-i-know              exit' },
+  // two short columns, so the list never wraps raggedly on a phone
+  { text: '  ls [-la]      cat <file>' },
+  { text: '  whoami        history' },
+  { text: '  nmap          ping keeper' },
+  { text: '  date          uptime' },
+  { text: '  fortune       coffee' },
+  { text: '  sudo hire-me  clear' },
+  { text: '  man how-did-i-know' },
+  { text: '  exit' },
   { text: '  (and a few i won\'t tell you about)', cls: 'muted' },
   { text: 'or just ask: "projects", "certs", "tell me a joke", "who are you"', cls: 'muted' },
 ];

@@ -233,3 +233,33 @@ html[data-home] main > section:not(.hero, .rbrief) > h2.label {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Touch: small links and buttons get a bigger tap area without changing how they look. Links grow an invisible
+ * hit zone (::after); buttons get a taller box. `:not(#_)` outranks the components' scoped selectors.
+ */
+@media (pointer: coarse) {
+  main .meta a:not(#_),
+  .how:not(#_),
+  .site-footer a[rel~='me']:not(#_),
+  .brand:not(#_) {
+    position: relative;
+  }
+
+  main .meta a:not(#_)::after,
+  .how:not(#_)::after,
+  .site-footer a[rel~='me']:not(#_)::after,
+  .brand:not(#_)::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+
+  .replay:not(#_),
+  .copy:not(#_),
+  .i-skip:not(#_),
+  .i-btn:not(#_),
+  .i-link:not(#_) {
+    min-height: 44px;
+  }
+}

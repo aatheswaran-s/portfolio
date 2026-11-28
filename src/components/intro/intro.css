@@ -435,6 +435,29 @@ html.intro-on body {
   background: var(--hover-fill);
 }
 
+/* Phones: the field wraps onto its own row, so give it a faint underline and a real tap target. */
+@media (max-width: 760px) {
+  .i-namebox {
+    flex: 1 1 100%;
+    align-items: flex-end;
+    margin-top: var(--s-2);
+  }
+
+  .i-input {
+    min-height: 44px;
+    border-bottom: 1px dashed var(--muted);
+  }
+
+  .i-input:focus {
+    border-bottom-color: var(--path);
+  }
+
+  .i-namego {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
 .i-press {
   margin-top: var(--s-1);
 }
